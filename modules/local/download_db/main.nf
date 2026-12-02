@@ -14,6 +14,7 @@ process DOWNLOAD_DB {
 
     output:
     path "species_ids.csv"                                                                                  , emit: species_ids
+    path "all_species_ids.csv"                                                                              , emit: all_species_ids
     tuple path("01-Mod_databases/miRBase/*_mature.fa")  , path("01-Mod_databases/miRBase/*_hairpin.fa")     , emit: mirbase
     tuple path("01-Mod_databases/sRNAanno/*_mature.fa") , path("01-Mod_databases/sRNAanno/*_hairpin.fa")    , emit: srnaanno
     tuple path("01-Mod_databases/PmiREN/*_mature.fa")   , path("01-Mod_databases/PmiREN/*_hairpin.fa")      , emit: pmiren
@@ -514,14 +515,14 @@ process DOWNLOAD_DB {
     fi
 
     # Create a new species_ids file
-    head -n 1 species_ids_db.csv > species_ids.csv
+    head -n 1 all_species_ids.csv > species_ids.csv
 
     # If it is requested that the database be available for each species individually.
     input_species_pre=\$(echo "\$canonical_species_input" | tr -d '[]' | sed 's/, */,/g')
     IFS=',' read -ra input_species_array <<< "\$input_species_pre"
     for species_name in "\${input_species_array[@]}"; do
         # Select the required ids from species_id_db.csv
-        awk -F',' -v species="\$species_name" '\$1 == species' species_ids_db.csv >> species_ids.csv
+        awk -F',' -v species="\$species_name" '\$1 == species' all_species_ids.csv >> species_ids.csv
     done
     """
 

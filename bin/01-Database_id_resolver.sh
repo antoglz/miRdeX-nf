@@ -737,8 +737,8 @@ main () {
     mkdir -p tmp
     mkdir -p 01-Mod_databases
 
-    # Species id final file name
-    final_ids_file_out=species_ids_db.csv
+    # Species ID final file name
+    final_ids_file_out=all_species_ids.csv
 
     # Execute only if pmiren is provided
     if [ -n "$pmiren" ]; then

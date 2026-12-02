@@ -79,7 +79,6 @@ workflow MIRDEX {
     ch_meta_project     = Channel.empty() 
     ch_pipeline_summary = Channel.empty()
     ch_counts           = Channel.empty()
-    ch_versions         = Channel.empty()
 
     /*
     ============================================================================
@@ -757,7 +756,7 @@ workflow MIRDEX {
                 def new_record = record.clone()
 
                 def mww = record['p-value(mww)']
-                new_record.ea_check = (mww != null && mww.toString().isDouble() && (mww as Double) < params.ea_p_value) ? 'OK' : 'FAIL'
+                new_record.ea_check = (mww != null && mww.toString().isDouble() && (mww as Double) < (params.ea_p_value as Double)) ? 'OK' : 'FAIL'
 
                 def padj_str = record['padj<alpha'] as String
                 new_record.dea_check = (padj_str != 'NA' && padj_str != '0') ? 'OK' : 'FAIL'
@@ -897,8 +896,11 @@ workflow MIRDEX {
                 .flatMap { item ->
                     // Additional fields to add
                     def additionalFields = item[2] ? [
-                        species_db : item[2].species_db,
-                        database : item[2].database,
+                        species_db          : item[2].species_db,
+                        database            : item[2].database,
+                        databases_mode      : item[2].databases_mode,
+                        databases_set_version: item[2].databases_set_version,
+                        database_version    : item[2].database_version,
                         num_pot_isomirs : item[2].num_pot_isomirs,
                         num_isomirs : item[2].num_isomirs,
                         ref_miRNA : item[2].ref_miRNA,
@@ -928,8 +930,11 @@ workflow MIRDEX {
                         mixed_shift_filt: item[2].mixed_shift_filt,
                         undefined_filt: item[2].undefined_filt
                         ] : [
-                        species_db : 'NA',
-                        database : 'NA',
+                        species_db          : 'NA',
+                        database            : 'NA',
+                        databases_mode      : 'NA',
+                        databases_set_version: 'NA',
+                        database_version    : 'NA',
                         num_pot_isomirs : 'NA',
                         num_isomirs : 'NA',
                         ref_miRNA : 'NA',

@@ -16,12 +16,6 @@ include { ISOMIRS_MIRNA_CLASSIFICATION                              } from '../.
 include { FILTER_ISOMIRS_BY_ABUNDANCE                               } from '../../../modules/local/filter_isomirs_by_abundance'    
 
 //
-// SUBWORKFLOW: Loaded from subworkflows/local/
-//
-
-include { summaryToTsv } from '../utils_mirdex_pipeline'
-
-//
 // SUBWORKFLOW: Consisting of a mix of local and nf-core/modules
 //
 
@@ -95,15 +89,27 @@ workflow MIRNOTE {
         .groupTuple(by:0)
         .join(ch_species_db, by:0, remainder:true)
         .filter { it[1] != null }
-        .flatMap { _species, meta_list, _fastq_list, db_info_map -> 
+        .flatMap { _species, meta_list, _fastq_list, db_info_map ->
 
             // Check if the species is in at least one database
             def species_db = db_info_map != null ? 'PASS' : 'REJECT'
             def db = db_info_map != null ? db_info_map.database : 'NA'
 
+            // Get database provenance information
+            def databases_mode = params.databases_mode
+            def databases_set_version = params.databases_mode == 'stable' ? params.databases_set_version : 'latest'
+            def database_version = db_info_map != null ? db_info_map.database_version : 'NA'
+
             return meta_list.indices.collect { i ->
                 def new_meta = meta_list[i].clone()
-                return [new_meta.id, new_meta + [species_db:species_db, database:db]]
+
+                return [new_meta.id, new_meta + [
+                    species_db: species_db,
+                    database: db,
+                    databases_mode: databases_mode,
+                    databases_set_version: databases_set_version,
+                    database_version: database_version
+                ]]
             }
         }
         .set{ ch_pipeline_summary }

@@ -229,6 +229,19 @@
           "description": "Comma-separated string indicating the databases to use for miRNA identification and their order of preference. The search proceeds sequentially through the listed databases until the species is found. Allowed databases are: miRBase, sRNAanno, and/or PmiREN.",
           "pattern": "^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$"
         },
+        "databases_mode": {
+            "type": "string",
+            "default": "stable",
+            "enum": ["stable", "latest"],
+            "fa_icon": "fas fa-database",
+            "description": "Mode used to obtain the reference databases. 'stable' uses pre-harmonized reference databases downloaded from Zenodo, whereas 'download' retrieves and harmonizes the original databases."
+        },
+        "databases_set_version": {
+            "type": "string",
+            "default": "1.0.0",
+            "fa_icon": "fas fa-code-branch",
+            "description": "Version of the stable reference database dataset to use. This parameter is only relevant when databases_mode is set to 'stable'."
+        },
         "species_synonyms": {
           "type": "string",
           "format": "file-path",

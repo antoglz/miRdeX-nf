@@ -662,13 +662,16 @@ def sendCompletionEmail(summary_params, email, email_on_fail, plaintext_email, o
 
 def filterByMwwPvalue(ch_input, threshold) {
 
+    // Convert threshold to Double
+    def numericThreshold = threshold.toString().toDouble()
+
     // Filter comparisons using the threshold
     def valid_mww_comparisons = ch_input
         .map{ _meta, _dea_file, ea_file -> ea_file }
         .splitCsv(sep: '\t', skip: 1)
         .map { item ->
             def mww_p_value = item[8].toDouble()
-            if (mww_p_value <= threshold) {
+            if (mww_p_value <= numericThreshold) {
                 return [item[1], item[8]]
             }
         }
