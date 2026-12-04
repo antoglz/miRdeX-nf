@@ -4,256 +4,945 @@ nextflow_workflow {
     script "subworkflows/local/prepare_mirna_databases/main.nf"
     workflow "PREPARE_MIRNA_DATABASES"
 
-    test("Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in miRBase") {
+
+    /*
+    ================================================================================
+        STABLE DATABASE CONFIGURATION
+    ================================================================================
+
+        Local test fixtures corresponding to stable release 0.1.0.
+    */
+
+    def stableConfig = { root ->
+        [
+            '0.1.0': [
+                species_ids: "${root}/testdata/prepare_stable_db/species_ids_ref.csv",
+                mirbase: [
+                    version: 'fixture-mirbase',
+                    mature: "${root}/testdata/prepare_stable_db/mirbase_mature.fa.gz",
+                    hairpin: "${root}/testdata/prepare_stable_db/mirbase_hairpin.fa.gz"
+                ],
+                pmiren: [
+                    version: 'fixture-pmiren',
+                    mature: "${root}/testdata/prepare_stable_db/pmiren_mature.fa.gz",
+                    hairpin: "${root}/testdata/prepare_stable_db/pmiren_hairpin.fa.gz"
+                ],
+                srnaanno: [
+                    version: 'fixture-srnaanno',
+                    mature: "${root}/testdata/prepare_stable_db/srnaanno_mature.fa.gz",
+                    hairpin: "${root}/testdata/prepare_stable_db/srnaanno_hairpin.fa.gz"
+                ]
+            ]
+        ]
+    }
+
+
+    /*
+    ================================================================================
+        COMMON ASSERTION FUNCTIONS
+    ================================================================================
+    */
+
+    def getResults = { wf ->
+        (0..<wf.out.dbs.size()).collect { i ->
+            wf.out.dbs.get(i)
+        }
+    }
+
+
+    def assertSelected = {
+        wf,
+        speciesName,
+        expectedDatabase,
+        expectedMode,
+        expectedSetVersion,
+        expectedPrefix,
+        expectedDbVersion ->
+
+        assert wf.success
+
+        def results = getResults(wf)
+        def selected = results.find {
+            it.species == speciesName
+        }
+
+        assert selected != null
+
+        // Verify selected species and identifier
+        assert selected.species == speciesName
+        assert selected.species_id == expectedPrefix
+
+        // Verify selected database
+        assert selected.database == expectedDatabase
+
+        // Verify database provenance
+        assert selected.databases_mode == expectedMode
+        assert selected.databases_set_version == expectedSetVersion
+
+        // Verify original database version
+        assert selected.database_version == expectedDbVersion
+
+        // Verify mature and precursor files
+        assert selected.mature.toString() ==~
+            /(?i).*${expectedPrefix}_${expectedDatabase}_mature\.collapsed\.fa/
+
+        assert selected.precursor.toString() ==~
+            /(?i).*${expectedPrefix}_${expectedDatabase}_precursor\.collapsed\.fa/
+    }
+
+
+    def assertNotSelected = { wf, speciesName ->
+        def results = getResults(wf)
+        assert results.find {
+            it.species == speciesName
+        } == null
+    }
+
+
+    /*
+    ================================================================================
+        LATEST MODE
+    ================================================================================
+
+        DOWNLOAD_DB generates species_ids.csv from the downloaded
+        databases. No pre-existing species_ids_ref.csv is used.
+
+        Species synonyms are normalized using species_synonyms.tsv.
+    */
+
+
+    /*
+    ================================================================================
+        TEST 1
+
+        All databases:
+        miRBase > PmiREN > sRNAanno
+
+        Three species with different database availability.
+
+        Glycine max: all databases.
+        Arachis ipaensis: PmiREN + sRNAanno.
+        Brassica juncea: PmiREN + sRNAanno.
+    */
+
+    test("latest - All databases - Species-specific database selection") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'latest'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
-                input[0] = ['Glycine max']
+                input[0] = [
+                    'Glycine max',
+                    'Arachis ipaensis',
+                    'Brassica juncea'
+                ]
+
                 input[1] = 'mirbase,pmiren,srnaanno'
+
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_mirbase_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_mirbase_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 3
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(
+                workflow,
+                'Glycine max',
+                'mirbase',
+                'latest',
+                'latest',
+                'gma',
+                'latest'
+            )
+
+            assertSelected(
+                workflow,
+                'Arachis ipaensis',
+                'pmiren',
+                'latest',
+                'latest',
+                'aip',
+                'latest'
+            )
+
+            assertSelected(
+                workflow,
+                'Brassica juncea',
+                'pmiren',
+                'latest',
+                'latest',
+                'bju',
+                'latest'
+            )
         }
     }
-    test("Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in sRNAanno") {
 
+
+    /*
+    ================================================================================
+        TEST 2
+
+        PmiREN > miRBase
+    */
+
+    test("latest - PmiREN > miRBase") {
         when {
 
-            workflow  {
-                """
-                input[0] = ['Arachis ipaensis']
-                input[1] = 'mirbase,pmiren,srnaanno'
-                """
+            params {
+                databases_mode = 'latest'
+                databases_set_version = '0.1.0'
             }
-        }
-
-        then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*aip_srnaanno_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*aip_srnaanno_precursor\.collapsed.fa/ }
-
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
-        }
-    }
-    test("Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in PmiREN") {
-
-        when {
-
-            workflow  {
-                """
-                input[0] = ['Brassica juncea']
-                input[1] = 'mirbase,pmiren,srnaanno'
-                """
-            }
-        }
-
-        then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*bju_pmiren_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*bju_pmiren_precursor\.collapsed.fa/ }
-
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
-        }
-    }
-    test("Prepare miRNA databases (PmiREN > miRBase) - Species in PmiREN") {
-
-        when {
-
-            workflow  {
+            workflow {
                 """
                 input[0] = ['Glycine max']
                 input[1] = 'pmiren,mirbase'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_pmiren_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_pmiren_precursor\.collapsed.fa/ }
+            assert workflow.out.dbs.size() == 1
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(
+                workflow,
+                'Glycine max',
+                'pmiren',
+                'latest',
+                'latest',
+                'gma',
+                'latest'
+            )
         }
     }
-    test("Prepare miRNA databases (sRNAanno > PmiREN) - Species in sRNAanno") {
+
+
+    /*
+    ================================================================================
+        TEST 3
+
+        sRNAanno > PmiREN
+    */
+
+    test("latest - sRNAanno > PmiREN") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'latest'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
                 input[0] = ['Glycine max']
                 input[1] = 'srnaanno,pmiren'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_srnaanno_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_srnaanno_precursor\.collapsed.fa/ }
+            assert workflow.out.dbs.size() == 1
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(
+                workflow,
+                'Glycine max',
+                'srnaanno',
+                'latest',
+                'latest',
+                'gma',
+                'latest'
+            )
         }
     }
-    test("Prepare miRNA databases (sRNAanno > miRBase) - Species in sRNAanno") {
+
+
+    /*
+    ================================================================================
+        TEST 4
+
+        sRNAanno > miRBase
+    */
+
+    test("latest - sRNAanno > miRBase") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'latest'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
                 input[0] = ['Glycine max']
                 input[1] = 'srnaanno,mirbase'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_srnaanno_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_srnaanno_precursor\.collapsed.fa/ }
+            assert workflow.out.dbs.size() == 1
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(
+                workflow,
+                'Glycine max',
+                'srnaanno',
+                'latest',
+                'latest',
+                'gma',
+                'latest'
+            )
         }
     }
-    test("Prepare miRNA databases (miRBase) - Species in miRBase") {
+
+
+    /*
+    ================================================================================
+        TEST 5
+
+        miRBase only
+    */
+
+    test("latest - miRBase only") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'latest'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
                 input[0] = ['Glycine max']
                 input[1] = 'mirbase'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_mirbase_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_mirbase_precursor\.collapsed.fa/ }
+            assert workflow.out.dbs.size() == 1
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(
+                workflow,
+                'Glycine max',
+                'mirbase',
+                'latest',
+                'latest',
+                'gma',
+                'latest'
+            )
         }
     }
-    test("Prepare miRNA databases (sRNAanno) - Species in sRNAanno") {
+
+
+    /*
+    ================================================================================
+        TEST 6
+
+        sRNAanno only
+    */
+
+    test("latest - sRNAanno only") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'latest'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
                 input[0] = ['Glycine max']
                 input[1] = 'srnaanno'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_srnaanno_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_srnaanno_precursor\.collapsed.fa/ }
+            assert workflow.out.dbs.size() == 1
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(
+                workflow,
+                'Glycine max',
+                'srnaanno',
+                'latest',
+                'latest',
+                'gma',
+                'latest'
+            )
         }
     }
-    test("Prepare miRNA databases (PmiREN) - Species in PmiREN") {
+
+
+    /*
+    ================================================================================
+        TEST 7
+
+        PmiREN only
+    */
+
+    test("latest - PmiREN only") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'latest'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
                 input[0] = ['Glycine max']
                 input[1] = 'pmiren'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*Gma_pmiren_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*Gma_pmiren_precursor\.collapsed.fa/ }
+            assert workflow.out.dbs.size() == 1
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(
+                workflow,
+                'Glycine max',
+                'pmiren',
+                'latest',
+                'latest',
+                'gma',
+                'latest'
+            )
         }
     }
+
+
+    /*
+    ================================================================================
+        STABLE MODE - VERSION 0.1.0
+    ================================================================================
+
+        PREPARE_STABLE_DB uses the existing species_ids_ref.csv.
+
+        No species mapping is generated from downloaded databases.
+
+        The fixture version labels are test markers used to verify
+        propagation of database version metadata.
+    */
+
+
+    /*
+    ================================================================================
+        TEST 8
+
+        All databases:
+        miRBase > PmiREN > sRNAanno
+
+        Medicago truncatula: all databases.
+        Elaeis guineensis: miRBase + sRNAanno.
+        Actinidia chinensis: PmiREN + sRNAanno.
+    */
+
+    test("stable 0.1.0 - All databases - Species-specific database selection") {
+
+        when {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+                databases_stable = stableConfig(projectDir)
+            }
+            workflow {
+                """
+                input[0] = [
+                    'Medicago truncatula',
+                    'Elaeis guineensis',
+                    'Actinidia chinensis'
+                ]
+                input[1] = 'mirbase,pmiren,srnaanno'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.success
+            assert workflow.out.dbs.size() == 3
+
+            assertSelected(
+                workflow,
+                'Medicago truncatula',
+                'mirbase',
+                'stable',
+                '0.1.0',
+                'mtr',
+                'fixture-mirbase'
+            )
+
+            assertSelected(
+                workflow,
+                'Elaeis guineensis',
+                'mirbase',
+                'stable',
+                '0.1.0',
+                'egu',
+                'fixture-mirbase'
+            )
+
+            assertSelected(
+                workflow,
+                'Actinidia chinensis',
+                'pmiren',
+                'stable',
+                '0.1.0',
+                'ach',
+                'fixture-pmiren'
+            )
+
+            assert snapshot(workflow.out.dbs).match()
+        }
+    }
+
+
+    /*
+    ================================================================================
+        TEST 9
+
+        PmiREN > miRBase
+    */
+
+    test("stable 0.1.0 - PmiREN > miRBase") {
+
+        when {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+                databases_stable = stableConfig(projectDir)
+            }
+            workflow {
+                """
+                input[0] = [
+                    'Medicago truncatula',
+                    'Elaeis guineensis',
+                    'Actinidia chinensis'
+                ]
+                input[1] = 'pmiren,mirbase'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.out.dbs.size() == 3
+
+            assertSelected(
+                workflow,
+                'Medicago truncatula',
+                'pmiren',
+                'stable',
+                '0.1.0',
+                'mtr',
+                'fixture-pmiren'
+            )
+
+            assertSelected(
+                workflow,
+                'Elaeis guineensis',
+                'mirbase',
+                'stable',
+                '0.1.0',
+                'egu',
+                'fixture-mirbase'
+            )
+
+            assertSelected(
+                workflow,
+                'Actinidia chinensis',
+                'pmiren',
+                'stable',
+                '0.1.0',
+                'ach',
+                'fixture-pmiren'
+            )
+
+            assert snapshot(workflow.out.dbs).match()
+        }
+    }
+
+
+    /*
+    ================================================================================
+        TEST 10
+
+        sRNAanno > PmiREN
+    */
+
+    test("stable 0.1.0 - sRNAanno > PmiREN") {
+
+        when {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+                databases_stable = stableConfig(projectDir)
+            }
+            workflow {
+                """
+                input[0] = [
+                    'Medicago truncatula',
+                    'Elaeis guineensis',
+                    'Actinidia chinensis'
+                ]
+                input[1] = 'srnaanno,pmiren'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.out.dbs.size() == 3
+
+            assertSelected(
+                workflow,
+                'Medicago truncatula',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'mtr',
+                'fixture-srnaanno'
+            )
+
+            assertSelected(
+                workflow,
+                'Elaeis guineensis',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'egu',
+                'fixture-srnaanno'
+            )
+
+            assertSelected(
+                workflow,
+                'Actinidia chinensis',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'ach',
+                'fixture-srnaanno'
+            )
+
+            assert snapshot(workflow.out.dbs).match()
+        }
+    }
+
+
+    /*
+    ================================================================================
+        TEST 11
+
+        sRNAanno > miRBase
+    */
+
+    test("stable 0.1.0 - sRNAanno > miRBase") {
+
+        when {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+                databases_stable = stableConfig(projectDir)
+            }
+            workflow {
+                """
+                input[0] = [
+                    'Medicago truncatula',
+                    'Elaeis guineensis',
+                    'Actinidia chinensis'
+                ]
+                input[1] = 'srnaanno,mirbase'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.out.dbs.size() == 3
+
+            assertSelected(
+                workflow,
+                'Medicago truncatula',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'mtr',
+                'fixture-srnaanno'
+            )
+
+            assertSelected(
+                workflow,
+                'Elaeis guineensis',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'egu',
+                'fixture-srnaanno'
+            )
+
+            assertSelected(
+                workflow,
+                'Actinidia chinensis',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'ach',
+                'fixture-srnaanno'
+            )
+
+            assert snapshot(workflow.out.dbs).match()
+        }
+    }
+
+
+    /*
+    ================================================================================
+        TEST 12
+
+        miRBase only
+
+        Actinidia chinensis must not produce an output because
+        it is not available in miRBase.
+    */
+
+    test("stable 0.1.0 - miRBase only") {
+
+        when {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+                databases_stable = stableConfig(projectDir)
+            }
+            workflow {
+                """
+                input[0] = [
+                    'Medicago truncatula',
+                    'Elaeis guineensis',
+                    'Actinidia chinensis'
+                ]
+                input[1] = 'mirbase'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.out.dbs.size() == 2
+
+            assertSelected(
+                workflow,
+                'Medicago truncatula',
+                'mirbase',
+                'stable',
+                '0.1.0',
+                'mtr',
+                'fixture-mirbase'
+            )
+
+            assertSelected(
+                workflow,
+                'Elaeis guineensis',
+                'mirbase',
+                'stable',
+                '0.1.0',
+                'egu',
+                'fixture-mirbase'
+            )
+
+            assertNotSelected(workflow, 'Actinidia chinensis')
+
+            assert snapshot(workflow.out.dbs).match()
+        }
+    }
+
+
+    /*
+    ================================================================================
+        TEST 13
+
+        sRNAanno only
+    */
+
+    test("stable 0.1.0 - sRNAanno only") {
+
+        when {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+                databases_stable = stableConfig(projectDir)
+            }
+            workflow {
+                """
+                input[0] = [
+                    'Medicago truncatula',
+                    'Elaeis guineensis',
+                    'Actinidia chinensis'
+                ]
+                input[1] = 'srnaanno'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.out.dbs.size() == 3
+
+            assertSelected(
+                workflow,
+                'Medicago truncatula',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'mtr',
+                'fixture-srnaanno'
+            )
+
+            assertSelected(
+                workflow,
+                'Elaeis guineensis',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'egu',
+                'fixture-srnaanno'
+            )
+
+            assertSelected(
+                workflow,
+                'Actinidia chinensis',
+                'srnaanno',
+                'stable',
+                '0.1.0',
+                'ach',
+                'fixture-srnaanno'
+            )
+
+            assert snapshot(workflow.out.dbs).match()
+        }
+    }
+
+
+    /*
+    ================================================================================
+        TEST 14
+
+        PmiREN only
+
+        Elaeis guineensis must not produce an output because
+        it is not available in PmiREN.
+    */
+
+    test("stable 0.1.0 - PmiREN only") {
+
+        when {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+                databases_stable = stableConfig(projectDir)
+            }
+            workflow {
+                """
+                input[0] = [
+                    'Medicago truncatula',
+                    'Elaeis guineensis',
+                    'Actinidia chinensis'
+                ]
+                input[1] = 'pmiren'
+                input[2] = file(
+                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
+                    checkIfExists: true
+                )
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.out.dbs.size() == 2
+
+            assertSelected(
+                workflow,
+                'Medicago truncatula',
+                'pmiren',
+                'stable',
+                '0.1.0',
+                'mtr',
+                'fixture-pmiren'
+            )
+
+            assertSelected(
+                workflow,
+                'Actinidia chinensis',
+                'pmiren',
+                'stable',
+                '0.1.0',
+                'ach',
+                'fixture-pmiren'
+            )
+
+            assertNotSelected(workflow, 'Elaeis guineensis')
+
+            assert snapshot(workflow.out.dbs).match()
+        }
+    }
+
 }

@@ -348,6 +348,7 @@ process DOWNLOAD_DB {
     srnaanno_files=''
     pmiren_m_files=''
     pmiren_p_files=''
+    pmiren_version=''
 
     ## 1. DOWNLOAD DATABASES
     ############################################################################
@@ -559,36 +560,11 @@ process DOWNLOAD_DB {
         touch 01-Mod_databases/PmiREN/EMPTY_pmiren_mature.fa
         touch 01-Mod_databases/PmiREN/EMPTY_pmiren_hairpin.fa
     fi
-
-    # Create species_id.csv file
+    
+    # Create species_ids.csv
     echo "species,mirbase,pmiren,srnaanno,final_id" > species_ids.csv
-    input_species_pre=\$(echo "${species}" | tr -d '[]' | sed 's/, */,/g')
-    IFS=',' read -ra input_species_array <<< "\$input_species_pre"
-    for species_name in "\${input_species_array[@]}"; do
-        
-        # Create identifier
-        identifier=\$(echo \$species_name | awk '{print tolower(substr(\$1,1,1)) substr(\$2,1,2)}')
 
-        # Create row
-        if [ "${mirbase}" == "true" ]; then
-            id_mirbase=\$identifier
-        else
-            id_mirbase=NULL
-        fi
-        if [ "${srnaanno}" == "true" ]; then
-            id_srnaanno=\$identifier
-        else
-            id_srnaanno=NULL
-        fi
-        if [ "${pmiren}" == "true" ]; then
-            id_pmiren=\$identifier
-        else
-            id_pmiren=NULL
-        fi
-
-        # Crete row
-        row="\${species_name},\${id_mirbase},\${id_srnaanno},\${id_pmiren},\$identifier"
-        echo \$row >> species_ids.csv
-    done
+    # Create all_species_ids.csv
+    echo "species,mirbase,pmiren,srnaanno,final_id" > all_species_ids.csv
     """
 }

@@ -1,0 +1,1013 @@
+nextflow_workflow {
+
+    name "Test Workflow MIRDEX"
+
+    script "workflows/mirdex/main.nf"
+
+    workflow "MIRDEX"
+
+
+    /*
+     * ============================================================================
+     * COMMON TEST DATA
+     * ============================================================================
+     */
+
+    def expectedGroup3Samples = [
+        "SRR17227533",
+        "SRR17227534",
+        "SRR17227535",
+        "SRR17227536",
+        "SRR17227537",
+        "SRR17227538",
+        "SRR17227539",
+        "SRR17227551"
+    ]
+
+    def expectedTomatoSamples = [
+        "SRR5031857",
+        "SRR5031858",
+        "SRR5031859",
+        "SRR5031860",
+        "SRR5031861",
+        "SRR5031862"
+    ]
+
+    def expectedArabidopsisControl = [
+        "SRR5724617",
+        "SRR5724618",
+        "SRR5724624"
+    ]
+
+    def expectedArabidopsisGroup2 = [
+        "SRR5724583",
+        "SRR5724584",
+        "SRR5724617",
+        "SRR5724618",
+        "SRR5724624",
+        "SRR5724626"
+    ]
+
+
+    /*
+     * ============================================================================
+     * COMMON FUNCTIONS
+     * ============================================================================
+     */
+
+    /*
+     * Retrieve summary only when the workflow has emitted it.
+     */
+
+    def getSummary = { wf ->
+
+        def summaryOutput = wf.out.summary
+
+        assert summaryOutput != null :
+            "The workflow did not emit the summary channel."
+
+        def observed = summaryOutput.toList()
+
+        assert observed != null :
+            "The workflow summary is null."
+
+        assert !observed.isEmpty() :
+            "The workflow emitted an empty summary."
+
+        return observed
+    }
+
+
+    /*
+     * Retrieve a group safely.
+     */
+
+    def getGroup = { groups, key ->
+
+        assert groups != null :
+            "The groups collection is null."
+
+        assert groups.containsKey(key) :
+            "Expected group ${key} was not found. Available groups: ${groups.keySet()}"
+
+        def group = groups[key]
+
+        assert group != null :
+            "Group ${key} is null."
+
+        assert !group.isEmpty() :
+            "Group ${key} is empty."
+
+        return group
+    }
+
+
+    /*
+     * ============================================================================
+     * ASSERTIONS FOR FROM_COUNTS
+     * ============================================================================
+     */
+
+    def assertCountMatrixGroup3Summary = { wf ->
+
+        def observed = getSummary(wf)
+
+        assert observed.size() == 8
+
+        assert observed.collect {
+            it.sample
+        }.sort() == expectedGroup3Samples
+
+        assert observed.every {
+            it.species == "Arabidopsis thaliana"
+        }
+
+        assert observed.every {
+            it.project == "PRJNA788379"
+        }
+
+        assert observed.every {
+            it.group_id.toString() == "3"
+        }
+
+        return observed
+    }
+
+
+    /*
+     * ============================================================================
+     * ASSERTIONS FOR FASTQ INPUT
+     * ============================================================================
+     */
+
+    /*
+     * Assertions for preprocessing and quantification.
+     *
+     * Expected output:
+     * 18 samples belonging to four experimental groups.
+     */
+
+    def assertFastqSummary = { wf ->
+
+        def observed = getSummary(wf)
+
+        assert observed.size() == 18
+
+        /*
+         * Group samples by project and experimental group.
+         * Explicitly convert keys to String.
+         */
+
+        def groups = observed.groupBy { row ->
+
+            row.project.toString() + "_" + row.group_id.toString()
+        }
+
+        assert groups.keySet().sort() == [
+            "PRJNA353731_1",
+            "PRJNA391262_1",
+            "PRJNA391262_2",
+            "PRJNA391262_3"
+        ].sort()
+
+
+        // ------------------------------------------------------------
+        // TOMATO: PRJNA353731, GROUP 1
+        // Six available libraries (3 vs 3).
+        // ------------------------------------------------------------
+
+        def tomato = getGroup(groups, "PRJNA353731_1")
+
+        assert tomato.size() == 6
+
+        assert tomato.collect {
+            it.sample
+        }.sort() == expectedTomatoSamples
+
+        assert tomato.every {
+            it.species == "Solanum lycopersicum"
+        }
+
+        assert tomato.every {
+            it.replicates_validity == "valid"
+        }
+
+        assert tomato.every {
+            it.validation_check == "OK"
+        }
+
+        assert tomato.every {
+            it.num_valid_samples == "6"
+        }
+
+        assert tomato.every {
+            it.num_notvalid_samples == "0"
+        }
+
+
+        // ------------------------------------------------------------
+        // ARABIDOPSIS: PRJNA391262, GROUP 1
+        // Missing the 30-minute libraries.
+        // ------------------------------------------------------------
+
+        def arabidopsisGroup1 = getGroup(groups, "PRJNA391262_1")
+
+        assert arabidopsisGroup1.size() == 3
+
+        assert arabidopsisGroup1.collect {
+            it.sample
+        }.sort() == expectedArabidopsisControl
+
+        assert arabidopsisGroup1.every {
+            it.species == "Arabidopsis thaliana"
+        }
+
+        assert arabidopsisGroup1.every {
+            it.replicates_validity == "not-valid"
+        }
+
+        assert arabidopsisGroup1.every {
+            it.validation_check == "FAIL"
+        }
+
+        assert arabidopsisGroup1.every {
+            it.num_valid_samples == "3"
+        }
+
+        assert arabidopsisGroup1.every {
+            it.num_notvalid_samples == "3"
+        }
+
+
+        // ------------------------------------------------------------
+        // ARABIDOPSIS: PRJNA391262, GROUP 2
+        // Six available libraries (3 vs 3).
+        // ------------------------------------------------------------
+
+        def arabidopsisGroup2 = getGroup(groups, "PRJNA391262_2")
+
+        assert arabidopsisGroup2.size() == 6
+
+        assert arabidopsisGroup2.collect {
+            it.sample
+        }.sort() == expectedArabidopsisGroup2
+
+        assert arabidopsisGroup2.every {
+            it.species == "Arabidopsis thaliana"
+        }
+
+        assert arabidopsisGroup2.every {
+            it.replicates_validity == "valid"
+        }
+
+        assert arabidopsisGroup2.every {
+            it.validation_check == "OK"
+        }
+
+        assert arabidopsisGroup2.every {
+            it.num_valid_samples == "6"
+        }
+
+        assert arabidopsisGroup2.every {
+            it.num_notvalid_samples == "0"
+        }
+
+
+        // ------------------------------------------------------------
+        // ARABIDOPSIS: PRJNA391262, GROUP 3
+        // Missing the 120-minute libraries.
+        // ------------------------------------------------------------
+
+        def arabidopsisGroup3 = getGroup(groups, "PRJNA391262_3")
+
+        assert arabidopsisGroup3.size() == 3
+
+        assert arabidopsisGroup3.collect {
+            it.sample
+        }.sort() == expectedArabidopsisControl
+
+        assert arabidopsisGroup3.every {
+            it.species == "Arabidopsis thaliana"
+        }
+
+        assert arabidopsisGroup3.every {
+            it.replicates_validity == "not-valid"
+        }
+
+        assert arabidopsisGroup3.every {
+            it.validation_check == "FAIL"
+        }
+
+        assert arabidopsisGroup3.every {
+            it.num_valid_samples == "3"
+        }
+
+        assert arabidopsisGroup3.every {
+            it.num_notvalid_samples == "3"
+        }
+
+
+        return [
+            observed: observed,
+            groups: groups
+        ]
+    }
+
+
+    /*
+     * ============================================================================
+     * ASSERTIONS FOR COMPLETE FASTQ WORKFLOW
+     * ============================================================================
+     *
+     * The complete workflow emits only the samples belonging to experimental
+     * groups that passed validation and quantification.
+     *
+     * Expected output:
+     *
+     *   PRJNA353731_1: 6 tomato samples.
+     *   PRJNA391262_2: 6 Arabidopsis samples.
+     *
+     * Total: 12 samples.
+     *
+     * Groups 1 and 3 of Arabidopsis are excluded from these final results.
+     */
+
+    def assertFastqCompleteSummary = { wf ->
+
+        def observed = getSummary(wf)
+
+        assert observed.size() == 12 :
+            "Expected 12 samples in the complete workflow, found ${observed.size()}."
+
+
+        /*
+         * Group samples by project and experimental group.
+         */
+
+        def groups = observed.groupBy { row ->
+
+            row.project.toString() + "_" + row.group_id.toString()
+        }
+
+
+        /*
+         * Only the two valid experimental groups must be present.
+         */
+
+        assert groups.keySet().sort() == [
+            "PRJNA353731_1",
+            "PRJNA391262_2"
+        ].sort()
+
+
+        // ------------------------------------------------------------
+        // TOMATO: PRJNA353731, GROUP 1
+        // ------------------------------------------------------------
+
+        def tomato = getGroup(groups, "PRJNA353731_1")
+
+        assert tomato.size() == 6
+
+        assert tomato.collect {
+            it.sample
+        }.sort() == expectedTomatoSamples
+
+        assert tomato.every {
+            it.species == "Solanum lycopersicum"
+        }
+
+        assert tomato.every {
+            it.quantification == "quantified"
+        }
+
+        assert tomato.every {
+            it.replicates_validity == "valid"
+        }
+
+        assert tomato.every {
+            it.validation_check == "OK"
+        }
+
+        assert tomato.every {
+            it.annotation_check == "OK"
+        }
+
+        assert tomato.every {
+            it.dea_check == "OK"
+        }
+
+        assert tomato.every {
+            it.dea_annotation_check == "OK"
+        }
+
+
+        // ------------------------------------------------------------
+        // ARABIDOPSIS: PRJNA391262, GROUP 2
+        // ------------------------------------------------------------
+
+        def arabidopsis = getGroup(groups, "PRJNA391262_2")
+
+        assert arabidopsis.size() == 6
+
+        assert arabidopsis.collect {
+            it.sample
+        }.sort() == expectedArabidopsisGroup2
+
+        assert arabidopsis.every {
+            it.species == "Arabidopsis thaliana"
+        }
+
+        assert arabidopsis.every {
+            it.quantification == "quantified"
+        }
+
+        assert arabidopsis.every {
+            it.replicates_validity == "valid"
+        }
+
+        assert arabidopsis.every {
+            it.validation_check == "OK"
+        }
+
+        assert arabidopsis.every {
+            it.annotation_check == "OK"
+        }
+
+        assert arabidopsis.every {
+            it.dea_check == "OK"
+        }
+
+        assert arabidopsis.every {
+            it.dea_annotation_check == "OK"
+        }
+
+
+        return [
+            observed: observed,
+            groups: groups
+        ]
+    }
+
+
+    /*
+     * ============================================================================
+     * ASSERTIONS FOR QUANTIFICATION
+     * ============================================================================
+     */
+
+    def assertQuantificationResults = { groups ->
+
+        // Tomato: valid experimental group.
+
+        assert getGroup(groups, "PRJNA353731_1").every {
+            it.quantification == "quantified"
+        }
+
+
+        // Arabidopsis group 2: valid experimental group.
+
+        assert getGroup(groups, "PRJNA391262_2").every {
+            it.quantification == "quantified"
+        }
+
+
+        // Arabidopsis group 1: incomplete experimental group.
+
+        assert getGroup(groups, "PRJNA391262_1").every {
+            it.quantification == "not-quantified"
+        }
+
+
+        // Arabidopsis group 3: incomplete experimental group.
+
+        assert getGroup(groups, "PRJNA391262_3").every {
+            it.quantification == "not-quantified"
+        }
+    }
+
+
+    /*
+     * ============================================================================
+     * SECTION 1. INPUT: LOCAL FASTQ
+     * ============================================================================
+     */
+
+
+    /*
+     * TEST 1
+     *
+     * Local FASTQ input.
+     * Only preprocessing.
+     *
+     * No summary channel is assumed here.
+     */
+
+    test("FASTQ - only preprocessing") {
+
+        when {
+
+            params {
+
+                from_counts                   = false
+
+                only_preprocessing            = true
+                only_preprocessing_and_counts = false
+
+                skip_fastqc                   = false
+                skip_multiqc                  = true
+                skip_trimming                 = false
+                skip_qc_trim                  = false
+
+                skip_annotation               = true
+
+                validation_rep                = 2
+                validation_depth              = 0
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.success
+        }
+    }
+
+
+    /*
+     * TEST 2
+     *
+     * Local FASTQ input.
+     * Preprocessing and quantification.
+     *
+     * Only complete experimental groups must be quantified.
+     */
+
+    test("FASTQ - preprocessing and quantification") {
+
+        when {
+
+            params {
+
+                from_counts                   = false
+
+                only_preprocessing            = false
+                only_preprocessing_and_counts = true
+
+                skip_fastqc                   = true
+                skip_multiqc                  = true
+                skip_trimming                 = false
+
+                skip_annotation               = true
+
+                calculate_rpm                 = true
+                counts_not_memory             = true
+
+                validation_rep                = 2
+                validation_depth              = 0
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.success
+
+            def summaryOutput = workflow.out.summary
+
+            if (summaryOutput != null) {
+
+                def result = assertFastqSummary(workflow)
+
+                def observed = result.observed
+                def groups = result.groups
+
+                assert observed.every {
+                    it.input == "Local"
+                }
+
+                assertQuantificationResults(groups)
+            }
+        }
+    }
+
+
+    /*
+     * TEST 3
+     *
+     * Local FASTQ input.
+     * Complete workflow.
+     * Canonical miRNA annotation.
+     * Global matrices enabled.
+     *
+     * Only the 12 samples belonging to valid experimental groups
+     * must be present in the final summary.
+     */
+
+    test("FASTQ - complete workflow with annotation and global matrices") {
+
+        when {
+
+            params {
+
+                from_counts                   = false
+
+                only_preprocessing            = false
+                only_preprocessing_and_counts = false
+
+                skip_fastqc                   = true
+                skip_multiqc                  = true
+                skip_trimming                 = false
+
+                skip_annotation               = false
+
+                databases_mode                = "stable"
+                databases_set_version         = "0.1.0"
+
+                mirna_classes                 = "ref_miRNA"
+
+                global_matrix                 = true
+
+                global_fields = "Species,Treatment,Level,Time,Cultivar,Tissue,Stage,Genotype"
+
+                validation_rep                = 2
+                validation_depth              = 0
+
+                ea_p_value                    = 1.0
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.success
+
+            def result = assertFastqCompleteSummary(workflow)
+
+            def observed = result.observed
+            def groups = result.groups
+
+
+            // Exactly two valid experimental groups must be present.
+
+            assert groups.size() == 2
+
+            assert groups.keySet().sort() == [
+                "PRJNA353731_1",
+                "PRJNA391262_2"
+            ].sort()
+
+
+            // All final samples must have been quantified.
+
+            assert observed.every {
+                it.quantification == "quantified"
+            }
+
+
+            // All final samples must belong to valid groups.
+
+            assert observed.every {
+                it.replicates_validity == "valid"
+            }
+
+
+            // All final samples must have passed validation.
+
+            assert observed.every {
+                it.validation_check == "OK"
+            }
+
+
+            // Annotation and DEA must have completed successfully.
+
+            assert observed.every {
+                it.annotation_check == "OK"
+            }
+
+            assert observed.every {
+                it.dea_check == "OK"
+            }
+
+            assert observed.every {
+                it.dea_annotation_check == "OK"
+            }
+        }
+    }
+
+
+    /*
+     * ============================================================================
+     * SECTION 2. INPUT: COUNT MATRICES
+     * ============================================================================
+     */
+
+
+    /*
+     * TEST 4
+     *
+     * Count matrices.
+     * DEA enabled.
+     * Annotation disabled.
+     */
+
+    test("from_counts - DEA without annotation") {
+
+        when {
+
+            params {
+
+                from_counts      = true
+                skip_annotation  = true
+                global_matrix    = false
+
+                validation_rep   = 2
+                ea_p_value       = 1.0
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet_from_counts.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.success
+
+            def observed = assertCountMatrixGroup3Summary(workflow)
+
+            assert observed.size() == 8
+        }
+    }
+
+
+    /*
+     * TEST 5
+     *
+     * Count matrices.
+     * DEA enabled.
+     * Canonical miRNA annotation.
+     */
+
+    test("from_counts - canonical miRNA annotation") {
+
+        when {
+
+            params {
+
+                from_counts           = true
+                skip_annotation       = false
+                global_matrix         = false
+
+                databases_mode        = "stable"
+                databases_set_version = "0.1.0"
+
+                mirna_classes         = "ref_miRNA"
+
+                validation_rep       = 2
+                ea_p_value            = 1.0
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet_from_counts.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.success
+
+            def observed = assertCountMatrixGroup3Summary(workflow)
+
+            assert observed.size() == 8
+        }
+    }
+
+
+    /*
+     * TEST 6
+     *
+     * Count matrices.
+     * DEA enabled.
+     * All miRNA/isomiR classes.
+     */
+
+    test("from_counts - all miRNA and isomiR classes") {
+
+        when {
+
+            params {
+
+                from_counts           = true
+                skip_annotation       = false
+                global_matrix         = false
+
+                databases_mode        = "stable"
+                databases_set_version = "0.1.0"
+
+                validation_rep       = 2
+                ea_p_value            = 1.0
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet_from_counts.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.success
+
+            def observed = assertCountMatrixGroup3Summary(workflow)
+
+            assert observed.size() == 8
+        }
+    }
+
+
+    /*
+     * TEST 7
+     *
+     * Count matrices.
+     * DEA enabled.
+     * Annotation enabled.
+     * Global matrices enabled.
+     */
+
+    test("from_counts - annotation and global matrices") {
+
+        when {
+
+            params {
+
+                from_counts           = true
+                skip_annotation       = false
+                global_matrix         = true
+
+                global_fields = "Species,Treatment,Level,Time,Cultivar,Tissue,Stage,Genotype"
+
+                databases_mode        = "stable"
+                databases_set_version = "0.1.0"
+
+                validation_rep       = 2
+                ea_p_value            = 1.0
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet_from_counts.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert workflow.success
+
+            def observed = assertCountMatrixGroup3Summary(workflow)
+
+            assert observed.size() == 8
+        }
+    }
+
+
+    /*
+     * ============================================================================
+     * SECTION 3. INPUT VALIDATION
+     * ============================================================================
+     *
+     * Only input combinations whose failure has been demonstrated
+     * by the current workflow are tested here.
+     *
+     * The combination from_counts + only_preprocessing is deliberately
+     * not tested as an error because the current workflow accepts it.
+     * A negative test should only be introduced after implementing
+     * an explicit validation in workflows/mirdex/main.nf.
+     */
+
+
+    /*
+     * TEST 8
+     *
+     * TSV input without --from_counts.
+     */
+
+    test("ERROR - TSV input without from_counts") {
+
+        when {
+
+            params {
+
+                from_counts      = false
+                skip_annotation  = true
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet_from_counts.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert !workflow.success
+        }
+    }
+
+
+    /*
+     * TEST 9
+     *
+     * FASTQ input with --from_counts.
+     */
+
+    test("ERROR - FASTQ input with from_counts") {
+
+        when {
+
+            params {
+
+                from_counts      = true
+                skip_annotation  = true
+            }
+
+            workflow {
+                """
+                input[0] = file(
+                    "${projectDir}/testdata/mirdex/04-Samplesheets/samplesheet.csv",
+                    checkIfExists: true
+                ).toString()
+
+                input[1] = Channel.empty()
+                """
+            }
+        }
+
+        then {
+
+            assert !workflow.success
+        }
+    }
+
+}

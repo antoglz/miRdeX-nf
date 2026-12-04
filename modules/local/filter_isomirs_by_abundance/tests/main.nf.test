@@ -1,0 +1,252 @@
+nextflow_process {
+
+    name "Test Process FILTER_ISOMIRS_BY_ABUNDANCE"
+    script "../main.nf"
+    process "FILTER_ISOMIRS_BY_ABUNDANCE"
+
+
+    /*
+     * RAW FILTERING
+     */
+
+    test("Filter isomiRs - Raw - min_samples 1") {
+
+        when {
+
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'TEST_RAW_1'],
+                    [
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031857.gff3', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031858.gff3', checkIfExists: true)
+                    ]
+                ])
+
+                input[1] = 'Raw'
+                input[2] = 5
+                input[3] = 1
+                """
+            }
+        }
+
+        then {
+
+            assertAll {
+
+                // Verify that the process has been successfully executed.
+                { assert process.success }
+                // Verify that two filtered GFF3 files are generated.
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 }
+                // Verify that the summary file is generated.
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ }
+                // Use snapshots to verify.
+                {
+                    assert snapshot(
+                        process.out.filt_gff3,
+                        process.out.sum
+                    ).match()
+                }
+            }
+        }
+    }
+
+
+    test("Filter isomiRs - Raw - min_samples 2") {
+
+        when {
+
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'TEST_RAW_2'],
+                    [
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031857.gff3', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031858.gff3', checkIfExists: true)
+                    ]
+                ])
+
+                input[1] = 'Raw'
+                input[2] = 5
+                input[3] = 2
+                """
+            }
+        }
+
+        then {
+
+            assertAll {
+                { assert process.success }
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 }
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ }
+                {
+                    assert snapshot(
+                        process.out.filt_gff3,
+                        process.out.sum
+                    ).match()
+                }
+            }
+        }
+    }
+
+
+    /*
+     * RPM FILTERING
+     */
+
+    test("Filter isomiRs - RPM - min_samples 1") {
+
+        when {
+
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'TEST_RPM_1'],
+                    [
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031857.gff3', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031858.gff3', checkIfExists: true)
+                    ]
+                ])
+
+                input[1] = 'RPM'
+                input[2] = 1
+                input[3] = 1
+                """
+            }
+        }
+
+        then {
+
+            assertAll {
+                { assert process.success }
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 }
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ }
+                {
+                    assert snapshot(
+                        process.out.filt_gff3,
+                        process.out.sum
+                    ).match()
+                }
+            }
+        }
+    }
+
+
+    test("Filter isomiRs - RPM - min_samples 2") {
+
+        when {
+
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'TEST_RPM_2'],
+                    [
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031857.gff3', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031858.gff3', checkIfExists: true)
+                    ]
+                ])
+
+                input[1] = 'RPM'
+                input[2] = 1
+                input[3] = 2
+                """
+            }
+        }
+
+        then {
+
+            assertAll {
+                { assert process.success }
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 }
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ }
+                {
+                    assert snapshot(
+                        process.out.filt_gff3,
+                        process.out.sum
+                    ).match()
+                }
+            }
+        }
+    }
+
+
+    /*
+     * RELATIVE ABUNDANCE FILTERING
+     */
+
+    test("Filter isomiRs - Relative abundance - min_samples 1") {
+
+        when {
+
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'TEST_REL_1'],
+                    [
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031857.gff3', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031858.gff3', checkIfExists: true)
+                    ]
+                ])
+
+                input[1] = 'Relative_abundance'
+                input[2] = 0.1
+                input[3] = 1
+                """
+            }
+        }
+
+        then {
+
+            assertAll {
+                { assert process.success }
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 }
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ }
+                {
+                    assert snapshot(
+                        process.out.filt_gff3,
+                        process.out.sum
+                    ).match()
+                }
+            }
+        }
+    }
+
+
+    test("Filter isomiRs - Relative abundance - min_samples 2") {
+
+        when {
+
+            process {
+                """
+                input[0] = Channel.of([
+                    [id: 'TEST_REL_2'],
+                    [
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031857.gff3', checkIfExists: true),
+                        file(params.modules_testdata_base_path + 'filter_isomirs_by_abundance/SRR5031858.gff3', checkIfExists: true)
+                    ]
+                ])
+
+                input[1] = 'Relative_abundance'
+                input[2] = 0.1
+                input[3] = 2
+                """
+            }
+        }
+
+        then {
+
+            assertAll {
+                { assert process.success }
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 }
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ }
+                {
+                    assert snapshot(
+                        process.out.filt_gff3,
+                        process.out.sum
+                    ).match()
+                }
+            }
+        }
+    }
+
+}
