@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - dev
+      - feature/database-harmonization
   pull_request:
     branches:
       - main
