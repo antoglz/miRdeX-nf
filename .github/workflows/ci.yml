@@ -1,0 +1,42 @@
+name: miRdeX-nf CI
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+  pull_request:
+    branches:
+      - main
+      - dev
+
+jobs:
+  test:
+    name: Run pipeline test (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        profile:
+          - test
+          - test_from_counts
+
+    steps:
+      - name: Checkout pipeline repository
+        uses: actions/checkout@v4
+
+      - name: Install Nextflow
+        uses: nf-core/setup-nextflow@v2
+
+      - name: Run Nextflow test (${{ matrix.profile }})
+        run: |
+          nextflow run main.nf \
+            -profile ${{ matrix.profile }},docker \
+            --outdir results_${{ matrix.profile }}
+
+      - name: Upload Nextflow log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nextflow-log-${{ matrix.profile }}
+          path: .nextflow.log
