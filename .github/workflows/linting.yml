@@ -19,6 +19,9 @@ jobs:
       - name: Checkout pipeline repository
         uses: actions/checkout@v4
 
+      - name: Install Nextflow
+        uses: nf-core/setup-nextflow@v2
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
