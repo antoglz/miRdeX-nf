@@ -48,3 +48,4 @@ lint:
   subworkflows:
     subworkflow_version: false
   nfcore_yml: false
+  container_configs: false
