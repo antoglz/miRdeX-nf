@@ -1,0 +1,33 @@
+name: nf-core linting
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - chore/pipeline-maintenance
+  pull_request:
+    branches:
+      - main
+      - dev
+
+jobs:
+  lint:
+    name: Run nf-core lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout pipeline repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install nf-core/tools
+        run: pip install nf-core==4.2.2
+
+      - name: Run nf-core pipelines lint
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: nf-core pipelines lint
