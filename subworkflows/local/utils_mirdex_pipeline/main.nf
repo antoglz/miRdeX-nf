@@ -106,19 +106,27 @@ workflow PIPELINE_COMPLETION {
 
     // Get the current date and time for the summary file name
     def currentTimestamp = new java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm").format(new Date())
-    
-    // Save a file with the software versions
-    softwareVersionsToYAML(versions)
-        .collectFile(storeDir: "${params.outdir}/09-Workflow_report", name: "mirdex_versions_${currentTimestamp}.yml", sort: true, newLine: true)
-    
+
+    // Collate and save software versions (manual .out.versions + Nextflow topic: versions)
+    def topic_versions = collectTopicVersions()
+
+    softwareVersionsToYAML(versions.mix(topic_versions.versions_file))
+        .mix(topic_versions.versions_string)
+        .collectFile(
+            storeDir: "${params.outdir}/09-Workflow_report",
+            name: "mirdex_versions_${currentTimestamp}.yml",
+            sort: true,
+            newLine: true
+        )
+
     // Sort the summary chanel
     summary
-        .toSortedList { a, b -> 
+        .toSortedList { a, b ->
             a.species <=> b.species ?: a.group <=> b.group ?: a.comparison_id <=> b.comparison_id ?: a.sample <=> b.sample
         }
         .flatMap()
         .set{ch_sorted_summary}
-    
+
     // Save a file with the summary information
     summaryToTsv(ch_sorted_summary)
         .collectFile(storeDir: "${params.outdir}/09-Workflow_report", name: "mirdex_summary_${currentTimestamp}.tsv", newLine: true, sort: false)
@@ -760,4 +768,45 @@ def writeSampleSheet(ch_to_write, publishDir, output_path) {
                 writer << fileContentString + '\n'
             }
         }
+}
+
+/**
+- Collects software versions emitted via Nextflow's 'versions' topic channel
+- and formats them into YAML blocks compatible with softwareVersionsToYAML.
+*
+- Updated nf-core modules emit software versions as [process, tool, version]
+- tuples (or Path objects) through the 'versions' topic rather than an
+- explicit '.out.versions' channel. This function separates both formats so
+- they can be merged with legacy '.out.versions' channels.
+*
+- @return   Map with two keys:
+-             - `versions_file`: channel of Path objects
+-             - `versions_string`: channel of formatted YAML strings per process
+*/
+
+def collectTopicVersions() {
+
+// Subscribe to the 'versions' topic and separate Path vs tuple entries
+def topic_versions = Channel.topic('versions')
+    .distinct()
+    .branch { entry ->
+        versions_file: entry instanceof Path
+        versions_tuple: true
+    }
+
+// Format [process, tool, version] tuples as YAML blocks
+def versions_string = topic_versions.versions_tuple
+    .map { process, tool, version ->
+        [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ]
+    }
+    .groupTuple(by: 0)
+    .map { process, tool_versions ->
+        tool_versions.unique().sort()
+        "${process}:\n${tool_versions.join('\n')}"
+    }
+
+return [
+    versions_file  : topic_versions.versions_file,
+    versions_string: versions_string
+]
 }

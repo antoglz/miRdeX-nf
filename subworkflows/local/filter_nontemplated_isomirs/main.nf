@@ -56,15 +56,12 @@ workflow FILTER_NONTEMPLATED_ISOMIRS {
         // Create a FASTA file with the non-templated sequences
         TSV_TO_FASTA(ch_input_file, 1, 14, false, false)
 
-        // Remove duplicates
+        // Remove duplicates (versions emitted via topic: versions)
         SEQKIT_RMDUP(TSV_TO_FASTA.out.fasta)
-
-        // Save the software version
-        ch_versions = ch_versions.mix(SEQKIT_RMDUP.out.versions)
 
         /*
         ========================================================================
-            2. Index the reference genome
+           2. Index the reference genome
         ========================================================================
         */
 
@@ -78,11 +75,8 @@ workflow FILTER_NONTEMPLATED_ISOMIRS {
             .map { id, genome -> [[id: id], genome]}
             .set{ ch_genomes }
 
-        // Index the genomes
+        // Index the genomes (versions emitted via topic: versions)
         BOWTIE_BUILD(ch_genomes)
-
-        // Save the software version
-        ch_versions = ch_versions.mix(BOWTIE_BUILD.out.versions)
 
         /*
         ========================================================================

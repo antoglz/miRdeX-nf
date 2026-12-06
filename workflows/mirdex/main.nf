@@ -302,6 +302,7 @@ workflow MIRDEX {
                 params.skip_multiqc,
                 'Raw'
             )
+            ch_versions = ch_versions.mix(QUALITY_CONTROL_RAW.out.versions)
         }
 
         // Perform the trimming
@@ -313,17 +314,19 @@ workflow MIRDEX {
             ============================================================================
             */
 
-            // Execute FASTP
+            // Prepare FASTP input tuple [meta, reads, adapter_fasta]
+            ch_fastp_input = ch_fastq.map { meta, reads ->
+                def adapters = params.trimming_adapters ? file(params.trimming_adapters) : []
+                [ meta, reads, adapters ]
+            }
+
+            // Execute FASTP (versions emitted via topic: versions)
             FASTP(
-                ch_fastq,
-                params.trimming_adapters,
+                ch_fastp_input,
                 false,
                 false,
                 false
             )
-
-            // Save the software version
-            ch_versions = ch_versions.mix(FASTP.out.versions)
 
             // Add the trimming data to the ch_pipeline_summary channel
             FASTP.out.reads
@@ -360,6 +363,7 @@ workflow MIRDEX {
                 params.skip_multiqc,
                 'Trimmed'
             )
+            ch_versions = ch_versions.mix(QUALITY_CONTROL_RAW.out.versions)
         }
 
         /*

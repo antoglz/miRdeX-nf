@@ -7,57 +7,52 @@
         "nf-core": {
           "blast/blastn": {
             "branch": "master",
-            "git_sha": "be58de79943289acb561a6246d1da5f85555a224",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["modules"]
           },
           "blast/makeblastdb": {
             "branch": "master",
-            "git_sha": "be58de79943289acb561a6246d1da5f85555a224",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["modules"]
           },
           "bowtie/build": {
             "branch": "master",
-            "git_sha": "669eb24fd82a9d3cb18ad0e73673ecb26827f683",
+            "git_sha": "13bfa6b656d41617586b2d1524af5a9f4fe714a6",
             "installed_by": ["modules"]
           },
           "custom/sratoolsncbisettings": {
             "branch": "master",
-            "git_sha": "81880787133db07d9b4c1febd152c090eb8325dc",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["fastq_download_prefetch_fasterqdump_sratools"]
           },
           "fastp": {
             "branch": "master",
-            "git_sha": "666652151335353eef2fcd58880bcef5bc2928e1",
+            "git_sha": "697192edd1bd7a330a5edbc4eb2f0f69ecfbb6ce",
             "installed_by": ["modules"]
           },
           "fastqc": {
             "branch": "master",
-            "git_sha": "285a50500f9e02578d90b3ce6382ea3c30216acd",
-            "installed_by": ["modules"]
-          },
-          "pigz/uncompress": {
-            "branch": "master",
-            "git_sha": "05954dab2ff481bcb999f24455da29a5828af08d",
+            "git_sha": "f3a7fb3aca1320fcd5e607c36c8c3a4133f2680b",
             "installed_by": ["modules"]
           },
           "seqkit/fq2fa": {
             "branch": "master",
-            "git_sha": "05954dab2ff481bcb999f24455da29a5828af08d",
+            "git_sha": "b37c02fb23e80372e4857dc6695b699d62fea612",
             "installed_by": ["modules"]
           },
           "seqkit/rmdup": {
             "branch": "master",
-            "git_sha": "05954dab2ff481bcb999f24455da29a5828af08d",
+            "git_sha": "b37c02fb23e80372e4857dc6695b699d62fea612",
             "installed_by": ["modules"]
           },
           "sratools/fasterqdump": {
             "branch": "master",
-            "git_sha": "81880787133db07d9b4c1febd152c090eb8325dc",
+            "git_sha": "aeef4ddd55ba2aa181a41ef8547ff581e19b691c",
             "installed_by": ["fastq_download_prefetch_fasterqdump_sratools"]
           },
           "sratools/prefetch": {
             "branch": "master",
-            "git_sha": "81880787133db07d9b4c1febd152c090eb8325dc",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["fastq_download_prefetch_fasterqdump_sratools"]
           }
         }
@@ -66,12 +61,12 @@
         "nf-core": {
           "fastq_download_prefetch_fasterqdump_sratools": {
             "branch": "master",
-            "git_sha": "1fc29f92e439d5631fdf34b8ac4687297d70f5ec",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["subworkflows"]
           },
           "utils_nextflow_pipeline": {
             "branch": "master",
-            "git_sha": "c2b22d85f30a706a3073387f30380704fcae013b",
+            "git_sha": "7b3452a23773f687ededb4befd037920e5a51341",
             "installed_by": ["subworkflows"]
           },
           "utils_nfschema_plugin": {

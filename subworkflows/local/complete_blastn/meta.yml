@@ -1,31 +1,41 @@
-name: "complete_blastn"
-description: |
-  Indexes the reference, aligns sequences, and appends query and subject
+name: complete_blastn
+description: 'Indexes the reference, aligns sequences, and appends query and subject
+
   sequences to results.
+
+  '
 keywords:
-  - blastn
-  - alignment
-  - index
+- blastn
+- alignment
+- index
 components:
-  - blast/makeblastdb
-  - blast/blastn
-  - add_sequences_blast
+- blast/makeblastdb
+- blast/blastn
+- add/sequences/blast
 input:
-  - ch_input:
-      description: |
-        Query FASTA file and reference FASTA file.
-        Structure: [ val(meta), path(query_fasta), path(reference_fasta) ]
+- ch_input:
+    description: 'Query FASTA file and reference FASTA file.
+
+      Structure: [ val(meta), path(query_fasta), path(reference_fasta) ]
+
+      '
 output:
-  - idxstats:
-      description: |
-        BLAST alignment result file with metadata including ID; contains query
-        and subject sequences.
-        Structure:  [ val(meta), path(txt_file) ]
-  - versions:
-      description: |
-        Files containing software versions
-        Structure: [ path(versions.yml) ]
+- idxstats:
+    description: 'BLAST alignment result file with metadata including ID; contains
+      query
+
+      and subject sequences.
+
+      Structure:  [ val(meta), path(txt_file) ]
+
+      '
+- versions:
+    description: 'Files containing software versions
+
+      Structure: [ path(versions.yml) ]
+
+      '
 authors:
-  - "@antoglz"
+- '@antoglz'
 maintainers:
-  - "@antoglz"
+- '@antoglz'

@@ -37,11 +37,10 @@ workflow QUALITY_CONTROL {
     main:
 
         // Versions channels
-        ch_fastqc_versions  = Channel.empty()
-        ch_versions         = Channel.empty()
+        ch_versions         = channel.empty()
 
         // MULTIQC channels
-        multiqc_report      = Channel.empty()
+        multiqc_report      = channel.empty()
 
         // Add the type to the meta.id
         ch_input
@@ -52,12 +51,8 @@ workflow QUALITY_CONTROL {
             }
             .set {ch_input_adapted}
 
-        // Execute FASTQC
+        // Execute FASTQC (versions emitted via topic: versions)
         FASTQC(ch_input_adapted)
-
-        // Save results in output channels
-        ch_fastqc_versions = FASTQC.out.versions
-        ch_versions        = ch_versions.mix(FASTQC.out.versions.first())
 
         // If val_skip_multiqc != true...
         if (!val_skip_multiqc) {
@@ -82,12 +77,11 @@ workflow QUALITY_CONTROL {
             // Save results in output channels
             multiqc_report = MULTIQC.out.report
             ch_versions    = ch_versions.mix(MULTIQC.out.versions.first())
-
         }
 
     emit:
-        fastqc_zip = FASTQC.out.zip                                     // channel: [[species:val(species), project:val(project)], path(.zip file)]
-        fastqc_html = FASTQC.out.html                                   // channel: [[species:val(species), project:val(project)], path(.html file)]
-        multiqc_report = multiqc_report.ifEmpty(null)                   // channel: [ multiqc_report.html ]
-        versions = ch_versions.ifEmpty(null)                            // channel: [ versions.yml ]
+        fastqc_zip     = FASTQC.out.zip       // channel: [[species:val(species), project:val(project)], path(.zip file)]
+        fastqc_html    = FASTQC.out.html      // channel: [[species:val(species), project:val(project)], path(.html file)]
+        multiqc_report = multiqc_report       // channel: [ multiqc_report.html ]
+        versions       = ch_versions          // channel: [ versions.yml ]
 }

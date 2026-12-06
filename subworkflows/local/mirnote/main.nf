@@ -34,9 +34,6 @@ include { ISOMIRS_IDENTIFICATION  } from '../isomirs_identification'
 
 include { SEQKIT_FQ2FA } from '../../../modules/nf-core/seqkit/fq2fa/main'
 include { SEQKIT_RMDUP } from '../../../modules/nf-core/seqkit/rmdup/main'
-include { BLAST_MAKEBLASTDB as BLAST_MAKEBLASTDB_MATURE    } from '../../../modules/nf-core/blast/makeblastdb/main'
-include { BLAST_MAKEBLASTDB as BLAST_MAKEBLASTDB_PRECURSOR } from '../../../modules/nf-core/blast/makeblastdb/main'
-
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -156,11 +153,8 @@ workflow MIRNOTE {
     sub_fastq_ch = ch_input_sp.filter{ _meta, file -> file.name ==~ /.*\.(fastq|fq)(\.gz)?$/ }
     sub_fasta_ch = ch_input_sp.filter{ _meta, file -> file.name ==~ /.*\.(fasta|fa)(\.gz)?$/ }
 
-    // Convert FASTQ files to FASTA
+    // Convert FASTQ files to FASTA (versions emitted via topic: versions)
     SEQKIT_FQ2FA(sub_fastq_ch)
-
-    // Save the software version
-    ch_versions = ch_versions.mix(SEQKIT_FQ2FA.out.versions)
 
     // Merge the contents of the two previous channels into the same channel
     sub_fasta_ch
@@ -168,11 +162,8 @@ workflow MIRNOTE {
         .map{ meta, file -> [ meta + [id: "${meta.id}.rmdup", run: meta.id], file]}
         .set{ch_input_sp}
 
-    // Remove duplicates in the input files
+    // Remove duplicates in the input files (versions emitted via topic: versions)
     SEQKIT_RMDUP(ch_input_sp)
-
-    // Save the software version
-    ch_versions = ch_versions.mix(SEQKIT_RMDUP.out.versions)
 
     // Save the results in the input channel
     SEQKIT_RMDUP.out.fastx

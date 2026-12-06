@@ -1,0 +1,17 @@
+name: "pipeline_initialisation"
+description: |
+  Utility functions and helper subworkflows specific to the miRdeX-nf pipeline.
+keywords:
+  - utils
+  - pipeline
+  - mirdex
+components:
+  - getworkflowversion
+  - softwareversionstoyaml
+  - utils_nextflow_pipeline
+  - utils_nfschema_plugin
+output: []
+authors:
+  - "@antoglz"
+maintainers:
+  - "@antoglz"

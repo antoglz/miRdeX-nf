@@ -1,41 +1,49 @@
-name: "mirnote"
-description: |
-  Identifies miRNAs and isomiRs from a FASTA/FASTQ file.
+name: isomirs_identification
+description: 'Identifies miRNAs and isomiRs from a FASTA/FASTQ file.
+
+  '
 keywords:
-  - mirna
-  - isomir
-  - annotation
+- mirna
+- isomir
+- annotation
 components:
-  - merge_and_filter_mature_precursor_blast
-  - isomirs_precursor_classification
-  - filter_tsv_by_fasta
-  - concat_tsv
-  - complete_blastn
-  - filter_nontemplated_isomirs
-  - seqkit/rmdup
-  - bowtie/build
-  - bowtie/align
+- merge/and/filter/mature/precursor/blast
+- isomirs/precursor/classification
+- concat/tsv
+- complete_blastn
+- filter_nontemplated_isomirs
 input:
-  - ch_input:
-      description: |
-        Channel containing a query FASTA file, mature miRNA FASTA, precursor
-        miRNA FASTA, and genome FASTA file.
-        Structure: [ val(meta), path(query_fasta), path(mature_fasta), path(precursor_fasta), path(genome) ]
-  - only_ref_miRNAs:
-      description: |
-        Indicates that only sequences corresponding to reference
-        miRNAs should be identified.
-        Type: boolean
+- ch_input:
+    description: 'Channel containing a query FASTA file, mature miRNA FASTA, precursor
+
+      miRNA FASTA, and genome FASTA file.
+
+      Structure: [ val(meta), path(query_fasta), path(mature_fasta), path(precursor_fasta),
+      path(genome) ]
+
+      '
+- only_ref_miRNAs:
+    description: 'Indicates that only sequences corresponding to reference
+
+      miRNAs should be identified.
+
+      Type: boolean
+
+      '
 output:
-  - iso:
-      description: |
-        BLASTn results TSV file containing potential isomiR sequences.
-        Structure: [ val(meta), path(tsv_file) ]
-  - versions:
-      description: |
-        Files containing software versions
-        Structure: [ path(versions.yml) ]
+- iso:
+    description: 'BLASTn results TSV file containing potential isomiR sequences.
+
+      Structure: [ val(meta), path(tsv_file) ]
+
+      '
+- versions:
+    description: 'Files containing software versions
+
+      Structure: [ path(versions.yml) ]
+
+      '
 authors:
-  - "@antoglz"
+- '@antoglz'
 maintainers:
-  - "@antoglz"
+- '@antoglz'
