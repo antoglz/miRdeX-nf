@@ -250,8 +250,11 @@
                     "description": "Mode used to obtain the reference databases. 'stable' uses pre-harmonized reference databases downloaded from Zenodo, whereas 'latest' retrieves and harmonizes the original databases."
                 },
                 "databases_set_version": {
-                    "type": "string",
-                    "default": "0.1.0",
+                    "type": [
+                        "string",
+                        "number"
+                    ],
+                    "default": "0.1",
                     "fa_icon": "fas fa-code-branch",
                     "description": "Version of the stable reference database dataset to use. This parameter is only relevant when databases_mode is set to 'stable'."
                 },

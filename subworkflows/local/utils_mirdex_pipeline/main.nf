@@ -151,6 +151,8 @@ def validateInputParameters() {
     // Validate annotation parameters
     if (!params.annotation_unitas) {
 
+        def dbList = []
+
         // Validate 'databases' parameter
         if (params.databases) {
             def validNames = ['mirbase', 'pmiren', 'srnaanno'] as Set
@@ -160,7 +162,7 @@ def validateInputParameters() {
                 throw new IllegalArgumentException("The 'databases' parameter must not contain spaces. Use comma-separated names without spaces.")
             }
 
-            def dbList = params.databases
+            dbList = params.databases
                 .toLowerCase()
                 .split(',')
                 .collect { it.trim() }
@@ -176,7 +178,49 @@ def validateInputParameters() {
                 throw new IllegalArgumentException("Invalid database names found in 'databases' parameter: ${unknown.join(', ')}. Allowed values are: miRBase, PmiREN, sRNAanno.")
             }
         }
-        
+
+        // Validate 'databases_mode' parameter
+        def validDbModes = ['stable', 'latest'] as Set
+        if (!params.databases_mode || !validDbModes.contains(params.databases_mode)) {
+            throw new IllegalArgumentException(
+                "Invalid 'databases_mode': '${params.databases_mode}'. Allowed values are: ${validDbModes.join(', ')}."
+            )
+        }
+
+        // Validate stable database release selection and required files
+        if (params.databases_mode == 'stable') {
+            def availableVersions = params.databases_stable?.keySet()?.collect { it.toString() } ?: []
+            def selectedVersion   = params.databases_set_version?.toString()
+
+            if (!selectedVersion || !availableVersions.contains(selectedVersion)) {
+                throw new IllegalArgumentException(
+                    "Invalid 'databases_set_version': '${params.databases_set_version}'. Available stable database versions: ${availableVersions ? availableVersions.join(', ') : 'none'}."
+                )
+            }
+
+            def dbRelease = params.databases_stable[selectedVersion]
+
+            if (!dbRelease.species_ids) {
+                throw new IllegalArgumentException(
+                    "Missing 'species_ids' entry in 'databases_stable.${selectedVersion}'."
+                )
+            }
+
+            dbList.each { dbName ->
+                def dbEntry = dbRelease[dbName]
+                if (!dbEntry || !dbEntry.mature || !dbEntry.hairpin) {
+                    throw new IllegalArgumentException(
+                        "Incomplete reference files for '${dbName}' in 'databases_stable.${selectedVersion}'. Both 'mature' and 'hairpin' paths/URLs are required."
+                    )
+                }
+            }
+        } else if (params.databases_mode == 'latest') {
+            def cliParams = workflow.commandLine.findAll(/--\S+/).collect { it.replaceFirst(/^--/, '') }
+            if (cliParams.contains('databases_set_version')) {
+                log.warn "'--databases_set_version' has been provided, but will be ignored because 'databases_mode' is set to 'latest'."
+            }
+        }
+
         // List of numeric params
         def numericParams = [
             'log2fc_threshold'            : params.log2fc_threshold,
@@ -186,7 +230,6 @@ def validateInputParameters() {
             'ends_modification'           : params.ends_modification,
             'min_rpm_filt'                : params.min_rpm_filt,
             'min_relative_abundance_filt' : params.min_relative_abundance_filt
-
         ]
 
         // Check if the params provided are positive numbers
@@ -256,6 +299,8 @@ def validateInputParameters() {
         def nextStepsParams = [
             'skip_annotation',
             'databases',
+            'databases_mode',
+            'databases_set_version',
             'mirna_classes',
             'substitutions',
             'five_add',
@@ -296,6 +341,8 @@ def validateInputParameters() {
         // Parameters not compatible with '--skip_annotation'
         def nextStepsParams = [
             'databases',
+            'databases_mode',
+            'databases_set_version',
             'mirna_classes',
             'substitutions',
             'five_add',
