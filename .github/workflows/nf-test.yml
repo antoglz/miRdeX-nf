@@ -50,7 +50,6 @@ jobs:
             --profile docker \
             --ci \
             --verbose \
-            -- \
             --pipelines_testdata_base_path "$GITHUB_WORKSPACE/miRdeX-nf-test-datasets/"
 
       - name: Upload nf-test logs on failure

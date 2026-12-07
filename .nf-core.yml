@@ -49,3 +49,4 @@ lint:
     subworkflow_version: false
   nfcore_yml: false
   container_configs: false
+  actions_nf_test: false
