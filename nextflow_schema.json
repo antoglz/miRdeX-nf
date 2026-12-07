@@ -1,493 +1,489 @@
 {
-  "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com///nextflow_schema.json",
-  "title": " pipeline parameters",
-  "description": "",
-  "type": "object",
-  "$defs": {
-    "input_output_options": {
-      "title": "Input/output options",
-      "type": "object",
-      "fa_icon": "fas fa-terminal",
-      "description": "Define where the pipeline should find input data and save output data.",
-      "required": ["input", "outdir"],
-      "properties": {
-        "input": {
-          "type": "string",
-          "format": "file-path",
-          "exists": true,
-          "schema": "assets/schema_input.json",
-          "mimetype": "text/csv",
-          "pattern": "^\\S+\\.csv$",
-          "description": "Path to comma-separated file containing information about the samples in the experiment.",
-          "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row.",
-          "fa_icon": "fas fa-file-csv"
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://raw.githubusercontent.com/antoglz/miRdeX-nf/main/nextflow_schema.json",
+    "title": "antoglz/miRdeX-nf pipeline parameters",
+    "description": "A Nextflow-based pipeline for small RNA differential expression analysis, specifically focusing on miRNAs.",
+    "type": "object",
+    "$defs": {
+        "input_output_options": {
+            "title": "Input/output options",
+            "type": "object",
+            "fa_icon": "fas fa-terminal",
+            "description": "Define where the pipeline should find input data and save output data.",
+            "required": [
+                "input",
+                "outdir"
+            ],
+            "properties": {
+                "input": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "schema": "assets/schema_input.json",
+                    "mimetype": "text/csv",
+                    "pattern": "^\\S+\\.csv$",
+                    "description": "Path to comma-separated file containing information about the samples in the experiment.",
+                    "help_text": "You will need to create a design file with information about the samples in your experiment before running the pipeline. Use this parameter to specify its location. It has to be a comma-separated file with 3 columns, and a header row.",
+                    "fa_icon": "fas fa-file-csv"
+                },
+                "outdir": {
+                    "type": "string",
+                    "format": "directory-path",
+                    "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
+                    "fa_icon": "fas fa-folder-open"
+                },
+                "email": {
+                    "type": "string",
+                    "description": "Email address for completion summary.",
+                    "pattern": "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$",
+                    "fa_icon": "fas fa-envelope"
+                }
+            }
         },
-        "outdir": {
-          "type": "string",
-          "format": "directory-path",
-          "description": "The output directory where the results will be saved. You have to use absolute paths to storage on Cloud infrastructure.",
-          "fa_icon": "fas fa-folder-open"
+        "execution_mode_options": {
+            "title": "Execution mode options",
+            "type": "object",
+            "description": "Options that define the starting point and scope of the pipeline execution. These options allow partial execution or resumption from intermediate steps.",
+            "default": "",
+            "properties": {
+                "only_preprocessing": {
+                    "type": "boolean",
+                    "description": "Run only the preprocessing steps \u2014 including trimming, validation, and FastQC/MultiQC. Skips quantification, differential expression analysis (DEA), and miRNA annotation.",
+                    "fa_icon": "fas fa-cut"
+                },
+                "only_preprocessing_and_counts": {
+                    "type": "boolean",
+                    "description": "Run preprocessing and quantification steps to generate count matrices, skipping differential expression analysis (DEA) and miRNA annotation.",
+                    "fa_icon": "fas fa-calculator"
+                },
+                "from_counts": {
+                    "type": "boolean",
+                    "description": "Indicates that the input samplesheet provides paths to raw count tables instead of sequencing libraries. The pipeline starts from the quantification step using these tables.",
+                    "fa_icon": "fas fa-table"
+                }
+            },
+            "fa_icon": "fas fa-code-branch"
         },
-        "email": {
-          "type": "string",
-          "description": "Email address for completion summary.",
-          "pattern": "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$",
-          "fa_icon": "fas fa-envelope"
+        "fastqc_multiqc_options": {
+            "title": "FastQC/MultiQC options",
+            "type": "object",
+            "description": "Options to customize FastQC and MultiQC behavior.",
+            "default": "",
+            "properties": {
+                "extra_fastqc_args": {
+                    "type": "string",
+                    "fa_icon": "fas fa-plus",
+                    "description": "Extra options to customize FastQC execution."
+                },
+                "extra_multiqc_args": {
+                    "type": "string",
+                    "fa_icon": "fas fa-plus",
+                    "description": "Extra options to customize MultiQC report generation."
+                }
+            },
+            "fa_icon": "fas fa-search"
+        },
+        "trimming_options": {
+            "title": "Trimming options",
+            "type": "object",
+            "description": "Options to adjust read trimming criteria.",
+            "default": "",
+            "fa_icon": "fas fa-cut",
+            "properties": {
+                "trimming_adapters": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "fa_icon": "fas fa-align-center",
+                    "description": "FASTA file with the adapters that must be removed during the trimming process."
+                },
+                "trimming_min_len": {
+                    "type": "integer",
+                    "default": 20,
+                    "fa_icon": "fas fa-ruler-horizontal",
+                    "description": "Minimum read length"
+                },
+                "trimming_max_len": {
+                    "type": "integer",
+                    "default": 25,
+                    "fa_icon": "fas fa-ruler-horizontal",
+                    "description": "Maximum read length"
+                },
+                "trimming_custom_args": {
+                    "type": "string",
+                    "fa_icon": "fas fa-plus",
+                    "description": "User-defined extra parameters to customize fastp behavior during read trimming."
+                }
+            }
+        },
+        "validation_options": {
+            "title": "Validation options",
+            "type": "object",
+            "description": "Options to define criteria for validating sequencing libraries and experimental comparisons.",
+            "default": "",
+            "fa_icon": "fas fa-check-circle",
+            "properties": {
+                "validation_depth": {
+                    "type": "integer",
+                    "default": 500000,
+                    "description": "Minimum read depth required for a sequencing library to be considered valid.",
+                    "fa_icon": "fas fa-align-center"
+                },
+                "validation_rep": {
+                    "type": "integer",
+                    "default": 2,
+                    "description": "Minimum number of biological replicates needed to validate a comparison (e.g., control vs treated)",
+                    "fa_icon": "fas fa-copy"
+                }
+            }
+        },
+        "filtering_options": {
+            "title": "Filtering options",
+            "type": "object",
+            "description": "Options to configure filtering of sequencing reads based on database or genome alignment criteria.",
+            "default": "",
+            "properties": {
+                "filt_db": {
+                    "type": "string",
+                    "description": "Path to the FASTA file used to remove sequences from the libraries. Database-based filtering is only performed if this file is provided.",
+                    "fa_icon": "fas fa-database"
+                },
+                "filt_genome": {
+                    "type": "boolean",
+                    "description": "Indicates whether the libraries are aligned to the species genome.",
+                    "fa_icon": "fas fa-dna"
+                },
+                "bowtie_filt_db_ext_args": {
+                    "type": "string",
+                    "description": "Additional parameters to pass to Bowtie for database filtering",
+                    "fa_icon": "fas fa-plus"
+                },
+                "bowtie_filt_genome_ext_args": {
+                    "type": "string",
+                    "description": "Additional parameters to pass to Bowtie for genome filtering.",
+                    "fa_icon": "fas fa-plus"
+                }
+            },
+            "fa_icon": "fas fa-filter"
+        },
+        "quantification_options": {
+            "title": "Quantification options",
+            "type": "object",
+            "description": "Parameters related to the quantification of sequencing reads and filtering based on count thresholds.",
+            "default": "",
+            "properties": {
+                "min_counts": {
+                    "type": "integer",
+                    "default": 5,
+                    "description": "Minimum number of counts required for a sequence to be considered.",
+                    "fa_icon": "fas fa-angle-down"
+                },
+                "min_samples": {
+                    "type": "integer",
+                    "default": 3,
+                    "description": "Minimum number of samples in which the sequence must meet the min_counts threshold to avoid being filtered out.",
+                    "fa_icon": "fas fa-copy"
+                },
+                "counts_not_memory": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-sd-card",
+                    "description": "Indicates whether the SQLite database used to generate the count matrices should not be loaded into memory. This will result in higher memory usage but better performance"
+                },
+                "calculate_rpm": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-table",
+                    "description": "Calculate normalized Reads Per Million (RPM) count tables in addition to raw counts."
+                }
+            },
+            "fa_icon": "fas fa-table"
+        },
+        "dea_options": {
+            "title": "DEA options",
+            "type": "object",
+            "description": "Options related to exploratory analysis (EA) and subsequent differential expression analysis (DEA).",
+            "default": "",
+            "properties": {
+                "ea_p_value": {
+                    "type": "number",
+                    "default": 0.05,
+                    "description": "P-value threshold for Mann-Whitney and Wilcoxon tests used to assess whether sample groups are spatially separated in Principal Component Analysis (PCA).",
+                    "fa_icon": "fas fa-less-than-equal"
+                },
+                "dea_alpha": {
+                    "type": "number",
+                    "default": 0.05,
+                    "description": "Significance level (alpha) used for determining statistical significance in DEA.",
+                    "fa_icon": "fas fa-less-than-equal"
+                },
+                "log2fc_threshold": {
+                    "type": "number",
+                    "help_text": "A non-negative value which specifies a log2 fold change threshold. The default value is 0, corresponding to a test that the log2 fold changes are equal to zero. The user can specify the alternative hypothesis using the altHypothesis argument, which defaults to testing for log2 fold changes greater in absolute value than a given threshold. If lfcThreshold is specified, the results are for Wald tests, and LRT p-values will be overwritten.",
+                    "description": "A non-negative value which specifies a log2 fold change threshold",
+                    "fa_icon": "fas fa-greater-than-equal",
+                    "default": 0
+                }
+            },
+            "fa_icon": "fas fa-chart-bar"
+        },
+        "annotation_options": {
+            "title": "Annotation options",
+            "type": "object",
+            "description": "Options for miRNA annotation of differentially expressed sequences through curated databases and specific criteria.",
+            "default": "",
+            "fa_icon": "fas fa-address-card",
+            "properties": {
+                "databases": {
+                    "type": "string",
+                    "default": "mirbase,pmiren,srnaanno",
+                    "fa_icon": "fas fa-database",
+                    "description": "Comma-separated string indicating the databases to use for miRNA identification and their order of preference. The search proceeds sequentially through the listed databases until the species is found. Allowed databases are: miRBase, sRNAanno, and/or PmiREN.",
+                    "pattern": "^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$"
+                },
+                "databases_mode": {
+                    "type": "string",
+                    "default": "stable",
+                    "enum": [
+                        "stable",
+                        "latest"
+                    ],
+                    "fa_icon": "fas fa-database",
+                    "description": "Mode used to obtain the reference databases. 'stable' uses pre-harmonized reference databases downloaded from Zenodo, whereas 'latest' retrieves and harmonizes the original databases."
+                },
+                "databases_set_version": {
+                    "type": [
+                        "string",
+                        "number"
+                    ],
+                    "default": "1.0",
+                    "fa_icon": "fas fa-code-branch",
+                    "description": "Version of the stable reference database dataset to use. This parameter is only relevant when databases_mode is set to 'stable'."
+                },
+                "species_synonyms": {
+                    "type": "string",
+                    "format": "file-path",
+                    "exists": true,
+                    "description": "Path to a TSV file mapping canonical species names to their synonyms for miRNA database harmonization.",
+                    "fa_icon": "fas fa-leaf"
+                },
+                "mirna_classes": {
+                    "type": "string",
+                    "default": "ref_miRNA,iso_5p,iso_3p,iso_add3p,iso_add5p,iso_snv_seed,iso_snv_central_offset,iso_snv_central,iso_snv_central_supp,iso_snv,Mixed,Mixed_shift,Undefined",
+                    "fa_icon": "fas fa-list-ul",
+                    "description": "Comma-separated string specifying which miRNA classes or variants will be considered during the annotation process.",
+                    "help_text": "These are the miRNA classes that can be included in the string:\n\n    ref_miRNA: Canonical miRNA sequence, perfectly matching the reference.\n\n    iso_5p: Shift in the 5\u2032 end of the sequence (e.g., iso_5p:+1 or iso_5p:\u22121).\n\n    iso_3p: Shift in the 3\u2032 end of the sequence.\n\n    iso_add5p: Non-templated nucleotide additions at the 5\u2032 end.\n\n    iso_add3p: Non-templated nucleotide additions at the 3\u2032 end.\n\n    iso_snv_seed: Single nucleotide variants (SNVs) in the seed region (positions 2\u20137).\n\n    iso_snv_central_offset: SNVs at position 8.\n\n    iso_snv_central: SNVs in positions 9\u201312.\n\n    iso_snv_central_supp: SNVs in the supplementary region (positions 13\u201317).\n\n    iso_snv: SNVs outside of the regions defined above.\n\n    Mixed: Sequences that exhibit a combination of variant types.\n\n    Mixed_shift: Mixed variants that result in a shift of the seed region.\n\n    Undefined: Sequences that match multiple variant categories without a clear dominant class."
+                },
+                "substitutions": {
+                    "type": "integer",
+                    "default": 1,
+                    "fa_icon": "fas fa-sync-alt",
+                    "description": "Maximum number of allowed internal substitutions (not at sequence ends)."
+                },
+                "five_add": {
+                    "type": "integer",
+                    "default": 0,
+                    "fa_icon": "fas fa-step-backward",
+                    "description": "Maximum number of non-templated nucleotides allowed at the 5' end."
+                },
+                "three_add": {
+                    "type": "integer",
+                    "default": 3,
+                    "fa_icon": "fas fa-step-forward",
+                    "description": "Maximum number of non-templated nucleotides allowed at the 3' end."
+                },
+                "ends_modification": {
+                    "type": "integer",
+                    "default": 4,
+                    "fa_icon": "fas fa-step-forward",
+                    "description": "Maximum total allowed modifications (substitutions) across both ends (5' + 3')."
+                },
+                "bowtie_nti_ext_args": {
+                    "type": "string",
+                    "fa_icon": "fas fa-plus",
+                    "description": "Additional parameters to pass to Bowtie to remove sequences identified as non-templated isomiRs that are found in other regions of the genome."
+                },
+                "annotation_unitas": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-laptop-code",
+                    "description": "Indicates whether to perform annotation using the Unitas program instead of the default annotation methodology."
+                },
+                "min_rpm_filt": {
+                    "type": "number",
+                    "default": 0,
+                    "fa_icon": "fas fa-table",
+                    "description": "Minimum Reads per million (RPM) required for a sequence to be retained for the annotation step.",
+                    "help_text": "Minimum number of RPM required for a sequence to be retained in the analysis. Sequences with fewer counts will be filtered out."
+                },
+                "min_relative_abundance_filt": {
+                    "type": "number",
+                    "default": 0.01,
+                    "fa_icon": "fas fa-percent",
+                    "description": "Minimum relative abundance required for an isomiR to be retained.",
+                    "help_text": "Minimum relative abundance (isomiR RPM / canonical miRNA RPM) required for an isomiR to pass filtering. IsomiRs below this threshold are considered potential sequencing artifacts and will be removed. A value of 0 disables this filter."
+                },
+                "min_samples_filt": {
+                    "type": "integer",
+                    "default": 2,
+                    "fa_icon": "fas fa-copy",
+                    "description": "Minimum number of samples in which a given sequence must reach the min_rpm_filt or min_relative_abundance_filt threshold to be considered a valid isomiR."
+                }
+            }
+        },
+        "process_skipping_options": {
+            "title": "Process skipping options",
+            "type": "object",
+            "description": "Options to skip various steps within the workflow.",
+            "default": "",
+            "fa_icon": "fas fa-fast-forward",
+            "properties": {
+                "skip_trimming": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip trimming. \u26a0 Use this option only if the input libraries have already been trimmed and contain only clean reads composed exclusively of A, C, G, and T bases."
+                },
+                "skip_fastqc": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip FastQC quality control."
+                },
+                "skip_multiqc": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip MultiQC report generation."
+                },
+                "skip_qc_trim": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip FastQC and MultiQC on trimmed reads."
+                },
+                "skip_annotation": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-forward",
+                    "description": "Skip miRNA annotation of differentially expressed sequences."
+                }
+            }
+        },
+        "global_analysis": {
+            "title": "Global analysis",
+            "type": "object",
+            "description": "Options related to the global analysis of the results obtained at the different steps of the pipeline.",
+            "default": "",
+            "properties": {
+                "global_matrix": {
+                    "type": "boolean",
+                    "description": "Boolean specifying whether to generate presence/absence and log2FC matrices of miRNAs based on the results of the contrasted comparisons in the differential expression analyses.",
+                    "help_text": "If enabled, two matrices are produced: one indicating the presence or absence of differentially expressed miRNA families, and another containing their corresponding log2 fold change values.\nEach row in the matrices represents a miRNA family, while each column corresponds to a specific comparison (contrast) performed during differential expression analysis.\nComparisons are labeled using unique numeric identifiers that encapsulate information such as species, treatment, and any additional user-defined metadata fields, allowing for more flexible downstream analyses and visualization",
+                    "fa_icon": "fas fa-table"
+                },
+                "global_fields": {
+                    "type": "string",
+                    "description": "Comma-separated list of metadata fields used to generate comparison identifiers.",
+                    "help_text": "This parameter specifies which columns from the input metadata file should be used to define the unique identifiers for each differential expression comparison. These identifiers are used as column names in global summary matrices and help organize results across multiple experimental conditions.",
+                    "fa_icon": "fas fa-table",
+                    "pattern": "^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$",
+                    "default": "Species,Treatment,Level,Time,Cultivar,Tissue,Stage,Genotype"
+                }
+            },
+            "fa_icon": "fas fa-globe"
+        },
+        "generic_options": {
+            "title": "Generic options",
+            "type": "object",
+            "description": "Less common options for the pipeline, typically set in a config file.",
+            "default": "",
+            "fa_icon": "fas fa-file-import",
+            "properties": {
+                "version": {
+                    "type": "boolean",
+                    "description": "Display version and exit.",
+                    "fa_icon": "fas fa-question-circle"
+                },
+                "custom_config": {
+                    "type": "string",
+                    "fa_icon": "fas fa-wrench",
+                    "description": "Path to an additional Nextflow configuration file to override or extend the default pipeline settings."
+                },
+                "validate_params": {
+                    "type": "boolean",
+                    "default": true,
+                    "fa_icon": "fas fa-check-circle",
+                    "hidden": true,
+                    "description": "Boolean whether to validate parameters against the schema at runtime."
+                },
+                "publish_dir_mode": {
+                    "type": "string",
+                    "default": "copy",
+                    "description": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
+                    "enum": [
+                        "symlink",
+                        "rellink",
+                        "link",
+                        "copy",
+                        "copyNoFollow",
+                        "move"
+                    ],
+                    "hidden": true,
+                    "fa_icon": "fas fa-folder"
+                },
+                "email_on_fail": {
+                    "type": "string",
+                    "fa_icon": "fas fa-exclamation-triangle",
+                    "hidden": true,
+                    "description": "Email address for completion summary, only when pipeline fails.",
+                    "pattern": "^([a-zA-Z0-9_\\-\\.]+)@([a-zA-Z0-9_\\-\\.]+)\\.([a-zA-Z]{2,5})$",
+                    "help_text": "An email address to send a summary email to when the pipeline is completed - ONLY sent if the pipeline does not exit successfully."
+                },
+                "plaintext_email": {
+                    "type": "boolean",
+                    "fa_icon": "fas fa-remove-format",
+                    "description": "Send plain-text email instead of HTML.",
+                    "hidden": true
+                },
+                "pipelines_testdata_base_path": {
+                    "type": "string",
+                    "fa_icon": "far fa-check-circle",
+                    "description": "Base URL or local path to location of pipeline test dataset files.",
+                    "default": "https://raw.githubusercontent.com/antoglz/miRdeX-nf-test-datasets/main/",
+                    "hidden": true
+                }
+            }
         }
-      }
     },
-    "execution_mode_options": {
-      "title": "Execution mode options",
-      "type": "object",
-      "description": "Options that define the starting point and scope of the pipeline execution. These options allow partial execution or resumption from intermediate steps.",
-      "default": "",
-      "properties": {
-        "only_preprocessing": {
-          "type": "boolean",
-          "description": "Run only the preprocessing steps \u2014 including trimming, validation, and FastQC/MultiQC. Skips quantification, differential expression analysis (DEA), and miRNA annotation.",
-          "fa_icon": "fas fa-cut"
+    "allOf": [
+        {
+            "$ref": "#/$defs/input_output_options"
         },
-        "from_counts": {
-          "type": "boolean",
-          "description": "Indicates that the input samplesheet provides paths to raw count tables instead of sequencing libraries. The pipeline starts from the quantification step using these tables.",
-          "fa_icon": "fas fa-table"
+        {
+            "$ref": "#/$defs/execution_mode_options"
+        },
+        {
+            "$ref": "#/$defs/fastqc_multiqc_options"
+        },
+        {
+            "$ref": "#/$defs/trimming_options"
+        },
+        {
+            "$ref": "#/$defs/validation_options"
+        },
+        {
+            "$ref": "#/$defs/filtering_options"
+        },
+        {
+            "$ref": "#/$defs/quantification_options"
+        },
+        {
+            "$ref": "#/$defs/dea_options"
+        },
+        {
+            "$ref": "#/$defs/annotation_options"
+        },
+        {
+            "$ref": "#/$defs/process_skipping_options"
+        },
+        {
+            "$ref": "#/$defs/global_analysis"
+        },
+        {
+            "$ref": "#/$defs/generic_options"
         }
-      },
-      "fa_icon": "fas fa-code-branch"
-    },
-    "fastqc_multiqc_optios": {
-      "title": "FastQC/MultiQC optios",
-      "type": "object",
-      "description": "Options to customize FastQC and MultiQC behavior.",
-      "default": "",
-      "properties": {
-        "extra_fastqc_args": {
-          "type": "string",
-          "fa_icon": "fas fa-plus",
-          "description": "Extra options to customize FastQC execution."
-        },
-        "extra_multiqc_args": {
-          "type": "string",
-          "fa_icon": "fas fa-plus",
-          "description": "Extra options to customize MultiQC report generation."
-        }
-      },
-      "fa_icon": "fas fa-search"
-    },
-    "trimming_options": {
-      "title": "Trimming options",
-      "type": "object",
-      "description": "Options to adjust read trimming criteria.",
-      "default": "",
-      "fa_icon": "fas fa-cut",
-      "properties": {
-        "trimming_adapters": {
-          "type": "string",
-          "default": "${projectDir}/assets/illumina_adapters.fa",
-          "fa_icon": "fas fa-align-center",
-          "description": "FASTA file with the adapters that must be removed during the trimming process."
-        },
-        "trimming_min_len": {
-          "type": "integer",
-          "default": 20,
-          "fa_icon": "fas fa-ruler-horizontal",
-          "description": "Minimum read length"
-        },
-        "trimming_max_len": {
-          "type": "integer",
-          "default": 25,
-          "fa_icon": "fas fa-ruler-horizontal",
-          "description": "Maximum read length"
-        },
-        "trimming_custom_args": {
-          "type": "string",
-          "fa_icon": "fas fa-plus",
-          "description": "User-defined extra parameters to customize fastp behavior during read trimming."
-        }
-      }
-    },
-    "validation_options": {
-      "title": "Validation options",
-      "type": "object",
-      "description": "Options to define criteria for validating sequencing libraries and experimental comparisons.",
-      "default": "",
-      "fa_icon": "fas fa-check-circle",
-      "properties": {
-        "validation_depth": {
-          "type": "integer",
-          "default": 500000,
-          "description": "Minimum read depth required for a sequencing library to be considered valid.",
-          "fa_icon": "fas fa-align-center"
-        },
-        "validation_rep": {
-          "type": "integer",
-          "default": 2,
-          "description": "Minimum number of biological replicates needed to validate a comparison (e.g., control vs treated)",
-          "fa_icon": "fas fa-copy"
-        }
-      }
-    },
-    "filtering_options": {
-      "title": "Filtering options",
-      "type": "object",
-      "description": "Options to configure filtering of sequencing reads based on database or genome alignment criteria.",
-      "default": "",
-      "properties": {
-        "filt_db": {
-          "type": "string",
-          "description": "Path to the FASTA file used to remove sequences from the libraries. Database-based filtering is only performed if this file is provided.",
-          "fa_icon": "fas fa-database"
-        },
-        "filt_genome": {
-          "type": "boolean",
-          "description": "Indicates whether the libraries are aligned to the species genome.",
-          "fa_icon": "fas fa-dna"
-        },
-        "bowtie_filt_db_ext_args": {
-          "type": "string",
-          "description": "Additional parameters to pass to Bowtie for database filtering",
-          "fa_icon": "fas fa-plus"
-        },
-        "bowtie_filt_genome_ext_args": {
-          "type": "string",
-          "description": "Additional parameters to pass to Bowtie for genome filtering.",
-          "fa_icon": "fas fa-plus"
-        }
-      },
-      "fa_icon": "fas fa-filter"
-    },
-    "quantification_options": {
-      "title": "Quantification options",
-      "type": "object",
-      "description": "Parameters related to the quantification of sequencing reads and filtering based on count thresholds.",
-      "default": "",
-      "properties": {
-        "min_counts": {
-          "type": "integer",
-          "default": 5,
-          "description": "Minimum number of counts required for a sequence to be considered.",
-          "fa_icon": "fas fa-angle-down"
-        },
-        "min_samples": {
-          "type": "integer",
-          "default": 3,
-          "description": "Minimum number of samples in which the sequence must meet the min_counts threshold to avoid being filtered out.",
-          "fa_icon": "fas fa-copy"
-        },
-        "counts_not_memory": {
-          "type": "boolean",
-          "fa_icon": "fas fa-sd-card",
-          "description": "Indicates whether the SQLite database used to generate the count matrices should not be loaded into memory. This will result in higher memory usage but better performance"
-        },
-        "calculate_rpm": {
-          "type": "boolean",
-          "fa_icon": "fas fa-table"
-        }
-      },
-      "fa_icon": "fas fa-table"
-    },
-    "dea_options": {
-      "title": "DEA options",
-      "type": "object",
-      "description": "Options related to exploratory analysis (EA) and subsequent differential expression analysis (DEA).",
-      "default": "",
-      "properties": {
-        "ea_p_value": {
-          "type": "number",
-          "default": 0.05,
-          "description": "P-value threshold for Mann-Whitney and Wilcoxon tests used to assess whether sample groups are spatially separated in Principal Component Analysis (PCA).",
-          "fa_icon": "fas fa-less-than-equal"
-        },
-        "dea_alpha": {
-          "type": "number",
-          "default": 0.05,
-          "description": "Significance level (alpha) used for determining statistical significance in DEA.",
-          "fa_icon": "fas fa-less-than-equal"
-        },
-        "log2fc_threshold": {
-          "type": "number",
-          "help_text": "a non-negative value which specifies a log2 fold change threshold. The default value is 0, corresponding to a test that the log2 fold changes are equal to zero. The user can specify the alternative hypothesis using the altHypothesis argument, which defaults to testing for log2 fold changes greater in absolute value than a given threshold. If lfcThreshold is specified, the results are for Wald tests, and LRT p-values will be overwritten.",
-          "description": "A non-negative value which specifies a log2 fold change threshold",
-          "fa_icon": "fas fa-greater-than-equal",
-          "default": 0
-        }
-      },
-      "fa_icon": "fas fa-chart-bar"
-    },
-    "annotation_options": {
-      "title": "Annotation options",
-      "type": "object",
-      "description": "Options for miRNA annotation of differentially expressed sequences through curated databases and specific criteria.",
-      "default": "",
-      "fa_icon": "fas fa-address-card",
-      "properties": {
-        "databases": {
-          "type": "string",
-          "default": "mirbase,pmiren,srnaanno",
-          "fa_icon": "fas fa-database",
-          "description": "Comma-separated string indicating the databases to use for miRNA identification and their order of preference. The search proceeds sequentially through the listed databases until the species is found. Allowed databases are: miRBase, sRNAanno, and/or PmiREN.",
-          "pattern": "^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$"
-        },
-        "mirna_classes": {
-          "type": "string",
-          "default": "ref_miRNA,iso_5p,iso_3p,iso_add3p,iso_add5p,iso_snv_seed,iso_snv_central_offset,iso_snv_central,iso_snv_central_supp,iso_snv,Mixed,Mixed_shift,Undefined",
-          "fa_icon": "fas fa-list-ul",
-          "description": "Comma-separated string specifying which miRNA classes or variants will be considered during the annotation process.",
-          "help_text": "These are the miRNA classes that can be included in the string:\n\n    ref_miRNA: Canonical miRNA sequence, perfectly matching the reference.\n\n    iso_5p: Shift in the 5\u2032 end of the sequence (e.g., iso_5p:+1 or iso_5p:\u22121).\n\n    iso_3p: Shift in the 3\u2032 end of the sequence.\n\n    iso_add5p: Non-templated nucleotide additions at the 5\u2032 end.\n\n    iso_add3p: Non-templated nucleotide additions at the 3\u2032 end.\n\n    iso_snv_seed: Single nucleotide variants (SNVs) in the seed region (positions 2\u20137).\n\n    iso_snv_central_offset: SNVs at position 8.\n\n    iso_snv_central: SNVs in positions 9\u201312.\n\n    iso_snv_central_supp: SNVs in the supplementary region (positions 13\u201317).\n\n    iso_snv: SNVs outside of the regions defined above.\n\n    Mixed: Sequences that exhibit a combination of variant types.\n\n    Mixed_shift: Mixed variants that result in a shift of the seed region.\n\n    Undefined: Sequences that match multiple variant categories without a clear dominant class."
-        },
-        "substitutions": {
-          "type": "integer",
-          "default": 1,
-          "fa_icon": "fas fa-sync-alt",
-          "description": "Maximum number of allowed internal substitutions (not at sequence ends)."
-        },
-        "five_add": {
-          "type": "integer",
-          "default": 0,
-          "fa_icon": "fas fa-step-backward",
-          "description": "Maximum number of non-templated nucleotides allowed at the 5' end."
-        },
-        "three_add": {
-          "type": "integer",
-          "default": 3,
-          "fa_icon": "fas fa-step-forward",
-          "description": "Maximum number of non-templated nucleotides allowed at the 3' end."
-        },
-        "ends_modification": {
-          "type": "integer",
-          "default": 4,
-          "fa_icon": "fas fa-step-forward",
-          "description": "Maximum total allowed modifications (substitutions) across both ends (5' + 3')."
-        },
-        "bowtie_nti_ext_args": {
-          "type": "string",
-          "fa_icon": "fas fa-plus",
-          "description": "Additional parameters to pass to Bowtie to remove sequences identified as non-templated isomiRs that are found in other regions of the genome."
-        },
-        "annotation_unitas": {
-          "type": "boolean",
-          "fa_icon": "fas fa-laptop-code",
-          "description": "Indicates whether to perform annotation using the Unitas program instead of the default annotation methodology."
-        },
-        "min_rpm_filt": {
-          "type": "number",
-          "default": 0,
-          "fa_icon": "fas fa-table",
-          "description": "Minimum Reads per million (RPM) required for a sequence to be retained for the annotation step.",
-          "help_text": "Minimum number of RPM required for a sequence to be retained in the analysis. Sequences with fewer counts will be filtered out. This argument is mutually exclusive with '--counts'."
-        },
-        "min_relative_abundance_filt": {
-          "type": "number",
-          "default": 0.01,
-          "fa_icon": "fas fa-percent",
-          "description": "Minimum relative abundance required for an isomiR to be retained.",
-          "help_text": "Minimum relative abundance (isomiR RPM / canonical miRNA RPM) required for an isomiR to pass filtering. IsomiRs below this threshold are considered potential sequencing artifacts and will be removed. A value of 0 disables this filter."
-        },
-        "min_samples_filt": {
-          "type": "integer",
-          "default": 2,
-          "fa_icon": "fas fa-copy",
-          "description": "Minimum number of samples in which a given sequence must reach the min_counts_filt, min_rpm_filt, or min_relative_abundance_filt threshold to be considered a valid isomiR."
-        },
-        "reuse_dbs": {
-          "type": "boolean",
-          "default": true,
-          "fa_icon": "fas fa-redo-alt",
-          "help_text": "If enabled, the pipeline will reuse previously downloaded and published database files from a prior execution, avoiding repeated downloads. This option assumes that the required database files already exist in the outdir directory structure. Use this to speed up re-runs or when re-analyzing data without changes to the reference databases.",
-          "description": "If enabled, the pipeline will reuse previously downloaded and published database files from a prior execution, avoiding repeated downloads."
-        },
-        "mirbase": {
-          "type": "string",
-          "default": "${params.outdir}/00-Additional_data/01-Databases/01-Mod_databases/miRBase",
-          "fa_icon": "fas fa-database",
-          "description": "Path to the directory containing mature and hairpin FASTA files from miRBase.",
-          "hidden": true
-        },
-        "srnaanno": {
-          "type": "string",
-          "default": "${params.outdir}/00-Additional_data/01-Databases/01-Mod_databases/sRNAanno",
-          "fa_icon": "fas fa-database",
-          "description": "Path to the directory containing mature and hairpin FASTA files from sRNAanno.",
-          "hidden": true
-        },
-        "pmiren": {
-          "type": "string",
-          "default": "${params.outdir}/00-Additional_data/01-Databases/01-Mod_databases/PmiREN",
-          "fa_icon": "fas fa-database",
-          "description": "Path to the directory containing mature and hairpin FASTA files from PmiREN.",
-          "hidden": true
-        },
-        "species_ids": {
-          "type": "string",
-          "default": "${params.outdir}/00-Additional_data/01-Databases/species_ids.csv",
-          "fa_icon": "fas fa-leaf",
-          "description": "Path to the CSV file with species identifiers from miRBase, sRNAanno and PmiREN.",
-          "hidden": true
-        }
-      }
-    },
-    "process_skipping_options": {
-      "title": "Process skipping options",
-      "type": "object",
-      "description": "Options to skip various steps within the workflow.",
-      "default": "",
-      "fa_icon": "fas fa-fast-forward",
-      "properties": {
-        "skip_trimming": {
-          "type": "boolean",
-          "fa_icon": "fas fa-forward",
-          "description": "Skip trimming. \u26a0 Use this option only if the input libraries have already been trimmed and contain only clean reads composed exclusively of A, C, G, and T bases."
-        },
-        "skip_fastqc": {
-          "type": "boolean",
-          "fa_icon": "fas fa-forward",
-          "description": "Skip FastQC quality control."
-        },
-        "skip_multiqc": {
-          "type": "boolean",
-          "fa_icon": "fas fa-forward",
-          "description": "Skip MultiQC report generation."
-        },
-        "skip_qc_trim": {
-          "type": "boolean",
-          "fa_icon": "fas fa-forward",
-          "description": "Skip FastQC and MultiQC on trimmed reads."
-        },
-        "skip_annotation": {
-          "type": "boolean",
-          "fa_icon": "fas fa-forward",
-          "description": "Skip miRNA annotation of differentially expressed sequences."
-        }
-      }
-    },
-    "global_analysis": {
-      "title": "Global analysis",
-      "type": "object",
-      "description": "Options related to the global analysis of the results obtained at the different steps of the pipeline.",
-      "default": "",
-      "properties": {
-        "global_matrix": {
-          "type": "boolean",
-          "description": "Boolean specifying whether to generate presence/absence and log2FC matrices of miRNAs based on the results of the contrasted comparisons in the differential expression analyses.",
-          "help_text": "f enabled, two matrices are produced: one indicating the presence or absence of differentially expressed miRNA families, and another containing their corresponding log2 fold change values.\nEach row in the matrices represents a miRNA family, while each column corresponds to a specific comparison (contrast) performed during differential expression analysis.\nComparisons are labeled using unique numeric identifiers that encapsulate information such as species, treatment, and any additional user-defined metadata fields, allowing for more flexible downstream analyses and visualization",
-          "fa_icon": "fas fa-table"
-        },
-        "global_fields": {
-          "type": "string",
-          "description": "Comma-separated list of metadata fields used to generate comparison identifiers.",
-          "help_text": "This parameter specifies which columns from the input metadata file should be used to define the unique identifiers for each differential expression comparison. These identifiers are used as column names in global summary matrices and help organize results across multiple experimental conditions.",
-          "fa_icon": "fas fa-table",
-          "pattern": "^[A-Za-z0-9_]+(,[A-Za-z0-9_]+)*$",
-          "default": "Species,Treatment,Level,Time,Cultivar,Tissue,Stage,Genotype"
-        }
-      },
-      "fa_icon": "fas fa-globe"
-    },
-    "generic_options": {
-      "title": "Generic options",
-      "type": "object",
-      "description": "",
-      "default": "",
-      "fa_icon": "fas fa-file-import",
-      "properties": {
-        "version": {
-          "type": "boolean",
-          "description": "Display version and exit.",
-          "fa_icon": "fas fa-question-circle"
-        },
-        "custom_config": {
-          "type": "string",
-          "fa_icon": "fas fa-wrench",
-          "description": "Path to an additional Nextflow configuration file to override or extend the default pipeline settings."
-        },
-        "validate_params": {
-          "type": "boolean",
-          "default": true,
-          "fa_icon": "fas fa-check-circle",
-          "hidden": true,
-          "description": "Boolean whether to validate parameters against the schema at runtime."
-        },
-        "publish_dir_mode": {
-          "type": "string",
-          "default": "copy",
-          "description": "The Nextflow `publishDir` option specifies which intermediate files should be saved to the output directory. This option tells the pipeline what method should be used to move these files. See [Nextflow docs](https://www.nextflow.io/docs/latest/process.html#publishdir) for details.",
-          "enum": [
-            "symlink",
-            "rellink",
-            "link",
-            "copy",
-            "copyNoFollow",
-            "move"
-          ],
-          "hidden": true,
-          "fa_icon": "fas fa-folder"
-        },
-        "modules_testdata_base_path": {
-          "type": "string",
-          "default": "${projectDir}/testdata/",
-          "fa_icon": "fas fa-folder",
-          "hidden": true,
-          "description": "Base URL or local path to location of pipeline test dataset files."
-        },
-        "email_on_fail": {
-          "type": "string",
-          "fa_icon": "fas fa-exclamation-triangle",
-          "hidden": true,
-          "description": "Email address for completion summary, only when pipeline fails.",
-          "pattern": "^([a-zA-Z0-9_\\\\-\\\\.]+)@([a-zA-Z0-9_\\\\-\\\\.]+)\\\\.([a-zA-Z]{2,5})$",
-          "help_text": "An email address to send a summary email to when the pipeline is completed - ONLY sent if the pipeline does not exit successfully."
-        },
-        "plaintext_email": {
-          "type": "boolean",
-          "fa_icon": "fas fa-remove-format",
-          "description": "Send plain-text email instead of HTML.",
-          "hidden": true
-        }
-      }
-    }
-  },
-  "allOf": [
-    {
-      "$ref": "#/$defs/input_output_options"
-    },
-    {
-      "$ref": "#/$defs/execution_mode_options"
-    },
-    {
-      "$ref": "#/$defs/fastqc_multiqc_optios"
-    },
-    {
-      "$ref": "#/$defs/trimming_options"
-    },
-    {
-      "$ref": "#/$defs/validation_options"
-    },
-    {
-      "$ref": "#/$defs/filtering_options"
-    },
-    {
-      "$ref": "#/$defs/quantification_options"
-    },
-    {
-      "$ref": "#/$defs/dea_options"
-    },
-    {
-      "$ref": "#/$defs/annotation_options"
-    },
-    {
-      "$ref": "#/$defs/process_skipping_options"
-    },
-    {
-      "$ref": "#/$defs/global_analysis"
-    },
-    {
-      "$ref": "#/$defs/generic_options"
-    }
-  ],
-  "properties": {
-    "only_preprocessing_and_counts": {
-      "type": "boolean"
-    }
-  }
+    ]
 }

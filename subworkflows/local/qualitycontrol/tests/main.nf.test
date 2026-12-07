@@ -4,15 +4,24 @@ nextflow_workflow {
     script "../main.nf"
     workflow "QUALITY_CONTROL"
 
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "quality_control"
+
     test("Quality control - Raw") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
-                input[0] = Channel.of(
-                    [[id:'SAMPLE1', species: 'Glycine max', project: 'TEST', type: 'Raw'], file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE1.fastq.gz', checkIfExists: true)],
-                    [[id:'SAMPLE2', species: 'Glycine max', project: 'TEST', type: 'Raw'], file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE2.fastq.gz', checkIfExists: true)]                   
+                input[0] = channel.of(
+                    [
+                        [id: 'SRR990001', species: 'Solanum lycopersicum', project: 'PRJNA990001'],
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                    ],
+                    [
+                        [id: 'SRR990002', species: 'Solanum lycopersicum', project: 'PRJNA990001'],
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990002.fastq.gz', checkIfExists: true)
+                    ]
                 )
                 input[1] = false
                 input[2] = 'Raw'
@@ -21,33 +30,46 @@ nextflow_workflow {
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.fastqc_zip.size() == 2 },
+                { assert workflow.out.fastqc_html.size() == 2 },
+                { assert workflow.out.multiqc_report.size() == 1 },
                 {
-                    assert snapshot(
-                        workflow.out.fastqc_zip,
-                        workflow.out.fastqc_html,
-                        workflow.out.multiqc_report,
-                        workflow.out.versions
-                    ).match() 
-                }
-            }
+                    def zips = (0..<workflow.out.fastqc_zip.size()).collect { workflow.out.fastqc_zip.get(it) }
+                    assert zips.every { meta, zip -> meta.type == 'Raw' && meta.id.endsWith('_Raw') }
+                    assert zips.collect { meta, zip -> file(zip).name }.sort() == [
+                        'SRR990001_Raw_fastqc.zip',
+                        'SRR990002_Raw_fastqc.zip'
+                    ]
+                },
+                {
+                    def htmls = (0..<workflow.out.fastqc_html.size()).collect { workflow.out.fastqc_html.get(it) }
+                    assert htmls.collect { meta, html -> file(html).name }.sort() == [
+                        'SRR990001_Raw_fastqc.html',
+                        'SRR990002_Raw_fastqc.html'
+                    ]
+                },
+                { assert file(workflow.out.multiqc_report.get(0)).name == 'multiqc_report.html' },
+                { assert snapshot(workflow.out.versions).match() }
+            )
         }
     }
+
     test("Quality control - Trimmed") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
-                input[0] = Channel.of(
-                    [[id:'SAMPLE1', species: 'Glycine max', project: 'TEST', type: 'Trimmed'], file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE1.fastq.gz', checkIfExists: true)],
-                    [[id:'SAMPLE2', species: 'Glycine max', project: 'TEST', type: 'Trimmed'], file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE2.fastq.gz', checkIfExists: true)]                   
+                input[0] = channel.of(
+                    [
+                        [id: 'SRR990001', species: 'Solanum lycopersicum', project: 'PRJNA990001'],
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                    ],
+                    [
+                        [id: 'SRR990002', species: 'Solanum lycopersicum', project: 'PRJNA990001'],
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990002.fastp.fastq.gz', checkIfExists: true)
+                    ]
                 )
                 input[1] = false
                 input[2] = 'Trimmed'
@@ -56,22 +78,58 @@ nextflow_workflow {
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.fastqc_zip.size() == 2 },
+                { assert workflow.out.fastqc_html.size() == 2 },
+                { assert workflow.out.multiqc_report.size() == 1 },
                 {
-                    assert snapshot(
-                        workflow.out.fastqc_zip,
-                        workflow.out.fastqc_html,
-                        workflow.out.multiqc_report,
-                        workflow.out.versions
-                    ).match() 
-                }
-            }
+                    def zips = (0..<workflow.out.fastqc_zip.size()).collect { workflow.out.fastqc_zip.get(it) }
+                    assert zips.every { meta, zip -> meta.type == 'Trimmed' && meta.id.endsWith('_Trimmed') }
+                    assert zips.collect { meta, zip -> file(zip).name }.sort() == [
+                        'SRR990001_Trimmed_fastqc.zip',
+                        'SRR990002_Trimmed_fastqc.zip'
+                    ]
+                },
+                {
+                    def htmls = (0..<workflow.out.fastqc_html.size()).collect { workflow.out.fastqc_html.get(it) }
+                    assert htmls.collect { meta, html -> file(html).name }.sort() == [
+                        'SRR990001_Trimmed_fastqc.html',
+                        'SRR990002_Trimmed_fastqc.html'
+                    ]
+                },
+                { assert file(workflow.out.multiqc_report.get(0)).name == 'multiqc_report.html' },
+                { assert snapshot(workflow.out.versions).match() }
+            )
         }
     }
+
+    test("Quality control - Skip MultiQC") {
+
+        when {
+            workflow {
+                """
+                input[0] = channel.of(
+                    [
+                        [id: 'SRR990001', species: 'Solanum lycopersicum', project: 'PRJNA990001'],
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                    ]
+                )
+                input[1] = true
+                input[2] = 'Raw'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.fastqc_zip.size() == 1 },
+                { assert workflow.out.fastqc_html.size() == 1 },
+                { assert workflow.out.multiqc_report.size() == 0 },
+                { assert workflow.out.versions.size() == 0 }
+            )
+        }
+    }
+
 }

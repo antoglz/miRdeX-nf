@@ -1,7 +1,7 @@
 nextflow_process {
 
     name "Test Process COLLAPSE_DB"
-    script "modules/local/collapse_db/main.nf"
+    script "../main.nf"
     process "COLLAPSE_DB"
 
     test("Collapse - .fa file") {
@@ -10,70 +10,62 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/collapse_db/mirbase_mature.gma.fa', checkIfExists: true)
+                    [ id: 'mirbase_mature' ],
+                    file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa', checkIfExists: true)
                 ]
                 """
             }
         }
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.coldb.get(0)[1]) ==~ /.*\.collapsed\.fa/ }
-
-            // Use snapshots to verify
-            { assert snapshot(process.out.coldb).match() }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.coldb.get(0)[1]) ==~ /.*\.collapsed\.fa/ },
+                { assert snapshot(process.out.coldb).match() }
+            )
         }
     }
-    test("Collapse - .fasta file") {
+
+    test("Collapse - .fa.gz file") {
 
         when {
             process {
                 """
                 input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/collapse_db/mirbase_mature.gma.fasta', checkIfExists: true)
+                    [ id: 'mirbase_mature_gz' ],
+                    file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa.gz', checkIfExists: true)
                 ]
                 """
             }
         }
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.coldb.get(0)[1]) ==~ /.*\.collapsed\.fasta/ }
-
-            // Use snapshots to verify
-            { assert snapshot(process.out.coldb).match() }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.coldb.get(0)[1]) ==~ /.*\.collapsed\.fa/ },
+                { assert snapshot(process.out.coldb).match() }
+            )
         }
     }
+
     test("Collapse - Empty file") {
 
         when {
             process {
                 """
+                def emptyFile = file("${workDir}/empty_file.fa")
+                emptyFile.text = ''
                 input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/collapse_db/empty_file.fa', checkIfExists: true)
+                    [ id: 'empty' ],
+                    emptyFile
                 ]
                 """
             }
         }
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.coldb.get(0)[1]) ==~ /.*\.EMPTY_collapsed\.fa/ }
-
-            // Use snapshots to verify
-            { assert snapshot(process.out.coldb).match() }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.coldb.get(0)[1]) ==~ /.*\.EMPTY_collapsed\.fa/ },
+                { assert snapshot(process.out.coldb).match() }
+            )
         }
     }
 }

@@ -4,23 +4,22 @@ nextflow_process {
     script "../main.nf"
     process "COUNTS_MATRIX"
 
-    test("Counts matrix - Raw counts - Project matrix") {
-        when {
+    test("Counts matrix - Raw counts - not_in_memory true") {
 
+        when {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST', species: 'Arabidopsis thaliana', project: 'TEST'],
+                    [ id: 'TEST01_1', species: 'Solanum lycopersicum', project: 'TEST01', group: '1' ],
                     [
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE1.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE2.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE3.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE4.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE5.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE6.raw.tsv', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990001.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990002.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990003.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990004.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990005.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990006.raw.tsv', checkIfExists: true)
                     ],
-                    file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true),
-                    [1]
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
                 ])
                 input[1] = 'raw'
                 input[2] = true
@@ -29,79 +28,62 @@ nextflow_process {
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-                // println(process.out.matrix.get(0).get(1).get(0))
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.matrix.get(0).get(1).get(0)) ==~ /.*\.raw\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.matrix).match() }
-
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.matrix.get(0).get(1)) ==~ /.*TEST01_1\.raw\.tsv/ },
+                { assert snapshot(process.out.matrix, process.out.versions).match() }
+            )
         }
     }
-    test("Counts matrix - RPM - Project matrix") {
-        when {
 
+    test("Counts matrix - RPM - not_in_memory true") {
+
+        when {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST', species: 'Arabidopsis thaliana', project: 'TEST'],
+                    [ id: 'TEST01_1', species: 'Solanum lycopersicum', project: 'TEST01', group: '1' ],
                     [
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE1.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE2.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE3.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE4.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE5.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE6.rpm.tsv', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990001.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990002.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990003.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990004.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990005.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990006.rpm.tsv', checkIfExists: true)
                     ],
-                    file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true),
-                    [1]
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
                 ])
                 input[1] = 'rpm'
                 input[2] = true
                 """
             }
         }
+
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.matrix.get(0).get(1).get(0)) ==~ /.*\.rpm\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.matrix).match() }
-
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.matrix.get(0).get(1)) ==~ /.*TEST01_1\.rpm\.tsv/ },
+                { assert snapshot(process.out.matrix, process.out.versions).match() }
+            )
         }
     }
 
-    test("Counts matrix - Raw counts - Only subprojects") {
-        when {
+    test("Counts matrix - Raw counts - not_in_memory false") {
 
+        when {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST', species: 'Arabidopsis thaliana', project: 'TEST'],
+                    [ id: 'TEST01_1', species: 'Solanum lycopersicum', project: 'TEST01', group: '1' ],
                     [
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE1.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE2.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE3.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE4.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE5.raw.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE6.raw.tsv', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990001.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990002.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990003.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990004.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990005.raw.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990006.raw.tsv', checkIfExists: true)
                     ],
-                    file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true),
-                    [1]
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
                 ])
                 input[1] = 'raw'
                 input[2] = false
@@ -110,58 +92,43 @@ nextflow_process {
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.matrix.get(0).get(1)) ==~ /.*\.raw\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.matrix).match() }
-
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.matrix.get(0).get(1)) ==~ /.*TEST01_1\.raw\.tsv/ },
+                { assert snapshot(process.out.matrix, process.out.versions).match() }
+            )
         }
     }
-    test("Counts matrix - RPM - Only subprojects") {
-        when {
 
+    test("Counts matrix - RPM - not_in_memory false") {
+
+        when {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST', species: 'Arabidopsis thaliana', project: 'TEST'],
+                    [ id: 'TEST01_1', species: 'Solanum lycopersicum', project: 'TEST01', group: '1' ],
                     [
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE1.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE2.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE3.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE4.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE5.rpm.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/counts_matrix/SAMPLE6.rpm.tsv', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990001.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990002.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990003.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990004.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990005.rpm.tsv', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990006.rpm.tsv', checkIfExists: true)
                     ],
-                    file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true),
-                    [1]
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
                 ])
                 input[1] = 'rpm'
                 input[2] = false
                 """
             }
         }
+
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.matrix.get(0).get(1)) ==~ /.*\.rpm\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.matrix).match() }
-
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.matrix.get(0).get(1)) ==~ /.*TEST01_1\.rpm\.tsv/ },
+                { assert snapshot(process.out.matrix, process.out.versions).match() }
+            )
         }
     }
 }
-

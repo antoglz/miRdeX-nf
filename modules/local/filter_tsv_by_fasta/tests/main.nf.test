@@ -1,127 +1,130 @@
 nextflow_process {
 
     name "Test Process FILTER_TSV_BY_FASTA"
-    script "modules/local/filter_tsv_by_fasta/main.nf"
+    script "../main.nf"
     process "FILTER_TSV_BY_FASTA"
+
+    test("Filter TSV by FASTA - FASTA file uncompressed - Keep matches") {
+
+        when {
+            process {
+                """
+                def tsvPath = params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv'
+                def seqs = file(tsvPath).readLines().drop(1).take(3).collect { it.split('\\t')[0] }
+                def faFile = new File("\${workDir}/filter.fa")
+                faFile.text = seqs.withIndex().collect { seq, idx -> ">seq_\${idx + 1}\\n\${seq}" }.join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file(tsvPath, checkIfExists: true),
+                    file("\${workDir}/filter.fa", checkIfExists: true)
+                ])
+                input[1] = 1
+                input[2] = true
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.filt_tsv.get(0).get(1)) ==~ /.*TEST01_1\.filtered\.tsv/ },
+                { assert path(process.out.filt_tsv.get(0).get(1)).readLines().size() == 3 },
+                { assert snapshot(process.out.filt_tsv).match() }
+            )
+        }
+    }
+
+    test("Filter TSV by FASTA - FASTA file uncompressed - Discard matches") {
+
+        when {
+            process {
+                """
+                def tsvPath = params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv'
+                def seqs = file(tsvPath).readLines().drop(1).take(3).collect { it.split('\\t')[0] }
+                def faFile = new File("\${workDir}/filter.fa")
+                faFile.text = seqs.withIndex().collect { seq, idx -> ">seq_\${idx + 1}\\n\${seq}" }.join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file(tsvPath, checkIfExists: true),
+                    file("\${workDir}/filter.fa", checkIfExists: true)
+                ])
+                input[1] = 1
+                input[2] = false
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.filt_tsv.get(0).get(1)) ==~ /.*TEST01_1\.filtered\.tsv/ },
+                { assert snapshot(process.out.filt_tsv).match() }
+            )
+        }
+    }
 
     test("Filter TSV by FASTA - FASTA file compressed - Keep matches") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/filter_tsv_by_fasta/tsv_file.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/filter_tsv_by_fasta/fasta_file_compress.fasta.gz', checkIfExists: true)
-                ]
-                input[1] = 14
+                def tsvPath = params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv'
+                def seqs = file(tsvPath).readLines().drop(1).take(3).collect { it.split('\\t')[0] }
+                def content = seqs.withIndex().collect { seq, idx -> ">seq_\${idx + 1}\\n\${seq}" }.join('\\n') + '\\n'
+                def gzFile = new File("\${workDir}/filter.fa.gz")
+                new java.util.zip.GZIPOutputStream(new FileOutputStream(gzFile)).withWriter('UTF-8') { it.write(content) }
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file(tsvPath, checkIfExists: true),
+                    file("\${workDir}/filter.fa.gz", checkIfExists: true)
+                ])
+                input[1] = 1
                 input[2] = true
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.filt_tsv.get(0)[1]) ==~ /.*filtered\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.filt_tsv.get(0).get(1)) ==~ /.*TEST01_1\.filtered\.tsv/ },
+                { assert path(process.out.filt_tsv.get(0).get(1)).readLines().size() == 3 },
                 { assert snapshot(process.out.filt_tsv).match() }
-            }
+            )
         }
     }
+
     test("Filter TSV by FASTA - FASTA file compressed - Discard matches") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/filter_tsv_by_fasta/tsv_file.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/filter_tsv_by_fasta/fasta_file_compress.fasta.gz', checkIfExists: true)
-                ]
-                input[1] = 14
+                def tsvPath = params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv'
+                def seqs = file(tsvPath).readLines().drop(1).take(3).collect { it.split('\\t')[0] }
+                def content = seqs.withIndex().collect { seq, idx -> ">seq_\${idx + 1}\\n\${seq}" }.join('\\n') + '\\n'
+                def gzFile = new File("\${workDir}/filter.fa.gz")
+                new java.util.zip.GZIPOutputStream(new FileOutputStream(gzFile)).withWriter('UTF-8') { it.write(content) }
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file(tsvPath, checkIfExists: true),
+                    file("\${workDir}/filter.fa.gz", checkIfExists: true)
+                ])
+                input[1] = 1
                 input[2] = false
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.filt_tsv.get(0)[1]) ==~ /.*filtered\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.filt_tsv.get(0).get(1)) ==~ /.*TEST01_1\.filtered\.tsv/ },
                 { assert snapshot(process.out.filt_tsv).match() }
-            }
-        }
-    }
-    test("Filter TSV by FASTA - FASTA file - Keep matches") {
-
-        when {
-            process {
-                """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/filter_tsv_by_fasta/tsv_file.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/filter_tsv_by_fasta/fasta_file.fasta', checkIfExists: true)
-                ]
-                input[1] = 14
-                input[2] = true
-                """
-            }
-        }
-
-        then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.filt_tsv.get(0)[1]) ==~ /.*filtered\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.filt_tsv).match() }
-            }
-        }
-    }
-    test("Filter TSV by FASTA - FASTA file - Discard matches") {
-
-        when {
-            process {
-                """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/filter_tsv_by_fasta/tsv_file.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/filter_tsv_by_fasta/fasta_file.fasta', checkIfExists: true)
-                ]
-                input[1] = 14
-                input[2] = false
-                """
-            }
-        }
-
-        then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.filt_tsv.get(0)[1]) ==~ /.*filtered\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.filt_tsv).match() }
-            }
+            )
         }
     }
 }

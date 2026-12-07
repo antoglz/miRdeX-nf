@@ -1,0 +1,140 @@
+{
+    "Filter isomiRs - RPM - min_samples 1": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST_RPM_1"
+                    },
+                    [
+                        "TEST01_1.filtered.gff3:md5,b8e61f2c1d2e9a118fe39108cc4d724c",
+                        "TEST01_2.filtered.gff3:md5,4ec80353f0c5001df28e1b129c5b87c8"
+                    ]
+                ]
+            ],
+            [
+                "summary.tsv:md5,0232b3895dcd425b29301fe1c0d660c6"
+            ]
+        ],
+        "timestamp": "2026-12-06T16:19:16.590436524",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Filter isomiRs - Relative abundance - min_samples 1": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST_REL_1"
+                    },
+                    [
+                        "TEST01_1.filtered.gff3:md5,5a405be557e2e2d16bd6897b8a9c3898",
+                        "TEST01_2.filtered.gff3:md5,75e6561592635e19e09a57f1c11c1f4b"
+                    ]
+                ]
+            ],
+            [
+                "summary.tsv:md5,0232b3895dcd425b29301fe1c0d660c6"
+            ]
+        ],
+        "timestamp": "2026-12-06T16:19:26.506797895",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Filter isomiRs - RPM - min_samples 2": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST_RPM_2"
+                    },
+                    [
+                        "TEST01_1.filtered.gff3:md5,ca8015116c4866ba637d66845655489d",
+                        "TEST01_2.filtered.gff3:md5,7f50a79f4e95d72ed76d5624a57d249d"
+                    ]
+                ]
+            ],
+            [
+                "summary.tsv:md5,71526aae203da83456f33d103583baca"
+            ]
+        ],
+        "timestamp": "2026-12-06T16:19:21.728293903",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Filter isomiRs - Relative abundance - min_samples 2": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST_REL_2"
+                    },
+                    [
+                        "TEST01_1.filtered.gff3:md5,dd8e23cd4044ecd7df73493d9b1b6da6",
+                        "TEST01_2.filtered.gff3:md5,1f1b09c5140195a737cbdfa90279e975"
+                    ]
+                ]
+            ],
+            [
+                "summary.tsv:md5,71526aae203da83456f33d103583baca"
+            ]
+        ],
+        "timestamp": "2026-12-06T16:19:30.957026117",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Filter isomiRs - Raw - min_samples 1": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST_RAW_1"
+                    },
+                    [
+                        "TEST01_1.filtered.gff3:md5,b8e61f2c1d2e9a118fe39108cc4d724c",
+                        "TEST01_2.filtered.gff3:md5,4ec80353f0c5001df28e1b129c5b87c8"
+                    ]
+                ]
+            ],
+            [
+                "summary.tsv:md5,0232b3895dcd425b29301fe1c0d660c6"
+            ]
+        ],
+        "timestamp": "2026-12-06T16:19:06.533549921",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Filter isomiRs - Raw - min_samples 2": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST_RAW_2"
+                    },
+                    [
+                        "TEST01_1.filtered.gff3:md5,2adb1623a1cb6a3add11fee9471893f9",
+                        "TEST01_2.filtered.gff3:md5,9f8756fdabd04651e07f4da2cf225459"
+                    ]
+                ]
+            ],
+            [
+                "summary.tsv:md5,71526aae203da83456f33d103583baca"
+            ]
+        ],
+        "timestamp": "2026-12-06T16:19:11.695606537",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

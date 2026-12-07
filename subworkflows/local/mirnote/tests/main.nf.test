@@ -1,138 +1,242 @@
 nextflow_workflow {
 
-    name "Test Workflow MIRNOTE"
+    name "Test Subworkflow MIRNOTE"
     script "../main.nf"
     workflow "MIRNOTE"
     config "./nextflow.config"
 
-    test("miRNote - Compressed FASTQ") {
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "mirnote"
+
+    test("solanum_lycopersicum - mirbase - fastq - default parameters") {
 
         when {
+            params {
+                min_rpm_filt                = 0
+                min_relative_abundance_filt = 0
+                min_samples_filt            = 1
+            }
             workflow {
                 """
+                def trimmedFq = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                def genomeFa  = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms  = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
                 input[0] = Channel.of([
-                    [ id: 'file', single_end: true, species: 'Glycine max', genome: file(params.modules_testdata_base_path + 'subworkflows/mirnote/GCF_000001735.4_TAIR10.1_genomic.fna', checkIfExists: true)],
-                    file(params.modules_testdata_base_path + 'subworkflows/mirnote/SRR1848803.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    trimmedFq
                 ])
-                input[1] = 'mirbase,srnaanno,pmiren'
-                input[2] = 1
-                input[3] = 0
-                input[4] = 3
-                input[5] = 4
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
+                input[4] = 1
+                input[5] = 0
+                input[6] = 3
+                input[7] = 4
+                input[8] = false
                 """
             }
         }
 
         then {
-            assertAll{
-                { assert workflow.success }
-                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*\.gff3/ }
-                { assert snapshot(workflow.out.annotation).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 1 },
+                { assert workflow.out.summary.size() == 1 },
+                {
+                    def gffLines = path(workflow.out.annotation.get(0).get(1)).readLines()
+                    assert gffLines[0] == '## mirGFF3. VERSION 1.2 modified'
+                    assert gffLines.findAll { !it.startsWith('#') }.size() > 0
+                },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.id == 'SRR990001'
+                    assert sum.species_db == 'PASS'
+                    assert (sum.num_isomirs as int) > 0
+                    assert sum.num_isomirs_filt == 'NA'
+                },
+                { assert snapshot(workflow.out.summary, workflow.out.versions).match() }
+            )
         }
     }
-    test("miRNote - Decompressed FASTA - Only miRBase") {
+
+    test("solanum_lycopersicum - mirbase - fastq - rpm filter enabled") {
 
         when {
+            params {
+                min_rpm_filt                = 5
+                min_relative_abundance_filt = 0
+                min_samples_filt            = 1
+            }
             workflow {
                 """
+                def trimmedFq = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                def genomeFa  = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms  = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
                 input[0] = Channel.of([
-                    [ id: 'file', single_end: true, species: 'Glycine max', genome: file(params.modules_testdata_base_path + 'subworkflows/mirnote/GCF_000001735.4_TAIR10.1_genomic.fna', checkIfExists: true)],
-                    file(params.modules_testdata_base_path + 'subworkflows/mirnote/SRR1848803.fasta', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    trimmedFq
                 ])
-                input[1] = 'mirbase'
-                input[2] = 1
-                input[3] = 0
-                input[4] = 3
-                input[5] = 4
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
+                input[4] = 1
+                input[5] = 0
+                input[6] = 3
+                input[7] = 4
+                input[8] = false
                 """
             }
         }
 
         then {
-            assertAll{
-                { assert workflow.success }
-                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*\.gff3/ }
-                { assert snapshot(workflow.out.annotation).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 1 },
+                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*SRR990001\.filtered\.gff3/ },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.id == 'SRR990001'
+                    assert sum.num_isomirs_filt != 'NA'
+                },
+                { assert snapshot(workflow.out.summary, workflow.out.versions).match() }
+            )
         }
     }
-    test("miRNote - Compressed FASTQ - Only miRBase") {
+
+    test("solanum_lycopersicum - mirbase - fastq - relative abundance filter enabled") {
 
         when {
+            params {
+                min_rpm_filt                = 0
+                min_relative_abundance_filt = 1
+                min_samples_filt            = 1
+            }
             workflow {
                 """
+                def trimmedFq = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                def genomeFa  = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms  = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
                 input[0] = Channel.of([
-                    [ id: 'file', single_end: true, species: 'Glycine max', genome: file(params.modules_testdata_base_path + 'subworkflows/mirnote/GCF_000001735.4_TAIR10.1_genomic.fna', checkIfExists: true)],
-                    file(params.modules_testdata_base_path + 'subworkflows/mirnote/SRR1848803.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    trimmedFq
                 ])
-                input[1] = 'mirbase'
-                input[2] = 1
-                input[3] = 0
-                input[4] = 3
-                input[5] = 4
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
+                input[4] = 1
+                input[5] = 0
+                input[6] = 3
+                input[7] = 4
+                input[8] = false
                 """
             }
         }
 
         then {
-            assertAll{
-                { assert workflow.success }
-                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*\.gff3/ }
-                { assert snapshot(workflow.out.annotation).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 1 },
+                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*SRR990001\.filtered\.gff3/ },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.id == 'SRR990001'
+                    assert sum.num_isomirs_filt != 'NA'
+                },
+                { assert snapshot(workflow.out.summary, workflow.out.versions).match() }
+            )
         }
     }
-    test("miRNote - Compressed FASTQ - Only sRNAanno") {
+
+    test("solanum_lycopersicum - mirbase - fastq - only_ref_miRNAs true") {
 
         when {
+            params {
+                min_rpm_filt                = 5
+                min_relative_abundance_filt = 0
+                min_samples_filt            = 1
+            }
             workflow {
                 """
+                def trimmedFq = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                def genomeFa  = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms  = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
                 input[0] = Channel.of([
-                    [ id: 'file', single_end: true, species: 'Glycine max', genome: file(params.modules_testdata_base_path + 'subworkflows/mirnote/GCF_000001735.4_TAIR10.1_genomic.fna', checkIfExists: true)],
-                    file(params.modules_testdata_base_path + 'subworkflows/mirnote/SRR1848803.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    trimmedFq
                 ])
-                input[1] = 'srnaanno'
-                input[2] = 1
-                input[3] = 0
-                input[4] = 3
-                input[5] = 4
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
+                input[4] = 0
+                input[5] = 0
+                input[6] = 0
+                input[7] = 0
+                input[8] = true
                 """
             }
         }
 
         then {
-            assertAll{
-                { assert workflow.success }
-                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*\.gff3/ }
-                { assert snapshot(workflow.out.annotation).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 1 },
+                { assert !(path(workflow.out.annotation.get(0).get(1)).toString().endsWith('.filtered.gff3')) },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.num_isomirs_filt == 'NA'
+                },
+                { assert snapshot(workflow.out.summary, workflow.out.versions).match() }
+            )
         }
     }
-    test("miRNote - Compressed FASTQ - Only PmiREN") {
+
+    test("solanum_lycopersicum - mirbase - empty classification edge case") {
 
         when {
+            params {
+                min_rpm_filt                = 0
+                min_relative_abundance_filt = 0
+                min_samples_filt            = 1
+            }
             workflow {
                 """
+                def rawFq    = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                def genomeFa = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
+                // Lecturas sin recortar + three_add = 0 -> 0 isomiRs válidos -> prueba la guarda `if not data:`
                 input[0] = Channel.of([
-                    [ id: 'file', single_end: true, species: 'Glycine max', genome: file(params.modules_testdata_base_path + 'subworkflows/mirnote/GCF_000001735.4_TAIR10.1_genomic.fna', checkIfExists: true)],
-                    file(params.modules_testdata_base_path + 'subworkflows/mirnote/SRR1848803.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001_EMPTY', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    rawFq
                 ])
-                input[1] = 'pmiren'
-                input[2] = 1
-                input[3] = 0
-                input[4] = 3
-                input[5] = 4
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
+                input[4] = 0
+                input[5] = 0
+                input[6] = 0
+                input[7] = 0
+                input[8] = false
                 """
             }
         }
 
         then {
-            assertAll{
-                { assert workflow.success }
-                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*\.gff3/ }
-                { assert snapshot(workflow.out.annotation).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 0 },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.id == 'SRR990001_EMPTY'
+                    assert sum.species_db == 'PASS'
+                    assert sum.num_isomirs == 'NA'
+                }
+            )
         }
     }
 }

@@ -1,259 +1,354 @@
 nextflow_workflow {
 
     name "Test Workflow PREPARE_MIRNA_DATABASES"
-    script "subworkflows/local/prepare_mirna_databases/main.nf"
+    script "../main.nf"
     workflow "PREPARE_MIRNA_DATABASES"
+    config "./nextflow.config"
 
-    test("Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in miRBase") {
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "prepare_mirna_databases"
+
+
+    /*
+    ================================================================================
+        COMMON ASSERTION FUNCTIONS
+    ================================================================================
+    */
+
+    def getResults = { wf ->
+        (0..<wf.out.dbs.size()).collect { i ->
+            wf.out.dbs.get(i)
+        }
+    }
+
+
+    def assertSelected = {
+        wf,
+        speciesName,
+        expectedDatabase,
+        expectedMode,
+        expectedSetVersion,
+        expectedPrefix,
+        expectedDbVersion ->
+
+        assert wf.success
+
+        def results = getResults(wf)
+        def selected = results.find {
+            it.species == speciesName
+        }
+
+        assert selected != null
+
+        // Verify selected species and identifier
+        assert selected.species == speciesName
+        assert selected.species_id == expectedPrefix
+
+        // Verify selected database
+        assert selected.database == expectedDatabase
+
+        // Verify database provenance
+        assert selected.databases_mode == expectedMode
+        assert selected.databases_set_version == expectedSetVersion
+
+        // Verify original database version
+        assert selected.database_version == expectedDbVersion
+
+        // Verify mature and precursor files
+        assert selected.mature.toString() ==~
+            /(?i).*${expectedPrefix}_${expectedDatabase}_mature\.collapsed\.fa/
+
+        assert selected.precursor.toString() ==~
+            /(?i).*${expectedPrefix}_${expectedDatabase}_precursor\.collapsed\.fa/
+    }
+
+
+    def assertNotSelected = { wf, speciesName ->
+        def results = getResults(wf)
+        assert results.find {
+            it.species == speciesName
+        } == null
+    }
+
+
+    /*
+    ================================================================================
+        LATEST MODE (STUBBED DOWNLOAD_DB FOR FAST CI)
+    ================================================================================
+    */
+
+    test("latest - All databases - stub") {
+
+        options "-stub"
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'latest'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
                 input[0] = ['Glycine max']
                 input[1] = 'mirbase,pmiren,srnaanno'
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_mirbase_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_mirbase_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 1
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(
+                workflow,
+                'Glycine max',
+                'mirbase',
+                'latest',
+                'latest',
+                'gma',
+                'latest'
+            )
         }
     }
-    test("Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in sRNAanno") {
+
+
+    /*
+    ================================================================================
+        STABLE MODE - VERSION 0.1.0
+    ================================================================================
+    */
+
+    test("stable 0.1.0 - All databases - Species-specific database selection") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
-                input[0] = ['Arachis ipaensis']
+                input[0] = [
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
+                ]
                 input[1] = 'mirbase,pmiren,srnaanno'
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*aip_srnaanno_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*aip_srnaanno_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 3
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(workflow, 'Solanum lycopersicum', 'mirbase', 'stable', '0.1.0', 'sly', 'fixture-mirbase')
+            assertSelected(workflow, 'Arabidopsis thaliana', 'mirbase', 'stable', '0.1.0', 'ath', 'fixture-mirbase')
+            assertSelected(workflow, 'Oryza sativa', 'pmiren', 'stable', '0.1.0', 'osa', 'fixture-pmiren')
+
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-    test("Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in PmiREN") {
+
+    test("stable 0.1.0 - PmiREN > miRBase") {
 
         when {
-
-            workflow  {
-                """
-                input[0] = ['Brassica juncea']
-                input[1] = 'mirbase,pmiren,srnaanno'
-                """
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
             }
-        }
-
-        then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*bju_pmiren_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*bju_pmiren_precursor\.collapsed.fa/ }
-
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
-        }
-    }
-    test("Prepare miRNA databases (PmiREN > miRBase) - Species in PmiREN") {
-
-        when {
-
-            workflow  {
+            workflow {
                 """
-                input[0] = ['Glycine max']
+                input[0] = [
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
+                ]
                 input[1] = 'pmiren,mirbase'
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_pmiren_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_pmiren_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 3
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(workflow, 'Solanum lycopersicum', 'pmiren', 'stable', '0.1.0', 'sly', 'fixture-pmiren')
+            assertSelected(workflow, 'Arabidopsis thaliana', 'mirbase', 'stable', '0.1.0', 'ath', 'fixture-mirbase')
+            assertSelected(workflow, 'Oryza sativa', 'pmiren', 'stable', '0.1.0', 'osa', 'fixture-pmiren')
+
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-    test("Prepare miRNA databases (sRNAanno > PmiREN) - Species in sRNAanno") {
+
+    test("stable 0.1.0 - sRNAanno > PmiREN") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
-                input[0] = ['Glycine max']
+                input[0] = [
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
+                ]
                 input[1] = 'srnaanno,pmiren'
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_srnaanno_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_srnaanno_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 2
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(workflow, 'Solanum lycopersicum', 'srnaanno', 'stable', '0.1.0', 'sly', 'fixture-srnaanno')
+            assertSelected(workflow, 'Oryza sativa', 'srnaanno', 'stable', '0.1.0', 'osa', 'fixture-srnaanno')
+            assertNotSelected(workflow, 'Arabidopsis thaliana')
+
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-    test("Prepare miRNA databases (sRNAanno > miRBase) - Species in sRNAanno") {
+
+    test("stable 0.1.0 - sRNAanno > miRBase") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
-                input[0] = ['Glycine max']
+                input[0] = [
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
+                ]
                 input[1] = 'srnaanno,mirbase'
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_srnaanno_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_srnaanno_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 3
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(workflow, 'Solanum lycopersicum', 'srnaanno', 'stable', '0.1.0', 'sly', 'fixture-srnaanno')
+            assertSelected(workflow, 'Arabidopsis thaliana', 'mirbase', 'stable', '0.1.0', 'ath', 'fixture-mirbase')
+            assertSelected(workflow, 'Oryza sativa', 'srnaanno', 'stable', '0.1.0', 'osa', 'fixture-srnaanno')
+
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-    test("Prepare miRNA databases (miRBase) - Species in miRBase") {
+
+    test("stable 0.1.0 - miRBase only") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
-                input[0] = ['Glycine max']
+                input[0] = [
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
+                ]
                 input[1] = 'mirbase'
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_mirbase_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_mirbase_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 2
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(workflow, 'Solanum lycopersicum', 'mirbase', 'stable', '0.1.0', 'sly', 'fixture-mirbase')
+            assertSelected(workflow, 'Arabidopsis thaliana', 'mirbase', 'stable', '0.1.0', 'ath', 'fixture-mirbase')
+            assertNotSelected(workflow, 'Oryza sativa')
+
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-    test("Prepare miRNA databases (sRNAanno) - Species in sRNAanno") {
+
+    test("stable 0.1.0 - sRNAanno only") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
-                input[0] = ['Glycine max']
+                input[0] = [
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
+                ]
                 input[1] = 'srnaanno'
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*gma_srnaanno_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*gma_srnaanno_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 2
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(workflow, 'Solanum lycopersicum', 'srnaanno', 'stable', '0.1.0', 'sly', 'fixture-srnaanno')
+            assertSelected(workflow, 'Oryza sativa', 'srnaanno', 'stable', '0.1.0', 'osa', 'fixture-srnaanno')
+            assertNotSelected(workflow, 'Arabidopsis thaliana')
+
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-    test("Prepare miRNA databases (PmiREN) - Species in PmiREN") {
+
+    test("stable 0.1.0 - PmiREN only") {
 
         when {
-
-            workflow  {
+            params {
+                databases_mode = 'stable'
+                databases_set_version = '0.1.0'
+            }
+            workflow {
                 """
-                input[0] = ['Glycine max']
+                input[0] = [
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
+                ]
                 input[1] = 'pmiren'
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            println(workflow.out.dbs.get(0).mature)
-            assertAll{
 
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.dbs.get(0).mature) ==~  /.*Gma_pmiren_mature.collapsed\.fa/ }
-                { assert path(workflow.out.dbs.get(0).precursor) ==~  /.*Gma_pmiren_precursor\.collapsed.fa/ }
+            assert workflow.success
+            assert workflow.out.dbs.size() == 2
 
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.dbs).match() }
-            }
+            assertSelected(workflow, 'Solanum lycopersicum', 'pmiren', 'stable', '0.1.0', 'sly', 'fixture-pmiren')
+            assertSelected(workflow, 'Oryza sativa', 'pmiren', 'stable', '0.1.0', 'osa', 'fixture-pmiren')
+            assertNotSelected(workflow, 'Arabidopsis thaliana')
+
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
+
 }

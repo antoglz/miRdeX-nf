@@ -14,7 +14,7 @@ process BUILD_MIRNA_EVENT_MATRIX {
     path "*shrunken_log2fc_table.tsv"    , emit: log2fc
     path "ids.tsv"                       , emit: ids
     path "comparisons_ids.tsv"           , emit: compids
-    path "versions.yml"                 , emit: versions
+    path "versions.yml"                  , emit: versions
 
     script:
     def files = annot_file_list.flatten().join(' ')
@@ -33,10 +33,18 @@ process BUILD_MIRNA_EVENT_MATRIX {
         args+="\$args_element "
     done
 
-    # Run the python script
-    07-miRNA_event_matrix_builder.py \\
-        \$args \\
-        --fields ${fields}
+    # Run the Python script only if differential miRNAs are available
+    if [ \${#arr_files[@]} -gt 0 ]; then
+        07-miRNA_event_matrix_builder.py \
+            \$args \
+            --fields ${fields}
+    else
+        echo "No differential miRNAs detected. Creating empty output files."
+        touch presence_absence_table.tsv
+        touch shrunken_log2fc_table.tsv
+        touch ids.tsv
+        touch comparisons_ids.tsv
+    fi
 
     # Versions
     echo "${task.process}:" > versions.yml

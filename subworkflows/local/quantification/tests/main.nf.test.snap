@@ -1,98 +1,98 @@
 {
-    "Quantification - Raw": {
+    "Quantification - Raw only - in-memory": {
         "content": [
             [
                 [
                     {
-                        "id": "TEST_1",
-                        "species": "Glycine max",
-                        "project": "TEST",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "valid_groups": [
-                            1
-                        ],
+                        "id": "TEST01_1",
+                        "project": "TEST01",
+                        "species": "Solanum lycopersicum",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
                         "group_id": "1"
                     },
-                    "TEST_1.raw.tsv:md5,34e2018ad97de003354c4117aaba5eff"
+                    "TEST01_1.raw.tsv:md5,a045c969f3987b8d24ebc741cde1fa4d"
                 ]
+            ],
+            [
+                "versions.yml:md5,cb4695dfbd73636a8e13ea08df8061f7"
             ]
         ],
+        "timestamp": "2026-12-07T01:08:32.990948945",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T15:32:47.188131"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Quantification - RPM": {
+    "Quantification - Raw and RPM - not-in-memory": {
         "content": [
             [
                 [
                     {
-                        "id": "TEST_1",
-                        "species": "Glycine max",
-                        "project": "TEST",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "valid_groups": [
-                            1
-                        ],
+                        "id": "TEST01_1",
+                        "project": "TEST01",
+                        "species": "Solanum lycopersicum",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
                         "group_id": "1"
                     },
-                    "TEST_1.rpm.tsv:md5,2592bac9797f61d34a94ed6a2d26daf3"
+                    "TEST01_1.raw.tsv:md5,a045c969f3987b8d24ebc741cde1fa4d"
                 ]
+            ],
+            [
+                [
+                    {
+                        "id": "TEST01_1",
+                        "project": "TEST01",
+                        "species": "Solanum lycopersicum",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "group_id": "1"
+                    },
+                    "TEST01_1.rpm.tsv:md5,88b946d044601f7ef7992eb96627add5"
+                ]
+            ],
+            [
+                "versions.yml:md5,cb4695dfbd73636a8e13ea08df8061f7"
             ]
         ],
+        "timestamp": "2026-12-07T01:08:49.081823468",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T15:45:11.051748"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Quantification - Raw - Only subprojects": {
+    "Quantification - Raw and RPM - in-memory": {
         "content": [
             [
                 [
                     {
-                        "id": "TEST_1",
-                        "species": "Glycine max",
-                        "project": "TEST",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "valid_groups": [
-                            1
-                        ],
+                        "id": "TEST01_1",
+                        "project": "TEST01",
+                        "species": "Solanum lycopersicum",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
                         "group_id": "1"
                     },
-                    "TEST_1.raw.tsv:md5,f09b79a467ab219e59b56f8ddb4d87b7"
+                    "TEST01_1.raw.tsv:md5,a045c969f3987b8d24ebc741cde1fa4d"
                 ]
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T15:56:56.702315"
-    },
-    "Quantification - RPM - Only subprojects": {
-        "content": [
+            ],
             [
                 [
                     {
-                        "id": "TEST_1",
-                        "species": "Glycine max",
-                        "project": "TEST",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "valid_groups": [
-                            1
-                        ],
+                        "id": "TEST01_1",
+                        "project": "TEST01",
+                        "species": "Solanum lycopersicum",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
                         "group_id": "1"
                     },
-                    "TEST_1.rpm.tsv:md5,f90aebb6f65a7e840604ed57fc897e63"
+                    "TEST01_1.rpm.tsv:md5,88b946d044601f7ef7992eb96627add5"
                 ]
+            ],
+            [
+                "versions.yml:md5,cb4695dfbd73636a8e13ea08df8061f7"
             ]
         ],
+        "timestamp": "2026-12-07T01:08:40.984289763",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T16:06:58.178025"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

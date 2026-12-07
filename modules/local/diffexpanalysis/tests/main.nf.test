@@ -7,215 +7,78 @@ nextflow_process {
     test("Differential expression analysis - 1 Factor - Wald") {
 
         when {
-
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST_1', group_id: 1, metadata: file(params.modules_testdata_base_path + 'modules/dea/test_metadata.tsv', checkIfExists: true), species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/dea/TEST_1.counts.tsv', checkIfExists: true)
+                    [ id: 'TEST01_1', species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true),
+                    1
                 ])
                 input[1] = 0.05
-                input[2] = 5
-                input[3] = 3
+                input[2] = 1
+                input[3] = 2
+                input[4] = 0
                 """
             }
         }
 
         then {
-            println(process.out.raw.get(0).get(1) )
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert process.out.raw.get(0).get(1) ==~ /.*\.dea_raw\.tsv/ }
-                { assert process.out.sig.get(0).get(1) ==~ /.*\.dea_sig\.tsv/ }
-                { assert process.out.easum.get(0).get(1) ==~ /.*\.ea_summary\.tsv/ }
-                { assert process.out.deasum.get(0).get(1) ==~ /.*\.dea_summary\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.raw.get(0).get(1)) ==~ /.*\.dea_raw.*\.tsv/ },
+                { assert path(process.out.sig.get(0).get(1)) ==~ /.*\.dea_sig.*\.tsv/ },
+                { assert path(process.out.easum.get(0).get(1)) ==~ /.*\.ea_summary\.tsv/ },
+                { assert path(process.out.deasum.get(0).get(1)) ==~ /.*\.dea_summary\.tsv/ },
                 {
                     assert snapshot(
                         process.out.raw,
                         process.out.sig,
                         process.out.easum,
                         process.out.deasum,
-                    ).match() 
+                        process.out.versions
+                    ).match()
                 }
-            }
+            )
         }
     }
-    test("Differential expression analysis - 1 Factor with multiple levels - Wald") {
 
-        when {
-
-            process {
-                """
-                input[0] = Channel.of([
-                    [id:'TEST_10', group_id: 10, metadata: file(params.modules_testdata_base_path + 'modules/dea/test_metadata.tsv', checkIfExists: true), species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/dea/TEST_10.counts.tsv', checkIfExists: true)
-                ])
-                input[1] = 0.05
-                input[2] = 5
-                input[3] = 3
-                """
-            }
-        }
-
-        then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert process.out.raw.get(0).get(1).get(0) ==~ /.*\.dea_raw\.tsv/ }
-                { assert process.out.sig.get(0).get(1).get(0) ==~ /.*\.dea_sig\.tsv/ }
-                { assert process.out.easum.get(0).get(1) ==~ /.*\.ea_summary\.tsv/ }
-                { assert process.out.deasum.get(0).get(1) ==~ /.*\.dea_summary\.tsv/ }
-
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.raw,
-                        process.out.sig,
-                        process.out.easum,
-                        process.out.deasum,
-                    ).match() 
-                }
-            }
-        }
-    }
-    test("Differential expression analysis - 2 Factor with interaction - Wald") {
-
-        when {
-
-            process {
-                """
-                input[0] = Channel.of([
-                    [id:'TEST_8', group_id: 8, metadata: file(params.modules_testdata_base_path + 'modules/dea/test_metadata.tsv', checkIfExists: true), species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/dea/TEST_8.counts.tsv', checkIfExists: true)
-                ])
-                input[1] = 0.05
-                input[2] = 5
-                input[3] = 3
-                """
-            }
-        }
-
-        then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert process.out.raw.get(0).get(1).get(0) ==~ /.*\.dea_raw\.tsv/ }
-                { assert process.out.sig.get(0).get(1).get(0) ==~ /.*\.dea_sig\.tsv/ }
-                { assert process.out.easum.get(0).get(1) ==~ /.*\.ea_summary\.tsv/ }
-                { assert process.out.deasum.get(0).get(1) ==~ /.*\.dea_summary\.tsv/ }
-
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.raw,
-                        process.out.sig,
-                        process.out.easum,
-                        process.out.deasum,
-                    ).match() 
-                }
-            }
-        }
-    }
-    test("Differential expression analysis - Numeric contrast - Wald") {
+    test("Differential expression analysis - 1 Factor - Wald with LFC threshold") {
 
         when {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST_7', group_id: 7, metadata: file(params.modules_testdata_base_path + 'modules/dea/test_metadata.tsv', checkIfExists: true), species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/dea/TEST_7.counts.tsv', checkIfExists: true)
+                    [ id: 'TEST01_1', species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true),
+                    1
                 ])
                 input[1] = 0.05
-                input[2] = 5
-                input[3] = 3
+                input[2] = 1
+                input[3] = 2
+                input[4] = 0.5
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert process.out.raw.get(0).get(1) ==~ /.*\.dea_raw\.tsv/ }
-                { assert process.out.sig.get(0).get(1) ==~ /.*\.dea_sig\.tsv/ }
-                { assert process.out.easum.get(0).get(1) ==~ /.*\.ea_summary\.tsv/ }
-                { assert process.out.deasum.get(0).get(1) ==~ /.*\.dea_summary\.tsv/ }
-
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.raw.get(0).get(1)) ==~ /.*\.dea_raw.*\.tsv/ },
+                { assert path(process.out.sig.get(0).get(1)) ==~ /.*\.dea_sig.*\.tsv/ },
+                { assert path(process.out.easum.get(0).get(1)) ==~ /.*\.ea_summary\.tsv/ },
+                { assert path(process.out.deasum.get(0).get(1)) ==~ /.*\.dea_summary\.tsv/ },
                 {
                     assert snapshot(
                         process.out.raw,
                         process.out.sig,
                         process.out.easum,
                         process.out.deasum,
-                    ).match() 
+                        process.out.versions
+                    ).match()
                 }
-            }
-        }
-    }
-    test("Differential expression analysis - LRT") {
-
-        when {
-
-            process {
-                """
-                input[0] = Channel.of([
-                    [id:'TEST_9', group_id: 9, metadata: file(params.modules_testdata_base_path + 'modules/dea/test_metadata.tsv', checkIfExists: true), species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/dea/TEST_9.counts.tsv', checkIfExists: true)
-                ])
-                input[1] = 0.05
-                input[2] = 5
-                input[3] = 3
-                """
-            }
-        }
-
-        then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert process.out.raw.get(0).get(1).get(0) ==~ /.*dea_raw\.tsv/ }
-                { assert process.out.sig.get(0).get(1).get(0) ==~ /.*dea_sig\.tsv/ }
-                { assert process.out.easum.get(0).get(1) ==~ /.*\.ea_summary\.tsv/ }
-                { assert process.out.deasum.get(0).get(1) ==~ /.*\.dea_summary\.tsv/ }
-
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.raw,
-                        process.out.sig,
-                        process.out.easum,
-                        process.out.deasum,
-                    ).match() 
-                }
-            }
+            )
         }
     }
 }

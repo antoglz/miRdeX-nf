@@ -1,0 +1,318 @@
+nextflow_process {
+
+    name "Test Process FILTER_ISOMIRS_BY_ABUNDANCE"
+    script "../main.nf"
+    process "FILTER_ISOMIRS_BY_ABUNDANCE"
+
+    /*
+     * RAW FILTERING
+     */
+
+    test("Filter isomiRs - Raw - min_samples 1") {
+
+        when {
+            process {
+                """
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def isoShared = mSeq.substring(0, mSeq.length() - 1)
+                def isoOnly1 = mSeq + 'A'
+
+                def gff1 = new File("\${workDir}/TEST01_1.gff3")
+                gff1.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=100; Norm=50000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=20; Norm=10000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=8; Norm=4000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                def gff2 = new File("\${workDir}/TEST01_2.gff3")
+                gff2.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=80; Norm=40000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=10; Norm=5000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=2; Norm=1000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST_RAW_1' ],
+                    [
+                        file("\${workDir}/TEST01_1.gff3", checkIfExists: true),
+                        file("\${workDir}/TEST01_2.gff3", checkIfExists: true)
+                    ]
+                ])
+                input[1] = 'Raw'
+                input[2] = 5
+                input[3] = 1
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 },
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ },
+                { assert snapshot(process.out.filt_gff3, process.out.sum).match() }
+            )
+        }
+    }
+
+    test("Filter isomiRs - Raw - min_samples 2") {
+
+        when {
+            process {
+                """
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def isoShared = mSeq.substring(0, mSeq.length() - 1)
+                def isoOnly1 = mSeq + 'A'
+
+                def gff1 = new File("\${workDir}/TEST01_1.gff3")
+                gff1.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=100; Norm=50000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=20; Norm=10000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=8; Norm=4000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                def gff2 = new File("\${workDir}/TEST01_2.gff3")
+                gff2.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=80; Norm=40000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=10; Norm=5000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=2; Norm=1000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST_RAW_2' ],
+                    [
+                        file("\${workDir}/TEST01_1.gff3", checkIfExists: true),
+                        file("\${workDir}/TEST01_2.gff3", checkIfExists: true)
+                    ]
+                ])
+                input[1] = 'Raw'
+                input[2] = 5
+                input[3] = 2
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 },
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ },
+                { assert snapshot(process.out.filt_gff3, process.out.sum).match() }
+            )
+        }
+    }
+
+    /*
+     * RPM FILTERING
+     */
+
+    test("Filter isomiRs - RPM - min_samples 1") {
+
+        when {
+            process {
+                """
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def isoShared = mSeq.substring(0, mSeq.length() - 1)
+                def isoOnly1 = mSeq + 'A'
+
+                def gff1 = new File("\${workDir}/TEST01_1.gff3")
+                gff1.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=100; Norm=50000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=20; Norm=10000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=8; Norm=4000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                def gff2 = new File("\${workDir}/TEST01_2.gff3")
+                gff2.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=80; Norm=40000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=10; Norm=5000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=2; Norm=1000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST_RPM_1' ],
+                    [
+                        file("\${workDir}/TEST01_1.gff3", checkIfExists: true),
+                        file("\${workDir}/TEST01_2.gff3", checkIfExists: true)
+                    ]
+                ])
+                input[1] = 'RPM'
+                input[2] = 3000
+                input[3] = 1
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 },
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ },
+                { assert snapshot(process.out.filt_gff3, process.out.sum).match() }
+            )
+        }
+    }
+
+    test("Filter isomiRs - RPM - min_samples 2") {
+
+        when {
+            process {
+                """
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def isoShared = mSeq.substring(0, mSeq.length() - 1)
+                def isoOnly1 = mSeq + 'A'
+
+                def gff1 = new File("\${workDir}/TEST01_1.gff3")
+                gff1.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=100; Norm=50000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=20; Norm=10000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=8; Norm=4000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                def gff2 = new File("\${workDir}/TEST01_2.gff3")
+                gff2.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=80; Norm=40000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=10; Norm=5000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=2; Norm=1000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST_RPM_2' ],
+                    [
+                        file("\${workDir}/TEST01_1.gff3", checkIfExists: true),
+                        file("\${workDir}/TEST01_2.gff3", checkIfExists: true)
+                    ]
+                ])
+                input[1] = 'RPM'
+                input[2] = 3000
+                input[3] = 2
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 },
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ },
+                { assert snapshot(process.out.filt_gff3, process.out.sum).match() }
+            )
+        }
+    }
+
+    /*
+     * RELATIVE ABUNDANCE FILTERING
+     */
+
+    test("Filter isomiRs - Relative abundance - min_samples 1") {
+
+        when {
+            process {
+                """
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def isoShared = mSeq.substring(0, mSeq.length() - 1)
+                def isoOnly1 = mSeq + 'A'
+
+                def gff1 = new File("\${workDir}/TEST01_1.gff3")
+                gff1.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=100; Norm=50000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=20; Norm=10000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=8; Norm=4000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                def gff2 = new File("\${workDir}/TEST01_2.gff3")
+                gff2.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=80; Norm=40000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=10; Norm=5000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=2; Norm=1000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST_REL_1' ],
+                    [
+                        file("\${workDir}/TEST01_1.gff3", checkIfExists: true),
+                        file("\${workDir}/TEST01_2.gff3", checkIfExists: true)
+                    ]
+                ])
+                input[1] = 'Relative_abundance'
+                input[2] = 0.05
+                input[3] = 1
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 },
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ },
+                { assert snapshot(process.out.filt_gff3, process.out.sum).match() }
+            )
+        }
+    }
+
+    test("Filter isomiRs - Relative abundance - min_samples 2") {
+
+        when {
+            process {
+                """
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def isoShared = mSeq.substring(0, mSeq.length() - 1)
+                def isoOnly1 = mSeq + 'A'
+
+                def gff1 = new File("\${workDir}/TEST01_1.gff3")
+                gff1.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=100; Norm=50000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=20; Norm=10000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=8; Norm=4000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                def gff2 = new File("\${workDir}/TEST01_2.gff3")
+                gff2.text = [
+                    "## mirGFF3. VERSION 1.2 modified",
+                    "sly-miR156a-5p\\tmiRBase\\tref_miRNA\\t10\\t30\\t42.1\\t+\\t.\\tRead=\${mSeq}; UID=iso1; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=None; Changes=None; Cigar=None; Hits=1; Expression=80; Norm=40000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=ref_miRNA; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t29\\t40.1\\t+\\t.\\tRead=\${isoShared}; UID=iso2; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_3p:-1; Changes=iso_3p:a; Cigar=None; Hits=1; Expression=10; Norm=5000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}",
+                    "sly-miR156a-5p\\tmiRBase\\tisomiR\\t10\\t30\\t38.1\\t+\\t.\\tRead=\${isoOnly1}; UID=iso3; Name=sly-miR156a-5p; Parent=sly-miR156a; Variant=iso_add3p:1; Changes=iso_add3p:A; Cigar=None; Hits=1; Expression=2; Norm=1000.0; RelAbundance=None; Filter=None; miRNA_fam=miR156; Class=iso_add3p; miRNA_seq=\${mSeq}; Parent_seq=\${mSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST_REL_2' ],
+                    [
+                        file("\${workDir}/TEST01_1.gff3", checkIfExists: true),
+                        file("\${workDir}/TEST01_2.gff3", checkIfExists: true)
+                    ]
+                ])
+                input[1] = 'Relative_abundance'
+                input[2] = 0.05
+                input[3] = 2
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert process.out.filt_gff3.get(0).get(1).size() == 2 },
+                { assert process.out.sum.get(0) ==~ /.*summary\.tsv/ },
+                { assert snapshot(process.out.filt_gff3, process.out.sum).match() }
+            )
+        }
+    }
+}

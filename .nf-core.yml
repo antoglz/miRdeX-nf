@@ -1,1 +1,52 @@
 repository_type: pipeline
+lint:
+  files_exist:
+    - CODE_OF_CONDUCT.md
+    - .gitattributes
+    - .prettierignore
+    - .prettierrc.yml
+    - .github/.dockstore.yml
+    - .github/ISSUE_TEMPLATE/bug_report.yml
+    - .github/ISSUE_TEMPLATE/config.yml
+    - .github/ISSUE_TEMPLATE/feature_request.yml
+    - .github/PULL_REQUEST_TEMPLATE.md
+    - .github/workflows/branch.yml
+    - .github/workflows/nf-test.yml
+    - .github/workflows/awstest.yml
+    - .github/workflows/awsfulltest.yml
+    - .github/workflows/pr-comment.yml
+    - .github/workflows/linting.yml
+    - .github/actions/get-shards/action.yml
+    - .github/actions/nf-test/action.yml
+    - assets/sendmail_template.txt
+    - assets/multiqc_config.yml
+    - assets/nf-core-miRdeX-nf_logo_light.png
+    - conf/test_full.config
+    - conf/igenomes.config
+    - conf/igenomes_ignored.config
+    - docs/CONTRIBUTING.md
+    - docs/images/nf-core-miRdeX-nf_logo_light.png
+    - docs/images/nf-core-miRdeX-nf_logo_dark.png
+    - docs/output.md
+    - docs/README.md
+    - docs/usage.md
+    - tests/default.nf.test
+    - ro-crate-metadata.json
+  nextflow_config:
+    - manifest.name
+    - manifest.homePage
+    - manifest.diagram
+    - params.custom_config_version
+    - params.custom_config_base
+    - custom_config
+  readme:
+    - nextflow_badge
+    - nfcore_template_badge
+  pipeline_name_conventions: false
+  multiqc_config: false
+  nf_test_content: false
+  subworkflows:
+    subworkflow_version: false
+  nfcore_yml: false
+  container_configs: false
+  actions_nf_test: false

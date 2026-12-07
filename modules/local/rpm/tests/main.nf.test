@@ -9,28 +9,20 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = [   
-                    [id: 'SAMPLE1', species: 'Arabidopsis thaliana', project: 'TEST_1'], 
-                    file(params.modules_testdata_base_path + 'modules/rpm/SAMPLE1.raw.tsv', checkIfExists: true)
+                input[0] = [
+                    [ id: 'SRR990001', species: 'Arabidopsis thaliana', project: 'TEST_1' ],
+                    file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/SRR990001.raw.tsv', checkIfExists: true)
                 ]
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.rpm.get(0).get(1)) ==~ /.*\.rpm\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.rpm.get(0).get(1)) ==~ /.*\.rpm\.tsv/ },
                 { assert snapshot(process.out.rpm).match() }
-
-            }
+            )
         }
     }
 }

@@ -1,17 +1,28 @@
 {
-    "Multiqc": {
+    "Multiqc - fastp and summary reports": {
         "content": [
+            "multiqc_report.html",
             [
-                "multiqc_report.html:md5,62409c5fd2db53e69e9c640c91b4959c"
-            ],
-            [
-                "versions.yml:md5,92381009065e97a8a1af0dc482cf020a"
+                "versions.yml:md5,bf3b209659477254bb8fa5a9405f9984"
             ]
         ],
+        "timestamp": "2026-12-06T17:00:45.495889466",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T16:59:42.899366"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Multiqc - stub": {
+        "content": [
+            "multiqc_report.html",
+            [
+                "versions.yml:md5,bf3b209659477254bb8fa5a9405f9984"
+            ]
+        ],
+        "timestamp": "2026-12-06T17:00:51.181529285",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

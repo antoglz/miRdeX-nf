@@ -55,11 +55,8 @@ workflow COMPLETE_BLASTN {
             .unique()
             .set { ch_db_to_index }
         
-        // Index the reference file
-        BLAST_MAKEBLASTDB(ch_db_to_index)
-
-        // Save the software version
-        ch_versions = ch_versions.mix(BLAST_MAKEBLASTDB.out.versions)
+        // Index the reference file (versions emitted via topic: versions)
+        BLAST_MAKEBLASTDB(ch_db_to_index, [])
 
         // Adapt the channel 
         BLAST_MAKEBLASTDB.out.db
@@ -90,11 +87,14 @@ workflow COMPLETE_BLASTN {
         ========================================================================
         */
         
-        // Run blastn
-        BLAST_BLASTN(ch_to_blast_query, ch_to_blast_ref)
-
-        // Save the software version
-        ch_versions = ch_versions.mix(BLAST_BLASTN.out.versions)
+        // Run blastn (versions emitted via topic: versions)
+        BLAST_BLASTN(
+            ch_to_blast_query,
+            ch_to_blast_ref,
+            [],
+            [],
+            false
+        )
 
         // Prepare the channel for adding sequences to the BLAST results
         BLAST_BLASTN.out.txt
@@ -109,7 +109,7 @@ workflow COMPLETE_BLASTN {
         ========================================================================
             Add query and reference sequences to BLASTN results
         ========================================================================
-        */
+*/
 
         // Add the query and subject sequences to the blast results table
         ADD_SEQUENCES_BLAST(ch_to_add_sequences)

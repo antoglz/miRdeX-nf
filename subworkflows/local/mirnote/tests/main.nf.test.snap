@@ -1,28 +1,217 @@
 {
-    "miRNOote": {
+    "solanum_lycopersicum - mirbase - fastq - default parameters": {
         "content": [
             [
-                [
-                    {
-                        "id": "file",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000001735.4_TAIR10.1_genomic.fna:md5,cdd0e8abffbe11ad045f89e30f2721c1",
-                        "species_id": "gma",
-                        "database": "mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,80bd31cda71db7db7112b203fc636e2d",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,88e3d46085414c0717c3eb50373e5b11",
-                        "run": "file",
-                        "genome_id": "GCF_000001735.4_TAIR10.1_genomic"
-                    },
-                    "file.gff3:md5,b9f776e291486f6498b2b6a7bb795380"
-                ]
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "id": "SRR990001",
+                    "iso_3p": "16",
+                    "iso_3p_filt": "NA",
+                    "iso_5p": "15",
+                    "iso_5p_filt": "NA",
+                    "iso_add3p": "19",
+                    "iso_add3p_filt": "NA",
+                    "iso_add5p": "0",
+                    "iso_add5p_filt": "NA",
+                    "iso_snv": "0",
+                    "iso_snv_central": "0",
+                    "iso_snv_central_filt": "NA",
+                    "iso_snv_central_offset": "0",
+                    "iso_snv_central_offset_filt": "NA",
+                    "iso_snv_central_supp": "0",
+                    "iso_snv_central_supp_filt": "NA",
+                    "iso_snv_filt": "NA",
+                    "iso_snv_seed": "0",
+                    "iso_snv_seed_filt": "NA",
+                    "mixed": "0",
+                    "mixed_filt": "NA",
+                    "mixed_shift": "0",
+                    "mixed_shift_filt": "NA",
+                    "num_isomirs": "60",
+                    "num_isomirs_filt": "NA",
+                    "num_pot_isomirs": 60,
+                    "ref_miRNA": "10",
+                    "ref_miRNA_filt": "NA",
+                    "species": "Solanum lycopersicum",
+                    "species_db": "PASS",
+                    "undefined": "0",
+                    "undefined_filt": "NA"
+                }
+            ],
+            [
+                "versions.yml:md5,4ff7ded44ef1837ae5a977bca5ff1ab7",
+                "versions.yml:md5,937e6f03a9f77e0ca70947f47615e6e8",
+                "versions.yml:md5,efcb8f19053efbbfb05f06e8a8791c3d"
             ]
         ],
+        "timestamp": "2026-12-07T00:40:54.343105892",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T10:33:00.409374"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "solanum_lycopersicum - mirbase - fastq - only_ref_miRNAs true": {
+        "content": [
+            [
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "id": "SRR990001",
+                    "iso_3p": "0",
+                    "iso_3p_filt": "NA",
+                    "iso_5p": "0",
+                    "iso_5p_filt": "NA",
+                    "iso_add3p": "0",
+                    "iso_add3p_filt": "NA",
+                    "iso_add5p": "0",
+                    "iso_add5p_filt": "NA",
+                    "iso_snv": "0",
+                    "iso_snv_central": "0",
+                    "iso_snv_central_filt": "NA",
+                    "iso_snv_central_offset": "0",
+                    "iso_snv_central_offset_filt": "NA",
+                    "iso_snv_central_supp": "0",
+                    "iso_snv_central_supp_filt": "NA",
+                    "iso_snv_filt": "NA",
+                    "iso_snv_seed": "0",
+                    "iso_snv_seed_filt": "NA",
+                    "mixed": "0",
+                    "mixed_filt": "NA",
+                    "mixed_shift": "0",
+                    "mixed_shift_filt": "NA",
+                    "num_isomirs": "10",
+                    "num_isomirs_filt": "NA",
+                    "num_pot_isomirs": 10,
+                    "ref_miRNA": "10",
+                    "ref_miRNA_filt": "NA",
+                    "species": "Solanum lycopersicum",
+                    "species_db": "PASS",
+                    "undefined": "0",
+                    "undefined_filt": "NA"
+                }
+            ],
+            [
+                "versions.yml:md5,4ff7ded44ef1837ae5a977bca5ff1ab7",
+                "versions.yml:md5,937e6f03a9f77e0ca70947f47615e6e8"
+            ]
+        ],
+        "timestamp": "2026-12-07T00:41:43.112665297",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "solanum_lycopersicum - mirbase - fastq - rpm filter enabled": {
+        "content": [
+            [
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "id": "SRR990001",
+                    "iso_3p": "16",
+                    "iso_3p_filt": "16",
+                    "iso_5p": "15",
+                    "iso_5p_filt": "15",
+                    "iso_add3p": "19",
+                    "iso_add3p_filt": "19",
+                    "iso_add5p": "0",
+                    "iso_add5p_filt": "0",
+                    "iso_snv": "0",
+                    "iso_snv_central": "0",
+                    "iso_snv_central_filt": "0",
+                    "iso_snv_central_offset": "0",
+                    "iso_snv_central_offset_filt": "0",
+                    "iso_snv_central_supp": "0",
+                    "iso_snv_central_supp_filt": "0",
+                    "iso_snv_filt": "0",
+                    "iso_snv_seed": "0",
+                    "iso_snv_seed_filt": "0",
+                    "mixed": "0",
+                    "mixed_filt": "0",
+                    "mixed_shift": "0",
+                    "mixed_shift_filt": "0",
+                    "num_isomirs": "60",
+                    "num_isomirs_filt": "50",
+                    "num_pot_isomirs": 60,
+                    "ref_miRNA": "10",
+                    "ref_miRNA_filt": "10",
+                    "species": "Solanum lycopersicum",
+                    "species_db": "PASS",
+                    "undefined": "0",
+                    "undefined_filt": "0"
+                }
+            ],
+            [
+                "versions.yml:md5,4ff7ded44ef1837ae5a977bca5ff1ab7",
+                "versions.yml:md5,937e6f03a9f77e0ca70947f47615e6e8",
+                "versions.yml:md5,efcb8f19053efbbfb05f06e8a8791c3d"
+            ]
+        ],
+        "timestamp": "2026-12-07T00:41:10.925181496",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "solanum_lycopersicum - mirbase - fastq - relative abundance filter enabled": {
+        "content": [
+            [
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "id": "SRR990001",
+                    "iso_3p": "16",
+                    "iso_3p_filt": "0",
+                    "iso_5p": "15",
+                    "iso_5p_filt": "0",
+                    "iso_add3p": "19",
+                    "iso_add3p_filt": "0",
+                    "iso_add5p": "0",
+                    "iso_add5p_filt": "0",
+                    "iso_snv": "0",
+                    "iso_snv_central": "0",
+                    "iso_snv_central_filt": "0",
+                    "iso_snv_central_offset": "0",
+                    "iso_snv_central_offset_filt": "0",
+                    "iso_snv_central_supp": "0",
+                    "iso_snv_central_supp_filt": "0",
+                    "iso_snv_filt": "0",
+                    "iso_snv_seed": "0",
+                    "iso_snv_seed_filt": "0",
+                    "mixed": "0",
+                    "mixed_filt": "0",
+                    "mixed_shift": "0",
+                    "mixed_shift_filt": "0",
+                    "num_isomirs": "60",
+                    "num_isomirs_filt": "0",
+                    "num_pot_isomirs": 60,
+                    "ref_miRNA": "10",
+                    "ref_miRNA_filt": "10",
+                    "species": "Solanum lycopersicum",
+                    "species_db": "PASS",
+                    "undefined": "0",
+                    "undefined_filt": "0"
+                }
+            ],
+            [
+                "versions.yml:md5,4ff7ded44ef1837ae5a977bca5ff1ab7",
+                "versions.yml:md5,937e6f03a9f77e0ca70947f47615e6e8",
+                "versions.yml:md5,efcb8f19053efbbfb05f06e8a8791c3d"
+            ]
+        ],
+        "timestamp": "2026-12-07T00:41:29.622251083",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

@@ -3,61 +3,93 @@ nextflow_workflow {
     name "Test Workflow COMPLETE_BLASTN"
     script "../main.nf"
     workflow "COMPLETE_BLASTN"
+    config "./nextflow.config"
 
     test("Complete Blastn") {
 
         when {
+            workflow {
+                """
+                def src = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa', checkIfExists: true)
+                def dnaLines = src.readLines().take(20).collect { line ->
+                    if (line.startsWith('>')) {
+                        return line.split(' ')[0]
+                    }
+                    return line.replace('U', 'T').replace('u', 't')
+                }
+                def refFa = file("\${workDir}/mature_dna.fa")
+                refFa.text = dnaLines.join('\\n') + '\\n'
 
-            workflow  {
-                 """
+                def queryFa = file("\${workDir}/query.fasta")
+                queryFa.text = dnaLines.take(6).join('\\n') + '\\n'
+
                 input[0] = Channel.of([
-                    [id: 'file'],
-                    file(params.modules_testdata_base_path + 'subworkflows/complete_blastn/file.fasta', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/complete_blastn/mature.fa', checkIfExists: true)
+                    [ id: 'file' ],
+                    queryFa,
+                    refFa
                 ])
                 """
             }
         }
+
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.blast.get(0)[1]) ==~ /.*\.blast\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.blast).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert path(workflow.out.blast.get(0).get(1)) ==~ /.*\.blast\.tsv/ },
+                { assert path(workflow.out.blast.get(0).get(1)).size() > 0 },
+                {
+                    assert snapshot(
+                        workflow.out.blast,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
+
     test("Complete Blastn - Compressed input file") {
 
         when {
+            workflow {
+                """
+                def src = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa', checkIfExists: true)
+                def dnaLines = src.readLines().take(20).collect { line ->
+                    if (line.startsWith('>')) {
+                        return line.split(' ')[0]
+                    }
+                    return line.replace('U', 'T').replace('u', 't')
+                }
+                def refFa = file("\${workDir}/mature_dna.fa")
+                refFa.text = dnaLines.join('\\n') + '\\n'
 
-            workflow  {
-                 """
+                def queryFaGz = file("\${workDir}/query.fasta.gz")
+                queryFaGz.withOutputStream { os ->
+                    new java.util.zip.GZIPOutputStream(os).withWriter('UTF-8') { writer ->
+                        writer.write(dnaLines.take(6).join('\\n') + '\\n')
+                    }
+                }
+
                 input[0] = Channel.of([
                     [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'subworkflows/complete_blastn/file.fasta.gz', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/complete_blastn/mature.fa', checkIfExists: true)
+                    queryFaGz,
+                    refFa
                 ])
                 """
             }
         }
+
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.blast.get(0)[1]) ==~ /.*\.blast\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.blast).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert path(workflow.out.blast.get(0).get(1)) ==~ /.*\.blast\.tsv/ },
+                { assert path(workflow.out.blast.get(0).get(1)).size() > 0 },
+                {
+                    assert snapshot(
+                        workflow.out.blast,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
 }

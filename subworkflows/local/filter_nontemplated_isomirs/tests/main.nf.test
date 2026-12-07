@@ -3,35 +3,50 @@ nextflow_workflow {
     name "Test Workflow FILTER_NONTEMPLATED_ISOMIRS"
     script "../main.nf"
     workflow "FILTER_NONTEMPLATED_ISOMIRS"
+    config "./nextflow.config"
 
     test("Filter non-templated isomirs") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
+                def genomeFa = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def firstGenomeLine = genomeFa.readLines().find { !it.startsWith('>') }
+                def genomicSeq = firstGenomeLine.take(22)
+                def nonGenomicSeq = 'AAAAAAAAAAAAAAAAAAAAAA'
+
+                def header = (1..13).collect { "col\${it}" }.join('\\t') + '\\tqseq'
+                def row1 = (1..13).collect { "val1_\${it}" }.join('\\t') + "\\t\${genomicSeq}"
+                def row2 = (1..13).collect { "val2_\${it}" }.join('\\t') + "\\t\${nonGenomicSeq}"
+
+                def inputTsv = file("\${workDir}/file_non_templated.tsv")
+                inputTsv.text = [header, row1, row2].join('\\n') + '\\n'
+
                 input[0] = Channel.of([
-                    [ id: 'file', single_end: true],
-                    file(params.modules_testdata_base_path + 'subworkflows/filter_nontemplated_isomirs/file_non_templated.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/filter_nontemplated_isomirs/genome.fna', checkIfExists: true)
+                    [ id: 'file', single_end: true ],
+                    inputTsv,
+                    genomeFa
                 ])
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.iso.get(0)[1]) ==~ /.*filtered\.tsv/ }
-                
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.iso).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert path(workflow.out.iso.get(0).get(1)) ==~ /.*filtered\.tsv/ },
+                {
+                    def lines = path(workflow.out.iso.get(0).get(1)).readLines()
+                    assert lines.size() == 2
+                    assert lines[1].contains('AAAAAAAAAAAAAAAAAAAAAA')
+                },
+                {
+                    assert snapshot(
+                        workflow.out.iso,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
 }

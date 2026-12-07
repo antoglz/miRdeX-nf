@@ -1,18 +1,31 @@
 nextflow_process {
 
     name "Test Process ISOMIRS_MIRNA_CLASSIFICATION"
-    script "modules/local/isomirs_mirna_classification/main.nf"
+    script "../main.nf"
     process "ISOMIRS_MIRNA_CLASSIFICATION"
 
-    test("Classify IsomiRs - Input file without counts") {
+    test("Classify IsomiRs - Without counts (28 columns)") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file', database: 'example_database', species: 'Arabidopsis thaliana', project: 'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/isomirs_mirna_classification/file_wo_counts.tsv', checkIfExists: true)
-                ]
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def isoSeq = mSeq.substring(0, mSeq.length() - 1)
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def mpBlast = new File("\${workDir}/mpblast_no_counts.tsv")
+                mpBlast.text = [
+                    "sequence1\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1\\t\${mSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t21\\t0\\t0\\t1\\t21\\t10\\t30\\t1.0e-10\\t42.1\\t\${pSeq}",
+                    "sequence2\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t20\\t0\\t0\\t1\\t20\\t1\\t20\\t1.0e-09\\t40.1\\t\${isoSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t20\\t0\\t0\\t1\\t20\\t10\\t29\\t1.0e-09\\t40.1\\t\${pSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1', database: 'miRBase', species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    file("\${workDir}/mpblast_no_counts.tsv", checkIfExists: true)
+                ])
                 input[1] = 1
                 input[2] = 0
                 input[3] = 3
@@ -22,29 +35,39 @@ nextflow_process {
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.gff3.get(0)[1]) ==~ /.*\.gff3/ }
-                { assert path(process.out.sum.get(0)[1]) ==~ /.*\.summary\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.iso).match() }
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.gff3.get(0).get(1)) ==~ /.*TEST01_1\.gff3/ },
+                { assert path(process.out.gff3.get(0).get(1)).readLines()[0] == '## mirGFF3. VERSION 1.2 modified' },
+                { assert path(process.out.gff3.get(0).get(1)).readLines().size() == 6 },
+                { assert path(process.out.sum.get(0).get(1)) ==~ /.*TEST01_1\.summary\.tsv/ },
+                { assert snapshot(process.out.sum, process.out.versions).match() }
+            )
         }
     }
-    test("Classify IsomiRs - Input file with raw counts") {
+
+    test("Classify IsomiRs - With raw counts and RPM (30 columns)") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file', database: 'example_database', species: 'Arabidopsis thaliana', project: 'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/isomirs_mirna_classification/file_raw.tsv', checkIfExists: true)
-                ]
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def isoSeq = mSeq.substring(0, mSeq.length() - 1)
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def mpBlast = new File("\${workDir}/mpblast_counts.tsv")
+                mpBlast.text = [
+                    "sequence1\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1\\t\${mSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t21\\t0\\t0\\t1\\t21\\t10\\t30\\t1.0e-10\\t42.1\\t\${pSeq}\\t150\\t50000.0",
+                    "sequence2\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t20\\t0\\t0\\t1\\t20\\t1\\t20\\t1.0e-09\\t40.1\\t\${isoSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t20\\t0\\t0\\t1\\t20\\t10\\t29\\t1.0e-09\\t40.1\\t\${pSeq}\\t45\\t15000.0"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1', database: 'miRBase', species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    file("\${workDir}/mpblast_counts.tsv", checkIfExists: true)
+                ])
                 input[1] = 1
                 input[2] = 0
                 input[3] = 3
@@ -54,50 +77,13 @@ nextflow_process {
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.gff3.get(0)[1]) ==~ /.*\.gff3/ }
-                { assert path(process.out.sum.get(0)[1]) ==~ /.*\.summary\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.iso).match() }
-            }
-        }
-    }
-    test("Classify IsomiRs - Input file with raw counts and RPM") {
-
-        when {
-            process {
-                """
-                input[0] = [
-                    [ id: 'file', database: 'example_database', species: 'Arabidopsis thaliana', project: 'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/isomirs_mirna_classification/file_raw_rpm.tsv', checkIfExists: true)
-                ]
-                input[1] = 1
-                input[2] = 0
-                input[3] = 3
-                input[4] = 4
-                """
-            }
-        }
-
-        then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.gff3.get(0)[1]) ==~ /.*\.gff3/ }
-                { assert path(process.out.sum.get(0)[1]) ==~ /.*\.summary\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(process.out.iso).match() }
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.gff3.get(0).get(1)) ==~ /.*TEST01_1\.gff3/ },
+                { assert path(process.out.gff3.get(0).get(1)).text.contains('Expression=150; Norm=50000.0') },
+                { assert path(process.out.sum.get(0).get(1)) ==~ /.*TEST01_1\.summary\.tsv/ },
+                { assert snapshot(process.out.sum, process.out.versions).match() }
+            )
         }
     }
 }

@@ -4,131 +4,144 @@ nextflow_workflow {
     script "../main.nf"
     workflow "VALIDATION"
 
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "validation"
+
     test("Libraries validation - Valid") {
 
         when {
-
             workflow {
                 """
-                input[0] = Channel.of([
-                    [id:'TEST', metadata: file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true)],
+                def metadataFile = file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
+
+                input[0] = channel.of([
+                    [id: 'TEST01', metadata: metadataFile],
                     [
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE2.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE3.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE4.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE5.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE6.fastq.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990002.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990003.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990004.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990005.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990006.fastq.gz', checkIfExists: true)
                     ]
                 ])
                 input[1] = 'libraries'
                 input[2] = 2
-                input[3] = 500000
-
+                input[3] = 1000
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the workflow has been successfully executed.
-                { assert workflow.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.files.get(0).get(1)) ==~ /.*\.valid\.fastq\.gz/ }
-
-                // Use snapshots to verify
-                { assert snapshot( workflow.out.files ).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.files.size() == 6 },
+                { assert workflow.out.files.every { file(it[1]).name.endsWith('.valid.fastq.gz') } },
+                { assert workflow.out.projects.get(0).validity == 'valid' },
+                {
+                    assert snapshot(
+                        workflow.out.files,
+                        workflow.out.projects,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
+
     test("Libraries validation - Not-valid - Depth") {
 
         when {
-
             workflow {
                 """
-                input[0] = Channel.of([
-                    [id:'TEST', metadata: file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true)],
+                def metadataFile = file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
+
+                input[0] = channel.of([
+                    [id: 'TEST01', metadata: metadataFile],
                     [
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE2.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE3.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE4.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE5.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE6.fastq.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990002.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990003.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990004.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990005.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990006.fastq.gz', checkIfExists: true)
                     ]
                 ])
                 input[1] = 'libraries'
                 input[2] = 2
-                input[3] = 100000000
-                
+                input[3] = 100000
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the workflow has been successfully executed.
-                { assert workflow.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.files.get(0).get(1)) ==~ /.*\.notvalid\.fastq\.gz/ }
-
-                // Use snapshots to verify
-                { assert snapshot( workflow.out.files ).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.files.size() == 6 },
+                { assert workflow.out.files.every { file(it[1]).name.endsWith('.notvalid.fastq.gz') } },
+                { assert workflow.out.projects.get(0).validity == 'not-valid' },
+                {
+                    assert snapshot(
+                        workflow.out.files,
+                        workflow.out.projects,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
+
     test("Libraries validation - Not-valid - Replicates") {
 
         when {
-
             workflow {
                 """
-                input[0] = Channel.of([
-                    [id:'TEST', metadata: file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true)],
+                def metadataFile = file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
+
+                input[0] = channel.of([
+                    [id: 'TEST01', metadata: metadataFile],
                     [
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE2.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE3.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE4.fastq.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990002.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990004.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990005.fastq.gz', checkIfExists: true)
                     ]
                 ])
                 input[1] = 'libraries'
-                input[2] = 2
-                input[3] = 500000
+                input[2] = 3
+                input[3] = 1000
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the workflow has been successfully executed.
-                { assert workflow.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.files.get(0).get(1)) ==~ /.*\.notvalid\.fastq\.gz/ }
-
-                // Use snapshots to verify
-                { assert snapshot( workflow.out.files ).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.files.size() == 4 },
+                { assert workflow.out.files.every { file(it[1]).name.endsWith('.notvalid.fastq.gz') } },
+                { assert workflow.out.projects.get(0).validity == 'not-valid' },
+                {
+                    assert snapshot(
+                        workflow.out.files,
+                        workflow.out.projects,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
-    test("Validation - Counts - Valid") {
+
+    test("Counts validation - Valid") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
-                input[0] = Channel.of([
-                    [id:'TEST_1_0', group_id: 1, metadata: file(params.modules_testdata_base_path + 'modules/counts_validation/test_metadata.tsv', checkIfExists: true)],
-                    file(params.modules_testdata_base_path + 'modules/counts_validation/test.counts.tsv', checkIfExists: true)
+                def metadataFile = file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
+
+                input[0] = channel.of([
+                    [id: 'TEST01', group_id: 1, metadata: metadataFile],
+                    file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv', checkIfExists: true)
                 ])
                 input[1] = 'counts'
                 input[2] = 2
@@ -138,50 +151,55 @@ nextflow_workflow {
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the workflow has been successfully executed.
-                { assert workflow.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.files.get(0).get(1)) ==~ /.*\.valid\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot( workflow.out.files ).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.files.size() == 1 },
+                { assert file(workflow.out.files.get(0).get(1)).name == 'TEST01_1.valid.tsv' },
+                { assert workflow.out.projects.get(0).validity == 'valid' },
+                {
+                    assert snapshot(
+                        workflow.out.files,
+                        workflow.out.projects,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
-    test("Validation - Counts - Not-valid") {
+
+    test("Counts validation - Not-valid - Replicates") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
-                input[0] = Channel.of([
-                    [id:'TEST_1_0', group_id: 1, metadata: file(params.modules_testdata_base_path + 'modules/counts_validation/test_metadata.tsv', checkIfExists: true)],
-                    file(params.modules_testdata_base_path + 'modules/counts_validation/test_notvalid.counts.tsv', checkIfExists: true)
+                def metadataFile = file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
+
+                input[0] = channel.of([
+                    [id: 'TEST01', group_id: 1, metadata: metadataFile],
+                    file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv', checkIfExists: true)
                 ])
                 input[1] = 'counts'
-                input[2] = 2
+                input[2] = 5
                 input[3] = ''
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the workflow has been successfully executed.
-                { assert workflow.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.files.get(0).get(1)) ==~ /.*\.notvalid\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot( workflow.out.files ).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.files.size() == 1 },
+                { assert file(workflow.out.files.get(0).get(1)).name == 'TEST01_1.notvalid.tsv' },
+                { assert workflow.out.projects.get(0).validity == 'not-valid' },
+                {
+                    assert snapshot(
+                        workflow.out.files,
+                        workflow.out.projects,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
+
 }

@@ -1,36 +1,47 @@
 nextflow_process {
 
     name "Test Process ADD_COUNTS_TO_ISOMIRS_DF"
-    script "modules/local/add_counts_to_isomirs_df/main.nf"
+    script "../main.nf"
     process "ADD_COUNTS_TO_ISOMIRS_DF"
 
-    test("Add counts to isomirs dataframe - Threshold 5") {
+    test("Add counts to isomirs dataframe") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/add_counts_to_isomirs_df/file_blast.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/add_counts_to_isomirs_df/file_counts.tsv', checkIfExists: true)
-                ]
-                input[1] = 5
+                def countsFile = file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv', checkIfExists: true)
+                def lines = countsFile.readLines().drop(1)
+                def seq1 = lines[0].split('\\t')[0]
+                def seq2 = lines[1].split('\\t')[0]
+
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def blastFile = new File("\${workDir}/mpblast.tsv")
+                blastFile.text = [
+                    "sequence1\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1\\t\${seq1}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t21\\t0\\t0\\t1\\t21\\t10\\t30\\t1.0e-10\\t42.1\\t\${pSeq}",
+                    "sequence2\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t20\\t0\\t0\\t1\\t20\\t1\\t20\\t1.0e-09\\t40.1\\t\${seq2}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t20\\t0\\t0\\t1\\t20\\t10\\t29\\t1.0e-09\\t40.1\\t\${pSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file("\${workDir}/mpblast.tsv", checkIfExists: true),
+                    countsFile
+                ])
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.isocounts.get(0)[1]) ==~ /.*\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.isocounts.get(0).get(1)) ==~ /.*TEST01_1\.tsv/ },
+                { assert path(process.out.isocounts.get(0).get(1)).readLines().size() == 2 },
                 { assert snapshot(process.out.isocounts).match() }
-            }
+            )
         }
     }
 }

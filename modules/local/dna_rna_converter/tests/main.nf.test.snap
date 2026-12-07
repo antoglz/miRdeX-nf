@@ -6,15 +6,15 @@
                     {
                         "id": "file_dna"
                     },
-                    "file_dna.rna.fq:md5,65eafe6b269f5527255dcf52e2e5421d"
+                    "file_dna.rna.fq:md5,83019ec4b12241bf7e600fa5552bdb28"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:37:01.543523257",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:42:58.990531"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "RNA to DNA - .fq extension": {
         "content": [
@@ -23,15 +23,15 @@
                     {
                         "id": "file_rna"
                     },
-                    "file_rna.dna.fq:md5,c8a1504d782fd0cac13f177baad2ed55"
+                    "file_rna.dna.fq:md5,7598f5968ff57f1f819d91c4050cf01a"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:37:10.317245252",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:43:05.868423"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "RNA to DNA - .fasta extension": {
         "content": [
@@ -40,15 +40,15 @@
                     {
                         "id": "file_rna"
                     },
-                    "file_rna.dna.fasta:md5,6f0df492beddb326771151a8e2f73c42"
+                    "file_rna.dna.fasta:md5,354aff61fd7a62a07e7fd9f04738aa9f"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:36:56.734513921",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:42:55.757027"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "DNA to RNA - .fastq extension": {
         "content": [
@@ -57,15 +57,15 @@
                     {
                         "id": "file_dna"
                     },
-                    "file_dna.rna.fastq:md5,65eafe6b269f5527255dcf52e2e5421d"
+                    "file_dna.rna.fastq:md5,83019ec4b12241bf7e600fa5552bdb28"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:37:05.071409493",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:43:02.330306"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "RNA to DNA - .fa extension": {
         "content": [
@@ -74,15 +74,15 @@
                     {
                         "id": "file_rna"
                     },
-                    "file_rna.dna.fa:md5,6f0df492beddb326771151a8e2f73c42"
+                    "file_rna.dna.fa:md5,354aff61fd7a62a07e7fd9f04738aa9f"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:36:51.831813276",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:42:52.396552"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "DNA to RNA - .fasta extension": {
         "content": [
@@ -91,15 +91,15 @@
                     {
                         "id": "file_dna"
                     },
-                    "file_dna.rna.fasta:md5,71bb933047abe3001261186a5933ca92"
+                    "file_dna.rna.fasta:md5,f67fe099a131b89bb0a6a3252af4046a"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:36:46.922115241",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:42:49.110062"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "DNA to RNA - .fa extension": {
         "content": [
@@ -108,15 +108,15 @@
                     {
                         "id": "file_dna"
                     },
-                    "file_dna.rna.fa:md5,71bb933047abe3001261186a5933ca92"
+                    "file_dna.rna.fa:md5,7b256238b6985e1eeefb7d2515bacd2b"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:36:41.989472231",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:42:45.806436"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "RNA to DNA - .fastq extension": {
         "content": [
@@ -125,14 +125,14 @@
                     {
                         "id": "file_rna"
                     },
-                    "file_rna.dna.fastq:md5,c8a1504d782fd0cac13f177baad2ed55"
+                    "file_rna.dna.fastq:md5,7598f5968ff57f1f819d91c4050cf01a"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:37:15.54713618",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:43:09.203906"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

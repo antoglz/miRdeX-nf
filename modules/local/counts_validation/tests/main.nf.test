@@ -11,9 +11,9 @@ nextflow_process {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST_1_0', species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/counts_validation/test.counts.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/counts_validation/test_metadata.tsv', checkIfExists: true),
+                    [id:'TEST01_1', species: 'Solanum lycopersicum', project:'TEST01'],
+                    file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true),
                     1
                 ])
                 input[1] = 2
@@ -23,26 +23,22 @@ nextflow_process {
 
         then {
 
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.valid.get(0).get(1)) ==~ /.*\.valid\.tsv/ }
-                { assert path(process.out.summary.get(0)) ==~ /.*\.sum\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.valid.get(0).get(1)) ==~ /.*\.valid\.tsv/ },
+                { assert path(process.out.summary.get(0)) ==~ /.*\.sum\.tsv/ },
                 {
                     assert snapshot(
                         process.out.valid,
                         process.out.notvalid,
                         process.out.summary,
-                    ).match() 
+                        process.out.versions
+                    ).match()
                 }
-            }
+            )
         }
     }
+
     test("Counts validation - Not-valid") {
 
         when {
@@ -50,36 +46,31 @@ nextflow_process {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST_1_0', species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/counts_validation/test_notvalid.counts.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/counts_validation/test_metadata.tsv', checkIfExists: true),
+                    [id:'TEST01_1', species: 'Solanum lycopersicum', project:'TEST01'],
+                    file(params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv', checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true),
                     1
                 ])
-                input[1] = 2
+                input[1] = 10
                 """
             }
         }
 
         then {
 
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.notvalid.get(0).get(1)) ==~ /.*\.notvalid\.tsv/ }
-                { assert path(process.out.summary.get(0)) ==~ /.*\.sum\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.notvalid.get(0).get(1)) ==~ /.*\.notvalid\.tsv/ },
+                { assert path(process.out.summary.get(0)) ==~ /.*\.sum\.tsv/ },
                 {
                     assert snapshot(
                         process.out.valid,
                         process.out.notvalid,
                         process.out.summary,
-                    ).match() 
+                        process.out.versions
+                    ).match()
                 }
-            }
+            )
         }
     }
 }

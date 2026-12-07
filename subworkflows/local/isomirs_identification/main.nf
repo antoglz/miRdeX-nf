@@ -10,8 +10,6 @@
 
 include { MERGE_AND_FILTER_MATURE_PRECURSOR_BLAST } from '../../../modules/local/merge_and_filter_mature_precursor_blast'
 include { ISOMIRS_PRECURSOR_CLASSIFICATION        } from '../../../modules/local/isomirs_precursor_classification'
-include { BOWTIE_ALIGN                            } from '../../../modules/local/bowtie/align'
-include { FILTER_TSV_BY_FASTA                     } from '../../../modules/local/filter_tsv_by_fasta'
 include { CONCAT_TSV                              } from '../../../modules/local/concat_tsv'
 
 //
@@ -22,18 +20,6 @@ include { COMPLETE_BLASTN as COMPLETE_BLASTN_MATURE    } from '../../../subworkf
 include { COMPLETE_BLASTN as COMPLETE_BLASTN_PRECURSOR } from '../../../subworkflows/local/complete_blastn'
 include { FILTER_NONTEMPLATED_ISOMIRS                  } from '../../../subworkflows/local/filter_nontemplated_isomirs'
 
-/*
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-    IMPORT NF-CORE MODULES/SUBWORKFLOWS
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-*/
-
-//
-// MODULE: Installed directly from nf-core/modules
-//
-
-include { SEQKIT_RMDUP } from '../../../modules/nf-core/seqkit/rmdup/main'
-include { BOWTIE_BUILD } from '../../../modules/nf-core/bowtie/build'
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

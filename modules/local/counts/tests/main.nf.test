@@ -4,62 +4,54 @@ nextflow_process {
     script "../main.nf"
     process "COUNTS"
 
-    test("Counts - Decompressed input") {
-        
+    test("Counts - Compressed input") {
+
         when {
             process {
                 """
                 input[0] = [
-                    [id:'TEST', species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/counts/test.fastq', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Arabidopsis thaliana', project: 'TEST_1' ],
+                    file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
                 ]
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.raw.get(0).get(1)) ==~ /.*\.raw\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.raw.get(0).get(1)) ==~ /.*\.raw\.tsv/ },
                 { assert snapshot(process.out.raw).match() }
-
-            }
+            )
         }
     }
-    test("Counts - Compressed input") {
-        
+
+    test("Counts - Decompressed input") {
+
         when {
             process {
                 """
+                def gzFile = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                def fqFile = file("${workDir}/SRR990001.fastq")
+                gzFile.withInputStream { is ->
+                    new java.util.zip.GZIPInputStream(is).withReader { reader ->
+                        fqFile.text = reader.text
+                    }
+                }
                 input[0] = [
-                    [id:'TEST', species: 'Arabidopsis thaliana', project:'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/counts/test.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Arabidopsis thaliana', project: 'TEST_1' ],
+                    fqFile
                 ]
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.raw.get(0).get(1)) ==~ /.*\.raw\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.raw.get(0).get(1)) ==~ /.*\.raw\.tsv/ },
                 { assert snapshot(process.out.raw).match() }
-                
-            }
+            )
         }
     }
 }

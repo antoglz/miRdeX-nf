@@ -1,164 +1,249 @@
 {
-    "Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in miRBase": {
+    "stable 0.1.0 - sRNAanno > PmiREN": {
+        "content": [
+            [
+                {
+                    "database": "srnaanno",
+                    "database_version": "fixture-srnaanno",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "osa_srnaanno_mature.collapsed.fa:md5,1ff00bff239d52750e9c16e315636df8",
+                    "precursor": "osa_srnaanno_precursor.collapsed.fa:md5,c1ec32bc61b037d324a79d2042065879",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
+                },
+                {
+                    "database": "srnaanno",
+                    "database_version": "fixture-srnaanno",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "sly_srnaanno_mature.collapsed.fa:md5,acf361455d19e4efbec1a7e5d0c87b5b",
+                    "precursor": "sly_srnaanno_precursor.collapsed.fa:md5,7bc1be8fce52013ae269c863d9123588",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
+                }
+            ]
+        ],
+        "timestamp": "2026-12-07T01:41:25.910019626",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "stable 0.1.0 - All databases - Species-specific database selection": {
         "content": [
             [
                 {
                     "database": "mirbase",
-                    "mature": "gma_mirbase_mature.collapsed.fa:md5,80bd31cda71db7db7112b203fc636e2d",
-                    "precursor": "gma_mirbase_precursor.collapsed.fa:md5,88e3d46085414c0717c3eb50373e5b11",
-                    "species": "Glycine max",
-                    "species_id": "gma"
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "ath_mirbase_mature.collapsed.fa:md5,c8ac3353913b19569930cb94b8bb1d09",
+                    "precursor": "ath_mirbase_precursor.collapsed.fa:md5,917c962eb501360d006e4ffd63995e5c",
+                    "species": "Arabidopsis thaliana",
+                    "species_id": "ath"
+                },
+                {
+                    "database": "pmiren",
+                    "database_version": "fixture-pmiren",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "osa_pmiren_mature.collapsed.fa:md5,9657c6d4b7708b03e7767b73a8157be0",
+                    "precursor": "osa_pmiren_precursor.collapsed.fa:md5,06bc91a819eea01f4040e81818f6d033",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
+                },
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "sly_mirbase_mature.collapsed.fa:md5,52c8966ee0df8462f3328aaef72ef43b",
+                    "precursor": "sly_mirbase_precursor.collapsed.fa:md5,322285ef177f0d92c6e0a19cdd9aa0bd",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
+        "timestamp": "2026-12-07T01:41:03.59349796",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:01:42.954356"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Prepare miRNA databases (sRNAanno > PmiREN) - Species in sRNAanno": {
+    "stable 0.1.0 - PmiREN only": {
         "content": [
             [
                 {
-                    "database": "srnaanno",
-                    "mature": "gma_srnaanno_mature.collapsed.fa:md5,56a3490f2ee1e57275887a0bfcdd8c11",
-                    "precursor": "gma_srnaanno_precursor.collapsed.fa:md5,251e4a033da58f3514d9263a4b1759e9",
-                    "species": "Glycine max",
-                    "species_id": "gma"
+                    "database": "pmiren",
+                    "database_version": "fixture-pmiren",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "osa_pmiren_mature.collapsed.fa:md5,9657c6d4b7708b03e7767b73a8157be0",
+                    "precursor": "osa_pmiren_precursor.collapsed.fa:md5,06bc91a819eea01f4040e81818f6d033",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
+                },
+                {
+                    "database": "pmiren",
+                    "database_version": "fixture-pmiren",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "sly_pmiren_mature.collapsed.fa:md5,e02f383abede2b7da42bb0e73b1052f8",
+                    "precursor": "sly_pmiren_precursor.collapsed.fa:md5,e648de724900cec903176e03122e8c62",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
+        "timestamp": "2026-12-07T01:42:13.315726678",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:23:21.645399"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Prepare miRNA databases (miRBase) - Species in miRBase": {
+    "stable 0.1.0 - PmiREN > miRBase": {
         "content": [
             [
                 {
                     "database": "mirbase",
-                    "mature": "gma_mirbase_mature.collapsed.fa:md5,80bd31cda71db7db7112b203fc636e2d",
-                    "precursor": "gma_mirbase_precursor.collapsed.fa:md5,88e3d46085414c0717c3eb50373e5b11",
-                    "species": "Glycine max",
-                    "species_id": "gma"
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "ath_mirbase_mature.collapsed.fa:md5,c8ac3353913b19569930cb94b8bb1d09",
+                    "precursor": "ath_mirbase_precursor.collapsed.fa:md5,917c962eb501360d006e4ffd63995e5c",
+                    "species": "Arabidopsis thaliana",
+                    "species_id": "ath"
+                },
+                {
+                    "database": "pmiren",
+                    "database_version": "fixture-pmiren",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "osa_pmiren_mature.collapsed.fa:md5,9657c6d4b7708b03e7767b73a8157be0",
+                    "precursor": "osa_pmiren_precursor.collapsed.fa:md5,06bc91a819eea01f4040e81818f6d033",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
+                },
+                {
+                    "database": "pmiren",
+                    "database_version": "fixture-pmiren",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "sly_pmiren_mature.collapsed.fa:md5,e02f383abede2b7da42bb0e73b1052f8",
+                    "precursor": "sly_pmiren_precursor.collapsed.fa:md5,e648de724900cec903176e03122e8c62",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
+        "timestamp": "2026-12-07T01:41:16.024139805",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:23:48.02897"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Prepare miRNA databases (sRNAanno > miRBase) - Species in sRNAanno": {
+    "stable 0.1.0 - miRBase only": {
+        "content": [
+            [
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "ath_mirbase_mature.collapsed.fa:md5,c8ac3353913b19569930cb94b8bb1d09",
+                    "precursor": "ath_mirbase_precursor.collapsed.fa:md5,917c962eb501360d006e4ffd63995e5c",
+                    "species": "Arabidopsis thaliana",
+                    "species_id": "ath"
+                },
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "sly_mirbase_mature.collapsed.fa:md5,52c8966ee0df8462f3328aaef72ef43b",
+                    "precursor": "sly_mirbase_precursor.collapsed.fa:md5,322285ef177f0d92c6e0a19cdd9aa0bd",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
+                }
+            ]
+        ],
+        "timestamp": "2026-12-07T01:00:15.999161343",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "stable 0.1.0 - sRNAanno > miRBase": {
+        "content": [
+            [
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "ath_mirbase_mature.collapsed.fa:md5,c8ac3353913b19569930cb94b8bb1d09",
+                    "precursor": "ath_mirbase_precursor.collapsed.fa:md5,917c962eb501360d006e4ffd63995e5c",
+                    "species": "Arabidopsis thaliana",
+                    "species_id": "ath"
+                },
+                {
+                    "database": "srnaanno",
+                    "database_version": "fixture-srnaanno",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "osa_srnaanno_mature.collapsed.fa:md5,1ff00bff239d52750e9c16e315636df8",
+                    "precursor": "osa_srnaanno_precursor.collapsed.fa:md5,c1ec32bc61b037d324a79d2042065879",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
+                },
+                {
+                    "database": "srnaanno",
+                    "database_version": "fixture-srnaanno",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "sly_srnaanno_mature.collapsed.fa:md5,acf361455d19e4efbec1a7e5d0c87b5b",
+                    "precursor": "sly_srnaanno_precursor.collapsed.fa:md5,7bc1be8fce52013ae269c863d9123588",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
+                }
+            ]
+        ],
+        "timestamp": "2026-12-07T01:00:06.271368122",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "stable 0.1.0 - sRNAanno only": {
         "content": [
             [
                 {
                     "database": "srnaanno",
-                    "mature": "gma_srnaanno_mature.collapsed.fa:md5,56a3490f2ee1e57275887a0bfcdd8c11",
-                    "precursor": "gma_srnaanno_precursor.collapsed.fa:md5,251e4a033da58f3514d9263a4b1759e9",
-                    "species": "Glycine max",
-                    "species_id": "gma"
-                }
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:23:38.099281"
-    },
-    "Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in sRNAanno": {
-        "content": [
-            [
+                    "database_version": "fixture-srnaanno",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "osa_srnaanno_mature.collapsed.fa:md5,1ff00bff239d52750e9c16e315636df8",
+                    "precursor": "osa_srnaanno_precursor.collapsed.fa:md5,c1ec32bc61b037d324a79d2042065879",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
+                },
                 {
                     "database": "srnaanno",
-                    "mature": "aip_srnaanno_mature.collapsed.fa:md5,30ec4b46ff04ab63069402255ebd6816",
-                    "precursor": "aip_srnaanno_precursor.collapsed.fa:md5,633b288da8376d2ea9f106cbf131e6a5",
-                    "species": "Arachis ipaensis",
-                    "species_id": "aip"
+                    "database_version": "fixture-srnaanno",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "sly_srnaanno_mature.collapsed.fa:md5,acf361455d19e4efbec1a7e5d0c87b5b",
+                    "precursor": "sly_srnaanno_precursor.collapsed.fa:md5,7bc1be8fce52013ae269c863d9123588",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
+        "timestamp": "2026-12-07T01:42:00.921832183",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:08:57.406089"
-    },
-    "Prepare miRNA databases (PmiREN > miRBase) - Species in PmiREN": {
-        "content": [
-            [
-                {
-                    "database": "pmiren",
-                    "mature": "gma_pmiren_mature.collapsed.fa:md5,2f13558988f6d38c6886f87f9e05b3b2",
-                    "precursor": "gma_pmiren_precursor.collapsed.fa:md5,38bfdd853561f5a8ad8c1d3ac1a449c0",
-                    "species": "Glycine max",
-                    "species_id": "gma"
-                }
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:19:10.087616"
-    },
-    "Prepare miRNA databases (sRNAanno) - Species in sRNAanno": {
-        "content": [
-            [
-                {
-                    "database": "srnaanno",
-                    "mature": "gma_srnaanno_mature.collapsed.fa:md5,56a3490f2ee1e57275887a0bfcdd8c11",
-                    "precursor": "gma_srnaanno_precursor.collapsed.fa:md5,251e4a033da58f3514d9263a4b1759e9",
-                    "species": "Glycine max",
-                    "species_id": "gma"
-                }
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:24:02.193275"
-    },
-    "Prepare miRNA databases (PmiREN) - Species in PmiREN": {
-        "content": [
-            [
-                {
-                    "database": "pmiren",
-                    "mature": "Gma_pmiren_mature.collapsed.fa:md5,a7308d3144dae521c4425130160c9361",
-                    "precursor": "Gma_pmiren_precursor.collapsed.fa:md5,9bdd08d0b5c4fb0dde74b0a019b5bc86",
-                    "species": "Glycine max",
-                    "species_id": "Gma"
-                }
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:28:07.800269"
-    },
-    "Prepare miRNA databases (miRNA > PmiREN > sRNAanno) - Species in PmiREN": {
-        "content": [
-            [
-                {
-                    "database": "pmiren",
-                    "mature": "bju_pmiren_mature.collapsed.fa:md5,de343d3aa6344bc37961bbd2c1d9089d",
-                    "precursor": "bju_pmiren_precursor.collapsed.fa:md5,504f285473d13018b20977c76cbafbc5",
-                    "species": "Brassica juncea",
-                    "species_id": "bju"
-                }
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T12:13:59.411613"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

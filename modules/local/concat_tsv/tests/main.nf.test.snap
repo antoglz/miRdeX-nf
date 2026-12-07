@@ -1,36 +1,53 @@
 {
-    "Concat TSV files - 3 Files with header": {
+    "Concat TSV files - all empty files": {
         "content": [
             [
                 [
                     {
-                        "id": "file"
+                        "id": "concat_empty"
                     },
-                    "file.tsv:md5,1438c33060f831fc7f5556437c69539c"
+                    "concat_empty_EMPTY.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T16:29:21.797344835",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:28:59.415876"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Concat TSV files - 3 Files without header": {
+    "Concat TSV files - with header": {
         "content": [
             [
                 [
                     {
-                        "id": "file"
+                        "id": "concat_header"
                     },
-                    "file.tsv:md5,1826734c12dca3becb6b5babf195b4f3"
+                    "concat_header.tsv:md5,a92afcfd219252a8405987e89cb28a6e"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T16:29:11.631954363",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:29:02.858744"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Concat TSV files - without header": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "concat_no_header"
+                    },
+                    "concat_no_header.tsv:md5,14e704a597ea3f73d52f71f699e245c7"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T16:29:16.793763062",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

@@ -52,11 +52,8 @@ workflow FILTERING {
 
             ch_input_build = Channel.value([[id:'Filtering database'], database])
             
-            // Index the unique reference file (database)
+            // Index the unique reference file (database) (versions emitted via topic: versions)
             BOWTIE_BUILD(ch_input_build)
-
-            // ADd the software version
-            ch_versions = ch_versions.mix(BOWTIE_BUILD.out.versions)
 
             // Add the ref field to the meta
             ch_input
@@ -81,8 +78,8 @@ workflow FILTERING {
                     // Extraer las líneas relevantes del archivo
                     def lines = content.readLines()
                     def total = lines[0].find(/: (\d+)/) { match -> match[1] } // Total reads
-                    def aligned = lines[1].find(/: (\d+ \(\d+\.\d+%\))/) { match -> match[1] } // Reads with alignment
-                    def failed = lines[2].find(/: (\d+ \(\d+\.\d+%\))/) { match -> match[1] } // Reads that failed
+                    def aligned = lines[1].find(/: (\d+ \(\d+\.\d+\%\))/) { match -> match[1] } // Reads with alignment
+                    def failed = lines[2].find(/: (\d+ \(\d+\.\d+\%\))/) { match -> match[1] } // Reads that failed
 
                     // Crear un Map con los campos requeridos
                     [meta.id, meta + [
@@ -115,11 +112,8 @@ workflow FILTERING {
                 .unique()
                 .set{ch_genomes}
 
-            // Index the reference genomes
+            // Index the reference genomes (versions emitted via topic: versions)
             BOWTIE_BUILD(ch_genomes)
-
-            // Add the software version
-            ch_versions = ch_versions.mix(BOWTIE_BUILD.out.versions)
 
             // Combine the genome and file channels 
             BOWTIE_BUILD.out.index
@@ -147,8 +141,8 @@ workflow FILTERING {
                     // Relevant rows of th file
                     def lines = content.readLines()
                     def total = lines[0].find(/: (\d+)/) { match -> match[1] } // Total reads
-                    def aligned = lines[1].find(/: (\d+ \(\d+\.\d+%\))/) { match -> match[1] } // Reads with alignment
-                    def failed = lines[2].find(/: (\d+ \(\d+\.\d+%\))/) { match -> match[1] } // Reads that failed
+                    def aligned = lines[1].find(/: (\d+ \(\d+\.\d+\%\))/) { match -> match[1] } // Reads with alignment
+                    def failed = lines[2].find(/: (\d+ \(\d+\.\d+\%\))/) { match -> match[1] } // Reads that failed
 
                     // Add the results to the meta
                     [meta.id, meta + [

@@ -106,19 +106,27 @@ workflow PIPELINE_COMPLETION {
 
     // Get the current date and time for the summary file name
     def currentTimestamp = new java.text.SimpleDateFormat("yyyy-MM-dd_HH-mm").format(new Date())
-    
-    // Save a file with the software versions
-    softwareVersionsToYAML(versions)
-        .collectFile(storeDir: "${params.outdir}/09-Workflow_report", name: "mirdex_versions_${currentTimestamp}.yml", sort: true, newLine: true)
-    
+
+    // Collate and save software versions (manual .out.versions + Nextflow topic: versions)
+    def topic_versions = collectTopicVersions()
+
+    softwareVersionsToYAML(versions.mix(topic_versions.versions_file))
+        .mix(topic_versions.versions_string)
+        .collectFile(
+            storeDir: "${params.outdir}/09-Workflow_report",
+            name: "mirdex_versions_${currentTimestamp}.yml",
+            sort: true,
+            newLine: true
+        )
+
     // Sort the summary chanel
     summary
-        .toSortedList { a, b -> 
+        .toSortedList { a, b ->
             a.species <=> b.species ?: a.group <=> b.group ?: a.comparison_id <=> b.comparison_id ?: a.sample <=> b.sample
         }
         .flatMap()
         .set{ch_sorted_summary}
-    
+
     // Save a file with the summary information
     summaryToTsv(ch_sorted_summary)
         .collectFile(storeDir: "${params.outdir}/09-Workflow_report", name: "mirdex_summary_${currentTimestamp}.tsv", newLine: true, sort: false)
@@ -143,6 +151,8 @@ def validateInputParameters() {
     // Validate annotation parameters
     if (!params.annotation_unitas) {
 
+        def dbList = []
+
         // Validate 'databases' parameter
         if (params.databases) {
             def validNames = ['mirbase', 'pmiren', 'srnaanno'] as Set
@@ -152,7 +162,7 @@ def validateInputParameters() {
                 throw new IllegalArgumentException("The 'databases' parameter must not contain spaces. Use comma-separated names without spaces.")
             }
 
-            def dbList = params.databases
+            dbList = params.databases
                 .toLowerCase()
                 .split(',')
                 .collect { it.trim() }
@@ -168,7 +178,49 @@ def validateInputParameters() {
                 throw new IllegalArgumentException("Invalid database names found in 'databases' parameter: ${unknown.join(', ')}. Allowed values are: miRBase, PmiREN, sRNAanno.")
             }
         }
-        
+
+        // Validate 'databases_mode' parameter
+        def validDbModes = ['stable', 'latest'] as Set
+        if (!params.databases_mode || !validDbModes.contains(params.databases_mode)) {
+            throw new IllegalArgumentException(
+                "Invalid 'databases_mode': '${params.databases_mode}'. Allowed values are: ${validDbModes.join(', ')}."
+            )
+        }
+
+        // Validate stable database release selection and required files
+        if (params.databases_mode == 'stable') {
+            def availableVersions = params.databases_stable?.keySet()?.collect { it.toString() } ?: []
+            def selectedVersion   = params.databases_set_version?.toString()
+
+            if (!selectedVersion || !availableVersions.contains(selectedVersion)) {
+                throw new IllegalArgumentException(
+                    "Invalid 'databases_set_version': '${params.databases_set_version}'. Available stable database versions: ${availableVersions ? availableVersions.join(', ') : 'none'}."
+                )
+            }
+
+            def dbRelease = params.databases_stable[selectedVersion]
+
+            if (!dbRelease.species_ids) {
+                throw new IllegalArgumentException(
+                    "Missing 'species_ids' entry in 'databases_stable.${selectedVersion}'."
+                )
+            }
+
+            dbList.each { dbName ->
+                def dbEntry = dbRelease[dbName]
+                if (!dbEntry || !dbEntry.mature || !dbEntry.hairpin) {
+                    throw new IllegalArgumentException(
+                        "Incomplete reference files for '${dbName}' in 'databases_stable.${selectedVersion}'. Both 'mature' and 'hairpin' paths/URLs are required."
+                    )
+                }
+            }
+        } else if (params.databases_mode == 'latest') {
+            def cliParams = workflow.commandLine.findAll(/--\S+/).collect { it.replaceFirst(/^--/, '') }
+            if (cliParams.contains('databases_set_version')) {
+                log.warn "'--databases_set_version' has been provided, but will be ignored because 'databases_mode' is set to 'latest'."
+            }
+        }
+
         // List of numeric params
         def numericParams = [
             'log2fc_threshold'            : params.log2fc_threshold,
@@ -178,7 +230,6 @@ def validateInputParameters() {
             'ends_modification'           : params.ends_modification,
             'min_rpm_filt'                : params.min_rpm_filt,
             'min_relative_abundance_filt' : params.min_relative_abundance_filt
-
         ]
 
         // Check if the params provided are positive numbers
@@ -248,6 +299,8 @@ def validateInputParameters() {
         def nextStepsParams = [
             'skip_annotation',
             'databases',
+            'databases_mode',
+            'databases_set_version',
             'mirna_classes',
             'substitutions',
             'five_add',
@@ -288,6 +341,8 @@ def validateInputParameters() {
         // Parameters not compatible with '--skip_annotation'
         def nextStepsParams = [
             'databases',
+            'databases_mode',
+            'databases_set_version',
             'mirna_classes',
             'substitutions',
             'five_add',
@@ -662,13 +717,16 @@ def sendCompletionEmail(summary_params, email, email_on_fail, plaintext_email, o
 
 def filterByMwwPvalue(ch_input, threshold) {
 
+    // Convert threshold to Double
+    def numericThreshold = threshold.toString().toDouble()
+
     // Filter comparisons using the threshold
     def valid_mww_comparisons = ch_input
         .map{ _meta, _dea_file, ea_file -> ea_file }
         .splitCsv(sep: '\t', skip: 1)
         .map { item ->
             def mww_p_value = item[8].toDouble()
-            if (mww_p_value <= threshold) {
+            if (mww_p_value <= numericThreshold) {
                 return [item[1], item[8]]
             }
         }
@@ -757,4 +815,45 @@ def writeSampleSheet(ch_to_write, publishDir, output_path) {
                 writer << fileContentString + '\n'
             }
         }
+}
+
+/**
+- Collects software versions emitted via Nextflow's 'versions' topic channel
+- and formats them into YAML blocks compatible with softwareVersionsToYAML.
+*
+- Updated nf-core modules emit software versions as [process, tool, version]
+- tuples (or Path objects) through the 'versions' topic rather than an
+- explicit '.out.versions' channel. This function separates both formats so
+- they can be merged with legacy '.out.versions' channels.
+*
+- @return   Map with two keys:
+-             - `versions_file`: channel of Path objects
+-             - `versions_string`: channel of formatted YAML strings per process
+*/
+
+def collectTopicVersions() {
+
+// Subscribe to the 'versions' topic and separate Path vs tuple entries
+def topic_versions = Channel.topic('versions')
+    .distinct()
+    .branch { entry ->
+        versions_file: entry instanceof Path
+        versions_tuple: true
+    }
+
+// Format [process, tool, version] tuples as YAML blocks
+def versions_string = topic_versions.versions_tuple
+    .map { process, tool, version ->
+        [ process[process.lastIndexOf(':')+1..-1], "  ${tool}: ${version}" ]
+    }
+    .groupTuple(by: 0)
+    .map { process, tool_versions ->
+        tool_versions.unique().sort()
+        "${process}:\n${tool_versions.join('\n')}"
+    }
+
+return [
+    versions_file  : topic_versions.versions_file,
+    versions_string: versions_string
+]
 }

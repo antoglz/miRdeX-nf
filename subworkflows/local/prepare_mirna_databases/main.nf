@@ -8,6 +8,7 @@
 // MODULE: Loaded from modules/local/
 //
 
+include { PREPARE_STABLE_DB   } from '../../../modules/local/prepare_stable_db'
 include { DOWNLOAD_DB         } from '../../../modules/local/download_db'
 include { SPLIT_DB_BY_SPECIES } from '../../../modules/local/split_db_by_species'
 include { DNA_RNA_CONVERTER   } from '../../../modules/local/dna_rna_converter'
@@ -32,6 +33,7 @@ workflow PREPARE_MIRNA_DATABASES {
     take:
         species             // channel: val([species_name_1, species_name_2, ..., species_name_n])
         databases           // string: e.g. 'mirbase,pmiren,srnaanno'
+        species_synonyms    // path: TSV file containing species synonyms
 
     main:
 
@@ -39,28 +41,79 @@ workflow PREPARE_MIRNA_DATABASES {
     def db_list = databases.split(',').collect { it.trim() }
     
     // Find out which databases will be used.
-    def download_mirbase = db_list.contains('mirbase')
-    def download_srnaanno = db_list.contains('srnaanno')
-    def download_pmiren = db_list.contains('pmiren')
+    def use_mirbase  = db_list.contains('mirbase')
+    def use_srnaanno = db_list.contains('srnaanno')
+    def use_pmiren   = db_list.contains('pmiren')
 
-    // Use databases previously downloaded and processed
-    if (params.reuse_dbs) {
+    // Initialize database versions
+    def db_versions = [:]
 
-        // Create a channel for each database using the provided directories
-        ch_mirbase = Channel.fromFilePairs("${params.mirbase}/*_{mature,hairpin}.fa", flat: true)
-            .map { _id, hairpin, mature -> tuple(mature, hairpin) }
-        ch_srnaanno = Channel.fromFilePairs("${params.srnaanno}/*_{mature,hairpin}.fa", flat: true)
-            .map { _id, hairpin, mature -> tuple(mature, hairpin) }
-        ch_pmiren = Channel.fromFilePairs("${params.pmiren}/*_{mature,hairpin}.fa", flat: true)
-            .map { _id, hairpin, mature -> tuple(mature, hairpin) }
+    // Use stable harmonized reference databases
+    if (params.databases_mode == 'stable') {
 
-        // Create a channel with the species ids file
-        ch_species_ids = Channel.fromPath("${params.species_ids}", checkIfExists: true)
+
+        // Retrieve the selected stable database configuration
+        def database_config = params.databases_stable[params.databases_set_version]
+
+        // Retrieve the original database versions
+        db_versions = [
+            mirbase : database_config.mirbase?.version ?: 'NA',
+            srnaanno: database_config.srnaanno?.version ?: 'NA',
+            pmiren  : database_config.pmiren?.version ?: 'NA'
+        ]
+
+        // Create channels for the stable reference databases
+        ch_mirbase_mature_path   = Channel.fromPath(database_config.mirbase.mature, checkIfExists: true)
+        ch_mirbase_hairpin_path  = Channel.fromPath(database_config.mirbase.hairpin, checkIfExists: true)
+        ch_srnaanno_mature_path  = Channel.fromPath(database_config.srnaanno.mature, checkIfExists: true)
+        ch_srnaanno_hairpin_path = Channel.fromPath(database_config.srnaanno.hairpin, checkIfExists: true)
+        ch_pmiren_mature_path    = Channel.fromPath(database_config.pmiren.mature, checkIfExists: true)
+        ch_pmiren_hairpin_path   = Channel.fromPath(database_config.pmiren.hairpin, checkIfExists: true)
+
+        // Create channel with the species identifier mapping file
+        ch_species_ids_path = Channel.fromPath(database_config.species_ids, checkIfExists: true)
+
+        // Prepare stable reference databases
+        PREPARE_STABLE_DB(
+            species,
+            use_mirbase,
+            use_srnaanno,
+            use_pmiren,
+            ch_mirbase_mature_path,
+            ch_mirbase_hairpin_path,
+            ch_srnaanno_mature_path,
+            ch_srnaanno_hairpin_path,
+            ch_pmiren_mature_path,
+            ch_pmiren_hairpin_path,
+            ch_species_ids_path
+        )
+        
+        // Get the output channels from the PREPARE_STABLE_DB process
+        ch_mirbase = PREPARE_STABLE_DB.out.mirbase
+        ch_srnaanno = PREPARE_STABLE_DB.out.srnaanno
+        ch_pmiren = PREPARE_STABLE_DB.out.pmiren
+        ch_species_ids = PREPARE_STABLE_DB.out.species_ids
     
+    // Download and harmonize original reference databases
     } else {
 
+        // Set the database versions to 'latest' for each database
+        db_versions = [
+            mirbase : 'latest',
+            srnaanno: 'latest',
+            pmiren  : 'latest'
+        ]
+
         // Download the required databases
-        DOWNLOAD_DB(species, download_mirbase, download_srnaanno, download_pmiren)
+        DOWNLOAD_DB(
+            species,
+            use_mirbase,
+            use_srnaanno,
+            use_pmiren,
+            species_synonyms
+        )
+        
+        // Get the output channels from the DOWNLOAD_DB process
         ch_mirbase = DOWNLOAD_DB.out.mirbase
         ch_srnaanno = DOWNLOAD_DB.out.srnaanno
         ch_pmiren = DOWNLOAD_DB.out.pmiren
@@ -152,14 +205,21 @@ workflow PREPARE_MIRNA_DATABASES {
                 key != 'mirbase_mature'
             }
 
+            // Add database provenance information
+            result['databases_mode'] = params.databases_mode
+            result['databases_set_version'] = params.databases_mode == 'stable' ? params.databases_set_version : 'latest'
             result['database'] = db
+            result['database_version'] = db_versions[db] ?: 'NA'
+
+            // Add selected database files
             result['mature'] = matureFile
             result['precursor'] = precursorFile
+
             return result
         }
         .filter { meta -> meta.database != 'NULL' }
         .set { ch_selected_database }
 
     emit:
-        dbs = ch_selected_database     // channel: [ id:val(str), db_id:val(str), species_id:val(str), species: val(str), database:val(str), mature: path(File), precursor:path(File) ]
+        dbs = ch_selected_database  // channel: [ id:val(str), db_id:val(str), species_id:val(str), species:val(str), databases_mode:val(str), databases_set_version:val(str), database:val(str), database_version:val(str), mature:path(File), precursor:path(File) ]
 }

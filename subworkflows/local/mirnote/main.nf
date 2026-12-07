@@ -16,12 +16,6 @@ include { ISOMIRS_MIRNA_CLASSIFICATION                              } from '../.
 include { FILTER_ISOMIRS_BY_ABUNDANCE                               } from '../../../modules/local/filter_isomirs_by_abundance'    
 
 //
-// SUBWORKFLOW: Loaded from subworkflows/local/
-//
-
-include { summaryToTsv } from '../utils_mirdex_pipeline'
-
-//
 // SUBWORKFLOW: Consisting of a mix of local and nf-core/modules
 //
 
@@ -40,9 +34,6 @@ include { ISOMIRS_IDENTIFICATION  } from '../isomirs_identification'
 
 include { SEQKIT_FQ2FA } from '../../../modules/nf-core/seqkit/fq2fa/main'
 include { SEQKIT_RMDUP } from '../../../modules/nf-core/seqkit/rmdup/main'
-include { BLAST_MAKEBLASTDB as BLAST_MAKEBLASTDB_MATURE    } from '../../../modules/nf-core/blast/makeblastdb/main'
-include { BLAST_MAKEBLASTDB as BLAST_MAKEBLASTDB_PRECURSOR } from '../../../modules/nf-core/blast/makeblastdb/main'
-
 
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -55,6 +46,7 @@ workflow MIRNOTE {
     take:
     ch_input                // channel: [[id:val(id), species:val(species), genome:val(genome)], fasta/fastq]
     ch_species              // channel: [ 'species_name', 'species_name2', ... ]
+    species_synonyms        // path: TSV file containing species synonyms
     databases               // string: "mirbase,srnaanno,pmiren"
     substitutions           // integer: 1
     five_add                // integer: 0
@@ -81,7 +73,7 @@ workflow MIRNOTE {
     */
 
     // Prepare the databases for the annotation
-    PREPARE_MIRNA_DATABASES(ch_species, databases)
+    PREPARE_MIRNA_DATABASES(ch_species, databases, species_synonyms)
 
     // Use the species name to combine the databases and input channels
     PREPARE_MIRNA_DATABASES.out.dbs
@@ -94,15 +86,27 @@ workflow MIRNOTE {
         .groupTuple(by:0)
         .join(ch_species_db, by:0, remainder:true)
         .filter { it[1] != null }
-        .flatMap { _species, meta_list, _fastq_list, db_info_map -> 
+        .flatMap { _species, meta_list, _fastq_list, db_info_map ->
 
             // Check if the species is in at least one database
             def species_db = db_info_map != null ? 'PASS' : 'REJECT'
             def db = db_info_map != null ? db_info_map.database : 'NA'
 
+            // Get database provenance information
+            def databases_mode = params.databases_mode
+            def databases_set_version = params.databases_mode == 'stable' ? params.databases_set_version : 'latest'
+            def database_version = db_info_map != null ? db_info_map.database_version : 'NA'
+
             return meta_list.indices.collect { i ->
                 def new_meta = meta_list[i].clone()
-                return [new_meta.id, new_meta + [species_db:species_db, database:db]]
+
+                return [new_meta.id, new_meta + [
+                    species_db: species_db,
+                    database: db,
+                    databases_mode: databases_mode,
+                    databases_set_version: databases_set_version,
+                    database_version: database_version
+                ]]
             }
         }
         .set{ ch_pipeline_summary }
@@ -149,11 +153,8 @@ workflow MIRNOTE {
     sub_fastq_ch = ch_input_sp.filter{ _meta, file -> file.name ==~ /.*\.(fastq|fq)(\.gz)?$/ }
     sub_fasta_ch = ch_input_sp.filter{ _meta, file -> file.name ==~ /.*\.(fasta|fa)(\.gz)?$/ }
 
-    // Convert FASTQ files to FASTA
+    // Convert FASTQ files to FASTA (versions emitted via topic: versions)
     SEQKIT_FQ2FA(sub_fastq_ch)
-
-    // Save the software version
-    ch_versions = ch_versions.mix(SEQKIT_FQ2FA.out.versions)
 
     // Merge the contents of the two previous channels into the same channel
     sub_fasta_ch
@@ -161,11 +162,8 @@ workflow MIRNOTE {
         .map{ meta, file -> [ meta + [id: "${meta.id}.rmdup", run: meta.id], file]}
         .set{ch_input_sp}
 
-    // Remove duplicates in the input files
+    // Remove duplicates in the input files (versions emitted via topic: versions)
     SEQKIT_RMDUP(ch_input_sp)
-
-    // Save the software version
-    ch_versions = ch_versions.mix(SEQKIT_RMDUP.out.versions)
 
     // Save the results in the input channel
     SEQKIT_RMDUP.out.fastx

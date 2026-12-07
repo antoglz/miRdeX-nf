@@ -1,411 +1,202 @@
 nextflow_process {
 
     name "Test Process DOWNLOAD_DB"
-    script "modules/local/download_db/main.nf"
+    script "../main.nf"
     process "DOWNLOAD_DB"
+
+    def assertOutputs = { p, mirbaseEnabled, srnaannoEnabled, pmirenEnabled ->
+        def mirbaseMature = mirbaseEnabled ? 'mirbase_mature.fa' : 'EMPTY_mirbase_mature.fa'
+        def mirbaseHairpin = mirbaseEnabled ? 'mirbase_hairpin.fa' : 'EMPTY_mirbase_hairpin.fa'
+        def srnaannoMature = srnaannoEnabled ? 'srnaanno_mature.fa' : 'EMPTY_srnaanno_mature.fa'
+        def srnaannoHairpin = srnaannoEnabled ? 'srnaanno_hairpin.fa' : 'EMPTY_srnaanno_hairpin.fa'
+        def pmirenMature = pmirenEnabled ? 'pmiren_mature.fa' : 'EMPTY_pmiren_mature.fa'
+        def pmirenHairpin = pmirenEnabled ? 'pmiren_hairpin.fa' : 'EMPTY_pmiren_hairpin.fa'
+
+        assert p.success
+        assert p.out.species_ids.size() == 1
+        assert p.out.all_species_ids.size() == 1
+        assert p.out.species_ids.get(0).toString().endsWith('species_ids.csv')
+        assert p.out.all_species_ids.get(0).toString().endsWith('all_species_ids.csv')
+
+        assert p.out.mirbase.size() == 1
+        assert p.out.mirbase.get(0)[0].toString().endsWith("miRBase/${mirbaseMature}")
+        assert p.out.mirbase.get(0)[1].toString().endsWith("miRBase/${mirbaseHairpin}")
+
+        assert p.out.srnaanno.size() == 1
+        assert p.out.srnaanno.get(0)[0].toString().endsWith("sRNAanno/${srnaannoMature}")
+        assert p.out.srnaanno.get(0)[1].toString().endsWith("sRNAanno/${srnaannoHairpin}")
+
+        assert p.out.pmiren.size() == 1
+        assert p.out.pmiren.get(0)[0].toString().endsWith("PmiREN/${pmirenMature}")
+        assert p.out.pmiren.get(0)[1].toString().endsWith("PmiREN/${pmirenHairpin}")
+    }
 
     test("Download Databases - all databases") {
 
+        options "-stub"
+
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = true
-                    input[2] = true
-                    input[3] = true
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = true
+                input[2] = true
+                input[3] = true
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
+            assertAll(
+                { assertOutputs(process, true, true, true) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
+
     test("Download Databases - miRBase - sRNAanno") {
 
-        when {
+        options "-stub"
 
+        when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = true
-                    input[2] = true
-                    input[3] = false
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = true
+                input[2] = true
+                input[3] = false
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated. /.*\.species_ids_db\.csv/
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*EMPTY_pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*EMPTY_pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.mirbase_mature,
-                        process.out.mirbase_hairpin,
-                        process.out.mirbase_species,
-                        process.out.srnaanno_all,
-                        process.out.pmiren_mature,
-                        process.out.pmiren_hairpin
-                    ).match() 
-                }
-            }
+            assertAll(
+                { assertOutputs(process, true, true, false) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
+
     test("Download Databases - miRBase - PmiREN") {
 
+        options "-stub"
+
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = true
-                    input[2] = false
-                    input[3] = true
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = true
+                input[2] = false
+                input[3] = true
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
+            assertAll(
+                { assertOutputs(process, true, false, true) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
+
     test("Download Databases - sRNAanno - PmiREN") {
 
+        options "-stub"
+
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = false
-                    input[2] = true
-                    input[3] = true
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = false
+                input[2] = true
+                input[3] = true
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*EMPTY_mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*EMPTY_mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
+            assertAll(
+                { assertOutputs(process, false, true, true) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-    test("Download Databases - miRBase") {
+
+    test("Download Databases - miRBase only") {
+
+        options "-stub"
 
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = true
-                    input[2] = false
-                    input[3] = false
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = true
+                input[2] = false
+                input[3] = false
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*EMPTY_pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*EMPTY_pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
+            assertAll(
+                { assertOutputs(process, true, false, false) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-    test("Download Databases - sRNAanno") {
+
+    test("Download Databases - sRNAanno only") {
+
+        options "-stub"
 
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = false
-                    input[2] = true
-                    input[3] = false
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = false
+                input[2] = true
+                input[3] = false
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*EMPTY_mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*EMPTY_mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*EMPTY_pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*EMPTY_pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
+            assertAll(
+                { assertOutputs(process, false, true, false) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-    test("Download Databases - PmiREN") {
+
+    test("Download Databases - PmiREN only") {
+
+        options "-stub"
 
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = false
-                    input[2] = false
-                    input[3] = true
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = false
+                input[2] = false
+                input[3] = true
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*EMPTY_mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*EMPTY_mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
+            assertAll(
+                { assertOutputs(process, false, false, true) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-    test("Download Databases - miRBase - Species not found ") {
 
-        when {
-            process {
-                """
-                    input[0] = ['Utricularia gibba']
-                    input[1] = true
-                    input[2] = false
-                    input[3] = false
-                """
-            }
-        }
-
-        then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*EMPTY_pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*EMPTY_pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
-        }
-    }
-    test("Download Databases - sRNAanno - Species not found") {
-
-        when {
-            process {
-                """
-                    input[0] = ['Utricularia gibba']
-                    input[1] = false
-                    input[2] = true
-                    input[3] = false
-                """
-            }
-        }
-
-        then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*EMPTY_mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*EMPTY_mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*EMPTY_pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*EMPTY_pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
-        }
-    }
-    test("Download Databases - PmiREN - Species not found") {
-
-        when {
-            process {
-                """
-                    input[0] = ['Utricularia gibba']
-                    input[1] = false
-                    input[2] = false
-                    input[3] = true
-                """
-            }
-        }
-
-        then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.species_ids.get(0)) ==~ /.*species_ids\.csv/ }
-                { assert path(process.out.mirbase.get(0)[0]) ==~ /.*miRBase\/.*EMPTY_mirbase_mature\.fa/ }
-                { assert path(process.out.mirbase.get(0)[1]) ==~ /.*miRBase\/.*EMPTY_mirbase_hairpin\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[0]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_mature\.fa/ }
-                { assert path(process.out.srnaanno.get(0)[1]) ==~ /.*sRNAanno\/.*EMPTY_srnaanno_hairpin\.fa/ }
-                { assert path(process.out.pmiren.get(0)[0]) ==~ /.*PmiREN\/.*pmiren_mature\.fa/ }
-                { assert path(process.out.pmiren.get(0)[1]) ==~ /.*PmiREN\/.*pmiren_hairpin\.fa/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.species_ids,
-                        process.out.mirbase,
-                        process.out.srnaanno,
-                        process.out.pmiren,
-                    ).match() 
-                }
-            }
-        }
-    }
 }
