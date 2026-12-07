@@ -45,12 +45,13 @@ jobs:
 
       - name: Run nf-test (${{ matrix.target }})
         working-directory: miRdeX-nf
+        env:
+          NXF_PARAMS_PIPELINES_TESTDATA_BASE_PATH: ${{ github.workspace }}/miRdeX-nf-test-datasets/
         run: |
           nf-test test ${{ matrix.target }} \
             --profile docker \
             --ci \
-            --verbose \
-            --pipelines_testdata_base_path "$GITHUB_WORKSPACE/miRdeX-nf-test-datasets/"
+            --verbose
 
       - name: Upload nf-test logs on failure
         if: failure()
