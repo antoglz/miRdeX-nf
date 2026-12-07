@@ -254,7 +254,7 @@
                         "string",
                         "number"
                     ],
-                    "default": "0.1",
+                    "default": "1.0",
                     "fa_icon": "fas fa-code-branch",
                     "description": "Version of the stable reference database dataset to use. This parameter is only relevant when databases_mode is set to 'stable'."
                 },

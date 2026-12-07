@@ -429,6 +429,9 @@ process DOWNLOAD_DB {
         wget --no-check-certificate -r --no-parent -nH --cut-dirs=1 -P pmiren \\
             --accept "*.fa" --reject "index.html*" --reject-regex '[?]' \\
             https://www.pmiren.com/ftp-download/\$pmiren_version/
+        
+        # Exclude non-species aggregate entry from PmiREN before harmonization
+        find "pmiren/\$pmiren_version" -type f -iname '*lycophytes*' -print -delete
 
         # Combine mature and star sequences into a new mature FASTA
         mkdir -p pmiren_combined
