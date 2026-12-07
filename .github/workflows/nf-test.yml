@@ -39,9 +39,9 @@ jobs:
         uses: nf-core/setup-nextflow@v2
 
       - name: Install nf-test
-        uses: askimed/setup-nf-test@v1
-        with:
-          version: 0.9.5
+        run: |
+          wget -qO- https://get.nf-test.com | bash -s 0.9.5
+          sudo mv nf-test /usr/local/bin/
 
       - name: Run nf-test (${{ matrix.target }})
         working-directory: miRdeX-nf
