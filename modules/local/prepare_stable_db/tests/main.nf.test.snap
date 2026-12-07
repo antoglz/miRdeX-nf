@@ -1,0 +1,266 @@
+{
+    "Prepare stable databases - miRBase - PmiREN": {
+        "content": [
+            [
+                "species_ids.csv:md5,b2f808958d3e4cc9eb19600d626c79e4"
+            ],
+            [
+                "all_species_ids.csv:md5,a8c29be7974b63c837f054ebb1ae9a36"
+            ],
+            [
+                [
+                    "mirbase_mature.fa:md5,7b256238b6985e1eeefb7d2515bacd2b",
+                    "mirbase_hairpin.fa:md5,37d1559e05112ddef9b6e98b7e0b2f64"
+                ]
+            ],
+            [
+                [
+                    "EMPTY_srnaanno_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_srnaanno_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    "pmiren_mature.fa:md5,2066a3e0d66f383cfbbc6ee493b93ffa",
+                    "pmiren_hairpin.fa:md5,47c064ae89d234da9b96b539f6581fc2"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:33:10.019249917",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Prepare stable databases - no databases": {
+        "content": [
+            [
+                "species_ids.csv:md5,7649ae487cf1d85327d40d4da5dd0fbe"
+            ],
+            [
+                "all_species_ids.csv:md5,c4d142fcb2210f98f0a5f72b366d8317"
+            ],
+            [
+                [
+                    "EMPTY_mirbase_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_mirbase_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    "EMPTY_srnaanno_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_srnaanno_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    "EMPTY_pmiren_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_pmiren_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:33:32.065371919",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Prepare stable databases - PmiREN": {
+        "content": [
+            [
+                "species_ids.csv:md5,54887cad91a51e629da41aab89772bce"
+            ],
+            [
+                "all_species_ids.csv:md5,1391f0a03d65b5df617b64c39a77a46e"
+            ],
+            [
+                [
+                    "EMPTY_mirbase_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_mirbase_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    "EMPTY_srnaanno_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_srnaanno_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    "pmiren_mature.fa:md5,2066a3e0d66f383cfbbc6ee493b93ffa",
+                    "pmiren_hairpin.fa:md5,47c064ae89d234da9b96b539f6581fc2"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:33:27.256661991",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Prepare stable databases - all databases": {
+        "content": [
+            [
+                "species_ids.csv:md5,db8f1c891ab958e6b2d0b27cad956237"
+            ],
+            [
+                "all_species_ids.csv:md5,9271675e569c00e94db8b836ee8612b8"
+            ],
+            [
+                [
+                    "mirbase_mature.fa:md5,7b256238b6985e1eeefb7d2515bacd2b",
+                    "mirbase_hairpin.fa:md5,37d1559e05112ddef9b6e98b7e0b2f64"
+                ]
+            ],
+            [
+                [
+                    "srnaanno_mature.fa:md5,73d7c3aa09ec9c8fe147f40127c86c8b",
+                    "srnaanno_hairpin.fa:md5,90042bdb34003c687ba1ec4106de820d"
+                ]
+            ],
+            [
+                [
+                    "pmiren_mature.fa:md5,2066a3e0d66f383cfbbc6ee493b93ffa",
+                    "pmiren_hairpin.fa:md5,47c064ae89d234da9b96b539f6581fc2"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:32:59.861047093",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Prepare stable databases - miRBase - sRNAanno": {
+        "content": [
+            [
+                "species_ids.csv:md5,2571a9bd31e0757ad3d799db5ddd0111"
+            ],
+            [
+                "all_species_ids.csv:md5,6a890f95bf9256768038617e5ec0613c"
+            ],
+            [
+                [
+                    "mirbase_mature.fa:md5,7b256238b6985e1eeefb7d2515bacd2b",
+                    "mirbase_hairpin.fa:md5,37d1559e05112ddef9b6e98b7e0b2f64"
+                ]
+            ],
+            [
+                [
+                    "srnaanno_mature.fa:md5,73d7c3aa09ec9c8fe147f40127c86c8b",
+                    "srnaanno_hairpin.fa:md5,90042bdb34003c687ba1ec4106de820d"
+                ]
+            ],
+            [
+                [
+                    "EMPTY_pmiren_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_pmiren_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:33:04.868932895",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Prepare stable databases - miRBase": {
+        "content": [
+            [
+                "species_ids.csv:md5,a99bdd95d94747251d78c64d6401524a"
+            ],
+            [
+                "all_species_ids.csv:md5,1e07316d88076818af40c7e3ec4a1fc9"
+            ],
+            [
+                [
+                    "mirbase_mature.fa:md5,7b256238b6985e1eeefb7d2515bacd2b",
+                    "mirbase_hairpin.fa:md5,37d1559e05112ddef9b6e98b7e0b2f64"
+                ]
+            ],
+            [
+                [
+                    "EMPTY_srnaanno_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_srnaanno_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    "EMPTY_pmiren_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_pmiren_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:33:17.875674361",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Prepare stable databases - sRNAanno - PmiREN": {
+        "content": [
+            [
+                "species_ids.csv:md5,c41b0d4151697f423ad145cd6f0ccfd0"
+            ],
+            [
+                "all_species_ids.csv:md5,f911f7d78979e52059c6d67e691bcf43"
+            ],
+            [
+                [
+                    "EMPTY_mirbase_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_mirbase_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    "srnaanno_mature.fa:md5,73d7c3aa09ec9c8fe147f40127c86c8b",
+                    "srnaanno_hairpin.fa:md5,90042bdb34003c687ba1ec4106de820d"
+                ]
+            ],
+            [
+                [
+                    "pmiren_mature.fa:md5,2066a3e0d66f383cfbbc6ee493b93ffa",
+                    "pmiren_hairpin.fa:md5,47c064ae89d234da9b96b539f6581fc2"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:33:14.801346841",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Prepare stable databases - sRNAanno": {
+        "content": [
+            [
+                "species_ids.csv:md5,278dbcd65f64e32de6d3c7295c17004f"
+            ],
+            [
+                "all_species_ids.csv:md5,12e92ce4c854abf89bbee552eec53e22"
+            ],
+            [
+                [
+                    "EMPTY_mirbase_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_mirbase_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ],
+            [
+                [
+                    "srnaanno_mature.fa:md5,73d7c3aa09ec9c8fe147f40127c86c8b",
+                    "srnaanno_hairpin.fa:md5,90042bdb34003c687ba1ec4106de820d"
+                ]
+            ],
+            [
+                [
+                    "EMPTY_pmiren_mature.fa:md5,d41d8cd98f00b204e9800998ecf8427e",
+                    "EMPTY_pmiren_hairpin.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:33:22.585295287",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    }
+}

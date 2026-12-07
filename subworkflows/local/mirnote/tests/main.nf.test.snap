@@ -1,368 +1,217 @@
 {
-    "stable 0.1.0 - miRBase > sRNAanno - FASTQ": {
+    "solanum_lycopersicum - mirbase - fastq - default parameters": {
         "content": [
             [
-                [
-                    {
-                        "id": "SRR5886550",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550.gff3:md5,91fda512a550548698315b0bd413d5b3"
-                ]
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "id": "SRR990001",
+                    "iso_3p": "16",
+                    "iso_3p_filt": "NA",
+                    "iso_5p": "15",
+                    "iso_5p_filt": "NA",
+                    "iso_add3p": "19",
+                    "iso_add3p_filt": "NA",
+                    "iso_add5p": "0",
+                    "iso_add5p_filt": "NA",
+                    "iso_snv": "0",
+                    "iso_snv_central": "0",
+                    "iso_snv_central_filt": "NA",
+                    "iso_snv_central_offset": "0",
+                    "iso_snv_central_offset_filt": "NA",
+                    "iso_snv_central_supp": "0",
+                    "iso_snv_central_supp_filt": "NA",
+                    "iso_snv_filt": "NA",
+                    "iso_snv_seed": "0",
+                    "iso_snv_seed_filt": "NA",
+                    "mixed": "0",
+                    "mixed_filt": "NA",
+                    "mixed_shift": "0",
+                    "mixed_shift_filt": "NA",
+                    "num_isomirs": "60",
+                    "num_isomirs_filt": "NA",
+                    "num_pot_isomirs": 60,
+                    "ref_miRNA": "10",
+                    "ref_miRNA_filt": "NA",
+                    "species": "Solanum lycopersicum",
+                    "species_db": "PASS",
+                    "undefined": "0",
+                    "undefined_filt": "NA"
+                }
+            ],
+            [
+                "versions.yml:md5,4ff7ded44ef1837ae5a977bca5ff1ab7",
+                "versions.yml:md5,937e6f03a9f77e0ca70947f47615e6e8",
+                "versions.yml:md5,efcb8f19053efbbfb05f06e8a8791c3d"
             ]
         ],
-        "timestamp": "2026-12-03T09:58:18.418908229",
+        "timestamp": "2026-12-07T00:40:54.343105892",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
-    "stable 0.1.0 - PmiREN only - FASTQ": {
+    "solanum_lycopersicum - mirbase - fastq - only_ref_miRNAs true": {
         "content": [
             [
-                [
-                    {
-                        "id": "SRR5886550",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "pmiren",
-                        "database_version": "fixture-pmiren",
-                        "mature": "gma_pmiren_mature.collapsed.fa:md5,ef49dfec003de7ca2df832e68c244bc3",
-                        "precursor": "gma_pmiren_precursor.collapsed.fa:md5,7d61fdefc19dad6d4caf964df6a297ba",
-                        "run": "SRR5886550",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550.gff3:md5,c978d8f8284fd1c4ba518829ea8843e6"
-                ]
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "id": "SRR990001",
+                    "iso_3p": "0",
+                    "iso_3p_filt": "NA",
+                    "iso_5p": "0",
+                    "iso_5p_filt": "NA",
+                    "iso_add3p": "0",
+                    "iso_add3p_filt": "NA",
+                    "iso_add5p": "0",
+                    "iso_add5p_filt": "NA",
+                    "iso_snv": "0",
+                    "iso_snv_central": "0",
+                    "iso_snv_central_filt": "NA",
+                    "iso_snv_central_offset": "0",
+                    "iso_snv_central_offset_filt": "NA",
+                    "iso_snv_central_supp": "0",
+                    "iso_snv_central_supp_filt": "NA",
+                    "iso_snv_filt": "NA",
+                    "iso_snv_seed": "0",
+                    "iso_snv_seed_filt": "NA",
+                    "mixed": "0",
+                    "mixed_filt": "NA",
+                    "mixed_shift": "0",
+                    "mixed_shift_filt": "NA",
+                    "num_isomirs": "10",
+                    "num_isomirs_filt": "NA",
+                    "num_pot_isomirs": 10,
+                    "ref_miRNA": "10",
+                    "ref_miRNA_filt": "NA",
+                    "species": "Solanum lycopersicum",
+                    "species_db": "PASS",
+                    "undefined": "0",
+                    "undefined_filt": "NA"
+                }
+            ],
+            [
+                "versions.yml:md5,4ff7ded44ef1837ae5a977bca5ff1ab7",
+                "versions.yml:md5,937e6f03a9f77e0ca70947f47615e6e8"
             ]
         ],
-        "timestamp": "2026-12-03T10:18:57.634360041",
+        "timestamp": "2026-12-07T00:41:43.112665297",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
-    "stable 0.1.0 - miRBase > PmiREN - FASTQ": {
+    "solanum_lycopersicum - mirbase - fastq - rpm filter enabled": {
         "content": [
             [
-                [
-                    {
-                        "id": "SRR5886550",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550.gff3:md5,91fda512a550548698315b0bd413d5b3"
-                ]
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "id": "SRR990001",
+                    "iso_3p": "16",
+                    "iso_3p_filt": "16",
+                    "iso_5p": "15",
+                    "iso_5p_filt": "15",
+                    "iso_add3p": "19",
+                    "iso_add3p_filt": "19",
+                    "iso_add5p": "0",
+                    "iso_add5p_filt": "0",
+                    "iso_snv": "0",
+                    "iso_snv_central": "0",
+                    "iso_snv_central_filt": "0",
+                    "iso_snv_central_offset": "0",
+                    "iso_snv_central_offset_filt": "0",
+                    "iso_snv_central_supp": "0",
+                    "iso_snv_central_supp_filt": "0",
+                    "iso_snv_filt": "0",
+                    "iso_snv_seed": "0",
+                    "iso_snv_seed_filt": "0",
+                    "mixed": "0",
+                    "mixed_filt": "0",
+                    "mixed_shift": "0",
+                    "mixed_shift_filt": "0",
+                    "num_isomirs": "60",
+                    "num_isomirs_filt": "50",
+                    "num_pot_isomirs": 60,
+                    "ref_miRNA": "10",
+                    "ref_miRNA_filt": "10",
+                    "species": "Solanum lycopersicum",
+                    "species_db": "PASS",
+                    "undefined": "0",
+                    "undefined_filt": "0"
+                }
+            ],
+            [
+                "versions.yml:md5,4ff7ded44ef1837ae5a977bca5ff1ab7",
+                "versions.yml:md5,937e6f03a9f77e0ca70947f47615e6e8",
+                "versions.yml:md5,efcb8f19053efbbfb05f06e8a8791c3d"
             ]
         ],
-        "timestamp": "2026-12-03T09:51:33.139550053",
+        "timestamp": "2026-12-07T00:41:10.925181496",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
-    "stable 0.1.0 - miRBase only - FASTQ": {
+    "solanum_lycopersicum - mirbase - fastq - relative abundance filter enabled": {
         "content": [
             [
-                [
-                    {
-                        "id": "SRR5886550",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550.gff3:md5,91fda512a550548698315b0bd413d5b3"
-                ]
-            ]
-        ],
-        "timestamp": "2026-12-03T10:12:00.988603674",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
-        }
-    },
-    "stable 0.1.0 - All databases - FASTQ": {
-        "content": [
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "id": "SRR990001",
+                    "iso_3p": "16",
+                    "iso_3p_filt": "0",
+                    "iso_5p": "15",
+                    "iso_5p_filt": "0",
+                    "iso_add3p": "19",
+                    "iso_add3p_filt": "0",
+                    "iso_add5p": "0",
+                    "iso_add5p_filt": "0",
+                    "iso_snv": "0",
+                    "iso_snv_central": "0",
+                    "iso_snv_central_filt": "0",
+                    "iso_snv_central_offset": "0",
+                    "iso_snv_central_offset_filt": "0",
+                    "iso_snv_central_supp": "0",
+                    "iso_snv_central_supp_filt": "0",
+                    "iso_snv_filt": "0",
+                    "iso_snv_seed": "0",
+                    "iso_snv_seed_filt": "0",
+                    "mixed": "0",
+                    "mixed_filt": "0",
+                    "mixed_shift": "0",
+                    "mixed_shift_filt": "0",
+                    "num_isomirs": "60",
+                    "num_isomirs_filt": "0",
+                    "num_pot_isomirs": 60,
+                    "ref_miRNA": "10",
+                    "ref_miRNA_filt": "10",
+                    "species": "Solanum lycopersicum",
+                    "species_db": "PASS",
+                    "undefined": "0",
+                    "undefined_filt": "0"
+                }
+            ],
             [
-                [
-                    {
-                        "id": "SRR5886550",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550.gff3:md5,91fda512a550548698315b0bd413d5b3"
-                ]
+                "versions.yml:md5,4ff7ded44ef1837ae5a977bca5ff1ab7",
+                "versions.yml:md5,937e6f03a9f77e0ca70947f47615e6e8",
+                "versions.yml:md5,efcb8f19053efbbfb05f06e8a8791c3d"
             ]
         ],
-        "timestamp": "2026-12-03T09:44:52.806040722",
+        "timestamp": "2026-12-07T00:41:29.622251083",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
-        }
-    },
-    "stable 0.1.0 - sRNAanno only - FASTQ": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "SRR5886550",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "srnaanno",
-                        "database_version": "fixture-srnaanno",
-                        "mature": "gma_srnaanno_mature.collapsed.fa:md5,4bd24bee4d1aa6c805cfc0e4d2b7f95f",
-                        "precursor": "gma_srnaanno_precursor.collapsed.fa:md5,2a97ec2ab9ce7e73216c41a47b428276",
-                        "run": "SRR5886550",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550.gff3:md5,35eeb549553d434b26a7f4fbf1fac0fb"
-                ]
-            ]
-        ],
-        "timestamp": "2026-12-03T10:25:57.015248205",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
-        }
-    },
-    "stable 0.1.0 - All databases - FASTA": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "SRR5886550_FASTA",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550_FASTA",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550_FASTA.gff3:md5,0626b3e72c8c03a86a2702f05c469d1a"
-                ]
-            ]
-        ],
-        "timestamp": "2026-12-03T10:32:55.902255009",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
-        }
-    },
-    "stable 0.1.0 - RPM filtering - min_samples 2": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "SRR5886550",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550.filtered.gff3:md5,6320d015272eef2cd9f104662bc83e9a"
-                ],
-                [
-                    {
-                        "id": "SRR5886551",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886551",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886551.filtered.gff3:md5,015af7592f33aaaa5e4a3c06ee7fc0d9"
-                ]
-            ]
-        ],
-        "timestamp": "2026-12-03T10:56:23.157583732",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
-        }
-    },
-    "stable 0.1.0 - Only reference miRNAs": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "SRR5886550_REF",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550_REF",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550_REF.gff3:md5,84dbe94001b90ddfcac21266895eb9e7"
-                ]
-            ]
-        ],
-        "timestamp": "2026-12-03T10:34:25.533076993",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
-        }
-    },
-    "stable 0.1.0 - Relative abundance filtering": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "SRR5886550_REL",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550_REL",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "/home/antoglz/Escritorio/Doctorado/01-Nextcloud/01-Doctorado/01-Code/01-GitHub/01-miRdeX-nf/miRdeX-nf/.nf-test/tests/154d788cb484dd960f49ae5f5bd10ad7/SRR5886550_REL.filtered.gff3"
-                ]
-            ]
-        ],
-        "timestamp": "2026-12-03T10:49:01.153559079",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
-        }
-    },
-    "stable 0.1.0 - RPM filtering": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "SRR5886550_RPM",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "mirbase",
-                        "database_version": "fixture-mirbase",
-                        "mature": "gma_mirbase_mature.collapsed.fa:md5,b0f25f701ece823bc75264d0d0755168",
-                        "precursor": "gma_mirbase_precursor.collapsed.fa:md5,0ef7dc105f2fe2530957231eae6a8ae4",
-                        "run": "SRR5886550_RPM",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "/home/antoglz/Escritorio/Doctorado/01-Nextcloud/01-Doctorado/01-Code/01-GitHub/01-miRdeX-nf/miRdeX-nf/.nf-test/tests/d70901065700251776e0b31b34f42b9/SRR5886550_RPM.filtered.gff3"
-                ]
-            ]
-        ],
-        "timestamp": "2026-12-03T10:41:41.419625436",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
-        }
-    },
-    "stable 0.1.0 - PmiREN > sRNAanno - FASTQ": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "SRR5886550",
-                        "single_end": true,
-                        "species": "Glycine max",
-                        "genome": "GCF_000004515.6_Glycine_max_v4.0_genomic.fna:md5,221df3779f9f1d8ad4c75ee1d6f14197",
-                        "species_id": "gma",
-                        "databases_mode": "stable",
-                        "databases_set_version": "0.1.0",
-                        "database": "pmiren",
-                        "database_version": "fixture-pmiren",
-                        "mature": "gma_pmiren_mature.collapsed.fa:md5,ef49dfec003de7ca2df832e68c244bc3",
-                        "precursor": "gma_pmiren_precursor.collapsed.fa:md5,7d61fdefc19dad6d4caf964df6a297ba",
-                        "run": "SRR5886550",
-                        "genome_id": "GCF_000004515.6_Glycine_max_v4.0_genomic"
-                    },
-                    "SRR5886550.gff3:md5,c978d8f8284fd1c4ba518829ea8843e6"
-                ]
-            ]
-        ],
-        "timestamp": "2026-12-03T10:05:09.647700213",
-        "meta": {
-            "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     }
 }

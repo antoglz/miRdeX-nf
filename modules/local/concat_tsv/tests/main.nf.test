@@ -1,71 +1,111 @@
 nextflow_process {
 
     name "Test Process CONCAT_TSV"
-    script "modules/local/concat_tsv/main.nf"
+    script "../main.nf"
     process "CONCAT_TSV"
 
-    test("Concat TSV files - 3 Files with header") {
+    test("Concat TSV files - with header") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
+                def f1 = new File("\${workDir}/part1.tsv")
+                f1.text = "Sequence\\tClass\\tSample\\nTTGACAGAAGATAGAGAGCAC\\tref_miRNA\\tTEST01_1\\n"
+
+                def f2 = new File("\${workDir}/part2.tsv")
+                f2.text = "Sequence\\tClass\\tSample\\nTTGACAGAAGATAGAGAGCA\\tiso_3p\\tTEST01_1\\n"
+
+                def f3 = new File("\${workDir}/part3.tsv")
+                f3.text = "Sequence\\tClass\\tSample\\nTTGACAGAAGATAGAGAGCACT\\tiso_add3p\\tTEST01_2\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'concat_header' ],
                     [
-                        file(params.modules_testdata_base_path + 'modules/concat_tsv/file_canonical.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/concat_tsv/file_nontemplated.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/concat_tsv/file_templated.tsv', checkIfExists: true)
+                        file("\${workDir}/part1.tsv", checkIfExists: true),
+                        file("\${workDir}/part2.tsv", checkIfExists: true),
+                        file("\${workDir}/part3.tsv", checkIfExists: true)
                     ]
-                ]
+                ])
                 input[1] = true
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.concat.get(0)[1]) ==~ /.*\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.concat.get(0).get(1)).getFileName().toString() == 'concat_header.tsv' },
+                { assert path(process.out.concat.get(0).get(1)).readLines().size() == 3 },
                 { assert snapshot(process.out.concat).match() }
-            }
+            )
         }
     }
-    test("Concat TSV files - 3 Files without header") {
+
+    test("Concat TSV files - without header") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
+                def f1 = new File("\${workDir}/nohdr1.tsv")
+                f1.text = "TTGACAGAAGATAGAGAGCAC\\tref_miRNA\\tTEST01_1\\n"
+
+                def f2 = new File("\${workDir}/nohdr2.tsv")
+                f2.text = "TTGACAGAAGATAGAGAGCA\\tiso_3p\\tTEST01_1\\n"
+
+                def f3 = new File("\${workDir}/nohdr3.tsv")
+                f3.text = "TTGACAGAAGATAGAGAGCACT\\tiso_add3p\\tTEST01_2\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'concat_no_header' ],
                     [
-                        file(params.modules_testdata_base_path + 'modules/concat_tsv/file_canonical_wo_header.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/concat_tsv/file_nontemplated_wo_header.tsv', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/concat_tsv/file_templated_wo_header.tsv', checkIfExists: true)
+                        file("\${workDir}/nohdr1.tsv", checkIfExists: true),
+                        file("\${workDir}/nohdr2.tsv", checkIfExists: true),
+                        file("\${workDir}/nohdr3.tsv", checkIfExists: true)
                     ]
-                ]
+                ])
                 input[1] = false
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.concat.get(0)[1]) ==~ /.*\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.concat.get(0).get(1)).getFileName().toString() == 'concat_no_header.tsv' },
+                { assert path(process.out.concat.get(0).get(1)).readLines().size() == 3 },
                 { assert snapshot(process.out.concat).match() }
+            )
+        }
+    }
+
+    test("Concat TSV files - all empty files") {
+
+        when {
+            process {
+                """
+                def e1 = new File("\${workDir}/empty1.tsv")
+                e1.text = ""
+                def e2 = new File("\${workDir}/empty2.tsv")
+                e2.text = ""
+
+                input[0] = Channel.of([
+                    [ id: 'concat_empty' ],
+                    [
+                        file("\${workDir}/empty1.tsv", checkIfExists: true),
+                        file("\${workDir}/empty2.tsv", checkIfExists: true)
+                    ]
+                ])
+                input[1] = true
+                """
             }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.concat.get(0).get(1)).getFileName().toString() == 'concat_empty_EMPTY.tsv' },
+                { assert snapshot(process.out.concat).match() }
+            )
         }
     }
 }

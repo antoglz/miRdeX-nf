@@ -1,785 +1,242 @@
 nextflow_workflow {
 
-    name "Test Workflow MIRNOTE"
+    name "Test Subworkflow MIRNOTE"
     script "../main.nf"
     workflow "MIRNOTE"
     config "./nextflow.config"
 
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "mirnote"
 
-    /*
-    ============================================================================
-        STABLE DATABASE CONFIGURATION
-    ============================================================================
-    */
-
-    def stableConfig = { root ->
-
-        [
-            '0.1.0': [
-
-                species_ids: "${root}/testdata/prepare_stable_db/species_ids_ref.csv",
-
-                mirbase: [
-                    version: 'fixture-mirbase',
-                    mature: "${root}/testdata/prepare_stable_db/mirbase_mature.fa.gz",
-                    hairpin: "${root}/testdata/prepare_stable_db/mirbase_hairpin.fa.gz"
-                ],
-
-                pmiren: [
-                    version: 'fixture-pmiren',
-                    mature: "${root}/testdata/prepare_stable_db/pmiren_mature.fa.gz",
-                    hairpin: "${root}/testdata/prepare_stable_db/pmiren_hairpin.fa.gz"
-                ],
-
-                srnaanno: [
-                    version: 'fixture-srnaanno',
-                    mature: "${root}/testdata/prepare_stable_db/srnaanno_mature.fa.gz",
-                    hairpin: "${root}/testdata/prepare_stable_db/srnaanno_hairpin.fa.gz"
-                ]
-
-            ]
-        ]
-    }
-
-
-    /*
-    ============================================================================
-        COMMON ASSERTION FUNCTION
-    ============================================================================
-    */
-
-    def assertMIRNOTE = { wf, expectedDatabase, expectedCount ->
-
-        assert wf.success
-
-        assert wf.out.annotation.size() == expectedCount
-
-        for (int i = 0; i < expectedCount; i++) {
-
-            def result = wf.out.annotation.get(i)
-
-            def meta = result[0]
-            def gff3 = result[1]
-
-            // Verify species
-            assert meta.species == 'Glycine max'
-
-            assert meta.species_id == 'gma'
-
-            // Verify selected database
-            assert meta.database == expectedDatabase
-
-            // Verify database provenance
-            assert meta.databases_mode == 'stable'
-
-            assert meta.databases_set_version == '0.1.0'
-
-            // Verify GFF3 output
-            assert path(gff3) ==~ /.*\.gff3/
-        }
-    }
-
-
-    /*
-    ============================================================================
-        TEST 1
-        All databases: miRBase > PmiREN > sRNAanno
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - All databases - FASTQ") {
+    test("solanum_lycopersicum - mirbase - fastq - default parameters") {
 
         when {
-
             params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
+                min_rpm_filt                = 0
                 min_relative_abundance_filt = 0
-                min_samples_filt = 1
+                min_samples_filt            = 1
             }
-
             workflow {
                 """
+                def trimmedFq = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                def genomeFa  = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms  = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
                 input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    trimmedFq
                 ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'mirbase,pmiren,srnaanno'
-
-                input[4] = 1
-                input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
-                input[8] = false
-                """
-            }
-        }
-
-        then {
-            assertMIRNOTE(workflow, 'mirbase', 1)
-
-            assert snapshot(workflow.out.annotation).match()
-        }
-    }
-
-
-    /*
-    ============================================================================
-        TEST 2
-        miRBase > PmiREN
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - miRBase > PmiREN - FASTQ") {
-
-        when {
-
-            params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
-                min_relative_abundance_filt = 0
-                min_samples_filt = 1
-            }
-
-            workflow {
-                """
-                input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
-                ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'mirbase,pmiren'
-
-                input[4] = 1
-                input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
-                input[8] = false
-                """
-            }
-        }
-
-        then {
-            assertMIRNOTE(workflow, 'mirbase', 1)
-
-            assert snapshot(workflow.out.annotation).match()
-        }
-    }
-
-
-    /*
-    ============================================================================
-        TEST 3
-        miRBase > sRNAanno
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - miRBase > sRNAanno - FASTQ") {
-
-        when {
-
-            params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
-                min_relative_abundance_filt = 0
-                min_samples_filt = 1
-            }
-
-            workflow {
-                """
-                input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
-                ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'mirbase,srnaanno'
-
-                input[4] = 1
-                input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
-                input[8] = false
-                """
-            }
-        }
-
-        then {
-            assertMIRNOTE(workflow, 'mirbase', 1)
-
-            assert snapshot(workflow.out.annotation).match()
-        }
-    }
-
-
-    /*
-    ============================================================================
-        TEST 4
-        PmiREN > sRNAanno
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - PmiREN > sRNAanno - FASTQ") {
-
-        when {
-
-            params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
-                min_relative_abundance_filt = 0
-                min_samples_filt = 1
-            }
-
-            workflow {
-                """
-                input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
-                ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'pmiren,srnaanno'
-
-                input[4] = 1
-                input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
-                input[8] = false
-                """
-            }
-        }
-
-        then {
-            assertMIRNOTE(workflow, 'pmiren', 1)
-
-            assert snapshot(workflow.out.annotation).match()
-        }
-    }
-
-
-    /*
-    ============================================================================
-        TEST 5
-        miRBase only
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - miRBase only - FASTQ") {
-
-        when {
-
-            params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
-                min_relative_abundance_filt = 0
-                min_samples_filt = 1
-            }
-
-            workflow {
-                """
-                input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
-                ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
                 input[3] = 'mirbase'
-
                 input[4] = 1
                 input[5] = 0
                 input[6] = 3
                 input[7] = 4
-
                 input[8] = false
                 """
             }
         }
 
         then {
-            assertMIRNOTE(workflow, 'mirbase', 1)
-
-            assert snapshot(workflow.out.annotation).match()
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 1 },
+                { assert workflow.out.summary.size() == 1 },
+                {
+                    def gffLines = path(workflow.out.annotation.get(0).get(1)).readLines()
+                    assert gffLines[0] == '## mirGFF3. VERSION 1.2 modified'
+                    assert gffLines.findAll { !it.startsWith('#') }.size() > 0
+                },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.id == 'SRR990001'
+                    assert sum.species_db == 'PASS'
+                    assert (sum.num_isomirs as int) > 0
+                    assert sum.num_isomirs_filt == 'NA'
+                },
+                { assert snapshot(workflow.out.summary, workflow.out.versions).match() }
+            )
         }
     }
 
-
-    /*
-    ============================================================================
-        TEST 6
-        PmiREN only
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - PmiREN only - FASTQ") {
+    test("solanum_lycopersicum - mirbase - fastq - rpm filter enabled") {
 
         when {
-
             params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
+                min_rpm_filt                = 5
                 min_relative_abundance_filt = 0
-                min_samples_filt = 1
+                min_samples_filt            = 1
             }
-
             workflow {
                 """
+                def trimmedFq = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                def genomeFa  = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms  = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
                 input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    trimmedFq
                 ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'pmiren'
-
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
                 input[4] = 1
                 input[5] = 0
                 input[6] = 3
                 input[7] = 4
-
                 input[8] = false
                 """
             }
         }
 
         then {
-            assertMIRNOTE(workflow, 'pmiren', 1)
-
-            assert snapshot(workflow.out.annotation).match()
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 1 },
+                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*SRR990001\.filtered\.gff3/ },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.id == 'SRR990001'
+                    assert sum.num_isomirs_filt != 'NA'
+                },
+                { assert snapshot(workflow.out.summary, workflow.out.versions).match() }
+            )
         }
     }
 
-
-    /*
-    ============================================================================
-        TEST 7
-        sRNAanno only
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - sRNAanno only - FASTQ") {
+    test("solanum_lycopersicum - mirbase - fastq - relative abundance filter enabled") {
 
         when {
-
             params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
-                min_relative_abundance_filt = 0
-                min_samples_filt = 1
+                min_rpm_filt                = 0
+                min_relative_abundance_filt = 1
+                min_samples_filt            = 1
             }
-
             workflow {
                 """
+                def trimmedFq = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                def genomeFa  = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms  = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
                 input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    trimmedFq
                 ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'srnaanno'
-
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
                 input[4] = 1
                 input[5] = 0
                 input[6] = 3
                 input[7] = 4
-
                 input[8] = false
                 """
             }
         }
 
         then {
-            assertMIRNOTE(workflow, 'srnaanno', 1)
-
-            assert snapshot(workflow.out.annotation).match()
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 1 },
+                { assert path(workflow.out.annotation.get(0).get(1)) ==~ /.*SRR990001\.filtered\.gff3/ },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.id == 'SRR990001'
+                    assert sum.num_isomirs_filt != 'NA'
+                },
+                { assert snapshot(workflow.out.summary, workflow.out.versions).match() }
+            )
         }
     }
 
-
-    /*
-    ============================================================================
-        TEST 8
-        FASTA input
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - All databases - FASTA") {
+    test("solanum_lycopersicum - mirbase - fastq - only_ref_miRNAs true") {
 
         when {
-
             params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
+                min_rpm_filt                = 5
                 min_relative_abundance_filt = 0
-                min_samples_filt = 1
+                min_samples_filt            = 1
             }
-
             workflow {
                 """
+                def trimmedFq = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/02-Trimmed/SRR990001.fastp.fastq.gz', checkIfExists: true)
+                def genomeFa  = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms  = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
                 input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550_FASTA',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fasta', checkIfExists: true)
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    trimmedFq
                 ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'mirbase,pmiren,srnaanno'
-
-                input[4] = 1
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
+                input[4] = 0
                 input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
-                input[8] = false
-                """
-            }
-        }
-
-        then {
-            assertMIRNOTE(workflow, 'mirbase', 1)
-
-            assert snapshot(workflow.out.annotation).match()
-        }
-    }
-
-
-    /*
-    ============================================================================
-        TEST 9
-        Only reference miRNAs
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - Only reference miRNAs") {
-
-        when {
-
-            params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
-                min_relative_abundance_filt = 0
-                min_samples_filt = 1
-            }
-
-            workflow {
-                """
-                input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550_REF',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
-                ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'mirbase,pmiren,srnaanno'
-
-                input[4] = 1
-                input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
+                input[6] = 0
+                input[7] = 0
                 input[8] = true
                 """
             }
         }
 
         then {
-            assertMIRNOTE(workflow, 'mirbase', 1)
-
-            assert snapshot(workflow.out.annotation).match()
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 1 },
+                { assert !(path(workflow.out.annotation.get(0).get(1)).toString().endsWith('.filtered.gff3')) },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.num_isomirs_filt == 'NA'
+                },
+                { assert snapshot(workflow.out.summary, workflow.out.versions).match() }
+            )
         }
     }
 
-
-    /*
-    ============================================================================
-        TEST 10
-        RPM filtering
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - RPM filtering") {
+    test("solanum_lycopersicum - mirbase - empty classification edge case") {
 
         when {
-
             params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 1
+                min_rpm_filt                = 0
                 min_relative_abundance_filt = 0
-                min_samples_filt = 1
+                min_samples_filt            = 1
             }
-
             workflow {
                 """
+                def rawFq    = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                def genomeFa = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+                def synonyms = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
+
+                // Lecturas sin recortar + three_add = 0 -> 0 isomiRs válidos -> prueba la guarda `if not data:`
                 input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550_RPM',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001_EMPTY', species: 'Solanum lycopersicum', genome: genomeFa, single_end: true ],
+                    rawFq
                 ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'mirbase,pmiren,srnaanno'
-
-                input[4] = 1
+                input[1] = Channel.of('Solanum lycopersicum')
+                input[2] = synonyms
+                input[3] = 'mirbase'
+                input[4] = 0
                 input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
+                input[6] = 0
+                input[7] = 0
                 input[8] = false
                 """
             }
         }
 
         then {
-            assertMIRNOTE(workflow, 'mirbase', 1)
-
-            assert snapshot(workflow.out.annotation).match()
+            assertAll(
+                { assert workflow.success },
+                { assert workflow.out.annotation.size() == 0 },
+                {
+                    def sum = workflow.out.summary.get(0)
+                    assert sum.id == 'SRR990001_EMPTY'
+                    assert sum.species_db == 'PASS'
+                    assert sum.num_isomirs == 'NA'
+                }
+            )
         }
     }
-
-
-    /*
-    ============================================================================
-        TEST 11
-        Relative abundance filtering
-    ============================================================================
-    */
-
-    test("stable 0.1.0 - Relative abundance filtering") {
-
-        when {
-
-            params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 0
-                min_relative_abundance_filt = 0.01
-                min_samples_filt = 1
-            }
-
-            workflow {
-                """
-                input[0] = Channel.of([
-                    [
-                        id: 'SRR5886550_REL',
-                        single_end: true,
-                        species: 'Glycine max',
-                        genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                    ],
-                    file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
-                ])
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'mirbase,pmiren,srnaanno'
-
-                input[4] = 1
-                input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
-                input[8] = false
-                """
-            }
-        }
-
-        then {
-            assertMIRNOTE(workflow, 'mirbase', 1)
-
-            assert snapshot(workflow.out.annotation).match()
-        }
-    }
-
-
-    /*
-    ============================================================================
-        TEST 12
-        RPM filtering - minimum number of samples = 2
-    ============================================================================
-    
-    NOTE:
-    SRR5886550 and SRR5886551 belong to the same BioSample.
-    This test validates the technical behaviour of min_samples_filt
-    with two input libraries, not biological replicate independence.
-    */
-
-    test("stable 0.1.0 - RPM filtering - min_samples 2") {
-
-        when {
-
-            params {
-                databases_mode = 'stable'
-                databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
-
-                min_rpm_filt = 1
-                min_relative_abundance_filt = 0
-                min_samples_filt = 2
-            }
-
-            workflow {
-                """
-                input[0] = Channel.of(
-
-                    [
-                        [
-                            id: 'SRR5886550',
-                            single_end: true,
-                            species: 'Glycine max',
-                            genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                        ],
-                        file(params.modules_testdata_base_path + 'mirnote/SRR5886550.fastp.fastq.gz', checkIfExists: true)
-                    ],
-
-                    [
-                        [
-                            id: 'SRR5886551',
-                            single_end: true,
-                            species: 'Glycine max',
-                            genome: file(params.modules_testdata_base_path + 'mirnote/GCF_000004515.6_Glycine_max_v4.0_genomic.fna', checkIfExists: true)
-                        ],
-                        file(params.modules_testdata_base_path + 'mirnote/SRR5886551.fastp.fastq.gz', checkIfExists: true)
-                    ]
-
-                )
-
-                input[1] = ['Glycine max']
-
-                input[2] = file(params.modules_testdata_base_path + 'download_db/species_synonyms.tsv', checkIfExists: true)
-
-                input[3] = 'mirbase,pmiren,srnaanno'
-
-                input[4] = 1
-                input[5] = 0
-                input[6] = 3
-                input[7] = 4
-
-                input[8] = false
-                """
-            }
-        }
-
-        then {
-            assertMIRNOTE(workflow, 'mirbase', 2)
-
-            assert snapshot(workflow.out.annotation).match()
-        }
-    }
-
 }

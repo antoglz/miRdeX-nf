@@ -9,35 +9,70 @@ nextflow_process {
         when {
             process {
                 """
+                def annotFile = new File("\${workDir}/TEST01_1_0.tsv")
+                annotFile.text = [
+                    "Sequence\\tbaseMean\\tlog2FoldChange\\tShrunkenlog2FoldChange\\tpadj\\tmiRNA_fam\\tName",
+                    "TTGACAGAAGATAGAGAGCAC\\t1250.5\\t2.45\\t2.10\\t0.001\\tmiR156\\tsly-miR156a-5p",
+                    "TTGACAGAAGATAGAGAGCAA\\t320.0\\t1.80\\t1.45\\t0.012\\tmiR156\\tsly-miR156d-5p",
+                    "TGAAGCTGCCAGCATGATCTA\\t890.2\\t-1.95\\t-1.62\\t0.004\\tmiR167\\tsly-miR167a"
+                ].join('\\n') + '\\n'
+
                 input[0] = [
-                    [file(params.modules_testdata_base_path + 'modules/build_mirna_event_matrix/PRJNA560782_1_0.unique.tsv', checkIfExists: true)],
-                    [file(params.modules_testdata_base_path + 'modules/build_mirna_event_matrix/arth_m_PRJNA560782.tsv', checkIfExists: true)],
-                    ['SRR9995048,SRR9995049,SRR9995051,SRR9995052,SRR9995053,SRR9995054']
+                    [ file("\${workDir}/TEST01_1_0.tsv", checkIfExists: true) ],
+                    [ file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true) ],
+                    [ 'SRR990001,SRR990002,SRR990003,SRR990004,SRR990005,SRR990006' ]
                 ]
                 input[1] = 'Species,Treatment,Tissue'
                 """
             }
         }
+
         then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.preabs.get(0)).getFileName().toString() == 'miRNA_fam_presence_absence_table.tsv' },
+                { assert path(process.out.log2fc.get(0)).getFileName().toString() == 'miRNA_fam_shrunken_log2fc_table.tsv' },
+                { assert path(process.out.ids.get(0)).getFileName().toString() == 'ids.tsv' },
+                { assert path(process.out.compids.get(0)).getFileName().toString() == 'comparisons_ids.tsv' },
+                {
+                    assert snapshot(
+                        process.out.preabs,
+                        process.out.log2fc,
+                        process.out.ids,
+                        process.out.compids
+                    ).match()
+                }
+            )
+        }
+    }
 
-            // Verify that the process has been successfully executed.
-            { assert process.success }
+    test("Build miRNA Event Matrix - empty input") {
 
-            // Verify that the necessary output files are generated.
-            { assert new File(process.out.preabs.get(0)).getName() ==~ /presence_absence_table\.tsv/ }
-            { assert new File(process.out.log2fc.get(0)).getName() ==~ /shrunken_log2fc_table\.tsv/  }
-            { assert new File(process.out.ids.get(0)).getName() ==~ /ids\.tsv/ }
-            { assert new File(process.out.compids.get(0)).getName() ==~ /comparisons_ids\.tsv/ }
-
-            // Use snapshots to verify
-            {
-                assert snapshot(
-                    process.out.preabs,
-                    process.out.log2fc,
-                    process.out.ids,
-                    process.out.compids,
-                ).match() 
+        when {
+            process {
+                """
+                input[0] = [ [], [], [] ]
+                input[1] = 'Species,Treatment,Tissue'
+                """
             }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.preabs.get(0)).getFileName().toString() == 'presence_absence_table.tsv' },
+                { assert path(process.out.log2fc.get(0)).getFileName().toString() == 'shrunken_log2fc_table.tsv' },
+                { assert path(process.out.ids.get(0)).getFileName().toString() == 'ids.tsv' },
+                { assert path(process.out.compids.get(0)).getFileName().toString() == 'comparisons_ids.tsv' },
+                {
+                    assert snapshot(
+                        process.out.preabs,
+                        process.out.log2fc,
+                        process.out.ids,
+                        process.out.compids
+                    ).match()
+                }
+            )
         }
     }
 }

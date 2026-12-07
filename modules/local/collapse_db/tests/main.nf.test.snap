@@ -4,50 +4,50 @@
             [
                 [
                     {
-                        "id": "file"
+                        "id": "empty"
                     },
-                    "file.EMPTY_collapsed.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    "empty.EMPTY_collapsed.fa:md5,d41d8cd98f00b204e9800998ecf8427e"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:31:12.366701785",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:28:56.091037"
-    },
-    "Collapse - .fasta file": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "file"
-                    },
-                    "file.collapsed.fasta:md5,5f5b55383610e261c5804f75ab066b8a"
-                ]
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:28:52.700195"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "Collapse - .fa file": {
         "content": [
             [
                 [
                     {
-                        "id": "file"
+                        "id": "mirbase_mature"
                     },
-                    "file.collapsed.fa:md5,5f5b55383610e261c5804f75ab066b8a"
+                    "mirbase_mature.collapsed.fa:md5,8730efef0737cc329bca4736a9a904da"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:31:02.954201136",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:28:49.364598"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Collapse - .fa.gz file": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "mirbase_mature_gz"
+                    },
+                    "mirbase_mature_gz.collapsed.fa:md5,8730efef0737cc329bca4736a9a904da"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:31:07.592673887",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

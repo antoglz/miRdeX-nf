@@ -1,7 +1,7 @@
 nextflow_process {
 
     name "Test Process DNA_RNA_CONVERTER"
-    script "modules/local/dna_rna_converter/main.nf"
+    script "../main.nf"
     process "DNA_RNA_CONVERTER"
 
     test("DNA to RNA - .fa extension") {
@@ -10,214 +10,166 @@ nextflow_process {
             process {
                 """
                 input[0] = [
-                    [ id: 'file_dna' ], 
-                    file(params.modules_testdata_base_path + 'modules/dna_rna_converter/file_dna.fa', checkIfExists: true)
+                    [ id: 'file_dna' ],
+                    file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa', checkIfExists: true)
                 ]
                 input[1] = false
                 """
             }
         }
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.rna\.fa/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.rna\.fa/ },
                 { assert snapshot(process.out.file_conv).match() }
-            }
+            )
         }
     }
+
     test("DNA to RNA - .fasta extension") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file_dna' ], 
-                    file(params.modules_testdata_base_path + 'modules/dna_rna_converter/file_dna.fasta', checkIfExists: true)
-                ]
+                def f = file("${workDir}/file_dna.fasta")
+                f.text = ">seq1\\nACGTACGT\\n>seq2\\nTTTTCCCC\\n"
+                input[0] = [ [ id: 'file_dna' ], f ]
                 input[1] = false
                 """
             }
         }
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.rna\.fasta/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.rna\.fasta/ },
                 { assert snapshot(process.out.file_conv).match() }
-            }
+            )
         }
     }
+
     test("RNA to DNA - .fa extension") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file_rna' ], 
-                    file(params.modules_testdata_base_path + 'modules/dna_rna_converter/file_rna.fa', checkIfExists: true)
-                ]
+                def f = file("${workDir}/file_rna.fa")
+                f.text = ">seq1\\nACGUACGU\\n>seq2\\nUUUUCCCC\\n"
+                input[0] = [ [ id: 'file_rna' ], f ]
                 input[1] = true
                 """
             }
         }
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.dna\.fa/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.dna\.fa/ },
                 { assert snapshot(process.out.file_conv).match() }
-            }
+            )
         }
     }
+
     test("RNA to DNA - .fasta extension") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file_rna' ], 
-                    file(params.modules_testdata_base_path + 'modules/dna_rna_converter/file_rna.fasta', checkIfExists: true)
-                ]
+                def f = file("${workDir}/file_rna.fasta")
+                f.text = ">seq1\\nACGUACGU\\n>seq2\\nUUUUCCCC\\n"
+                input[0] = [ [ id: 'file_rna' ], f ]
                 input[1] = true
                 """
             }
         }
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.dna\.fasta/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.dna\.fasta/ },
                 { assert snapshot(process.out.file_conv).match() }
-            }
+            )
         }
     }
+
     test("DNA to RNA - .fq extension") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file_dna' ], 
-                    file(params.modules_testdata_base_path + 'modules/dna_rna_converter/file_dna.fq', checkIfExists: true)
-                ]
+                def f = file("${workDir}/file_dna.fq")
+                f.text = "@read1\\nACGTACGT\\n+\\nIIIIIIII\\n"
+                input[0] = [ [ id: 'file_dna' ], f ]
                 input[1] = false
                 """
             }
         }
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.rna\.fq/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.rna\.fq/ },
                 { assert snapshot(process.out.file_conv).match() }
-            }
+            )
         }
     }
+
     test("DNA to RNA - .fastq extension") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file_dna' ], 
-                    file(params.modules_testdata_base_path + 'modules/dna_rna_converter/file_dna.fastq', checkIfExists: true)
-                ]
+                def f = file("${workDir}/file_dna.fastq")
+                f.text = "@read1\\nACGTACGT\\n+\\nIIIIIIII\\n"
+                input[0] = [ [ id: 'file_dna' ], f ]
                 input[1] = false
                 """
             }
         }
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.rna\.fastq/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.rna\.fastq/ },
                 { assert snapshot(process.out.file_conv).match() }
-            }
+            )
         }
     }
+
     test("RNA to DNA - .fq extension") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file_rna' ], 
-                    file(params.modules_testdata_base_path + 'modules/dna_rna_converter/file_rna.fq', checkIfExists: true)
-                ]
+                def f = file("${workDir}/file_rna.fq")
+                f.text = "@read1\\nACGUACGU\\n+\\nIIIIIIII\\n"
+                input[0] = [ [ id: 'file_rna' ], f ]
                 input[1] = true
                 """
             }
         }
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.dna\.fq/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.dna\.fq/ },
                 { assert snapshot(process.out.file_conv).match() }
-            }
+            )
         }
     }
+
     test("RNA to DNA - .fastq extension") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file_rna' ], 
-                    file(params.modules_testdata_base_path + 'modules/dna_rna_converter/file_rna.fastq', checkIfExists: true)
-                ]
+                def f = file("${workDir}/file_rna.fastq")
+                f.text = "@read1\\nACGUACGU\\n+\\nIIIIIIII\\n"
+                input[0] = [ [ id: 'file_rna' ], f ]
                 input[1] = true
                 """
             }
         }
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.dna\.fastq/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.file_conv.get(0)[1]) ==~ /.*\.dna\.fastq/ },
                 { assert snapshot(process.out.file_conv).match() }
-            }
+            )
         }
     }
 }

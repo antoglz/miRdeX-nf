@@ -1,32 +1,83 @@
 nextflow_process {
 
-    name "Test Process merge_and_filter_mature_precursor_blast"
-    script "modules/local/merge_and_filter_mature_precursor_blast/main.nf"
+    name "Test Process MERGE_AND_FILTER_MATURE_PRECURSOR_BLAST"
+    script "../main.nf"
     process "MERGE_AND_FILTER_MATURE_PRECURSOR_BLAST"
 
-    test("Merge mature and precursor blast results") {
+    test("Merge mature and precursor blast results - with matches") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file', species: 'Arabidopsis thaliana', project: 'TEST_1'],
-                    file(params.modules_testdata_base_path + 'modules/merge_and_filter_mature_precursor_blast/file_mature.blast.tsv', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/merge_and_filter_mature_precursor_blast/file_precursor.blast.tsv', checkIfExists: true)
-                ]
+                def tsvPath = params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv'
+                def qSeq = file(tsvPath).readLines().drop(1)[0].split('\\t')[0]
+
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def matureBlast = new File("\${workDir}/mature.blast.tsv")
+                matureBlast.text = "sequence1\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1\\t\${qSeq}\\t\${mSeq}\\n"
+
+                def precursorBlast = new File("\${workDir}/precursor.blast.tsv")
+                precursorBlast.text = "sequence1\\tsly-miR156a\\t100.000\\t21\\t0\\t0\\t1\\t21\\t10\\t30\\t1.0e-10\\t42.1\\t\${qSeq}\\t\${pSeq}\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1', species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    file("\${workDir}/mature.blast.tsv", checkIfExists: true),
+                    file("\${workDir}/precursor.blast.tsv", checkIfExists: true)
+                ])
                 """
             }
         }
+
         then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.mpblast.get(0).get(1)) ==~ /.*TEST01_1\.mpblast\.tsv/ },
+                { assert path(process.out.mpblast.get(0).get(1)).readLines().size() == 1 },
+                { assert snapshot(process.out.mpblast).match() }
+            )
+        }
+    }
 
-            // Verify that the process has been successfully executed.
-            { assert process.success }
+    test("Merge mature and precursor blast results - empty result") {
 
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.mpblast.get(0)[1]) ==~ /.*\.mpblast\.tsv/ }
+        when {
+            process {
+                """
+                def tsvPath = params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv'
+                def qSeq = file(tsvPath).readLines().drop(1)[0].split('\\t')[0]
 
-            // Use snapshots to verify
-            { assert snapshot(process.out.mpblast).match() }
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[3].replace('U', 'T')
+
+                def matureBlast = new File("\${workDir}/mature.blast.tsv")
+                matureBlast.text = "sequence1\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1\\t\${qSeq}\\t\${mSeq}\\n"
+
+                def precursorBlast = new File("\${workDir}/precursor.blast.tsv")
+                precursorBlast.text = "sequence1\\tsly-miR160a\\t100.000\\t21\\t0\\t0\\t1\\t21\\t10\\t30\\t1.0e-10\\t42.1\\t\${qSeq}\\t\${pSeq}\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1', species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    file("\${workDir}/mature.blast.tsv", checkIfExists: true),
+                    file("\${workDir}/precursor.blast.tsv", checkIfExists: true)
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.mpblast.get(0).get(1)) ==~ /.*TEST01_1\.EMPTY_mpblast\.tsv/ },
+                { assert snapshot(process.out.mpblast).match() }
+            )
         }
     }
 }

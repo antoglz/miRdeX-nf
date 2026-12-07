@@ -4,13 +4,26 @@ nextflow_workflow {
     script "../main.nf"
     workflow "PIPELINE_COMPLETION"
 
-    test("test PIPELINE_COMPLETION successfully completes") {
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "utils_mirdex_pipeline"
+
+    test("PIPELINE_COMPLETION - generates versions and sorted summary TSV") {
 
         when {
+            params {
+                outdir = "${outputDir}"
+            }
             workflow {
                 """
-                input[0] = Channel.of([sample: 'sample1', comparison_id: 'comp1', group: 1, species: 'Arabidopsis thaliana'])
-                input[1] = Channel.of([file(params.modules_testdata_base_path + 'subworkflows/utils_mirdex_pipeline/versions_file.yml', checkIfExists: true)])
+                def versionsFile = file("${outputDir}/test_versions.yml")
+                versionsFile.text = '"FASTQC":\\n    fastqc: 0.12.1\\n'
+
+                input[0] = channel.of(
+                    [species: 'Solanum lycopersicum', group: 1, comparison_id: 'comp1', sample: 'SRR990002'],
+                    [species: 'Solanum lycopersicum', group: 1, comparison_id: 'comp1', sample: 'SRR990001']
+                )
+                input[1] = channel.of(versionsFile)
                 input[2] = null
                 input[3] = null
                 input[4] = true
@@ -20,9 +33,23 @@ nextflow_workflow {
         }
 
         then {
+            def reportDir = file("${outputDir}/09-Workflow_report")
+            def summaryFiles = reportDir.listFiles()?.findAll { it.name.startsWith('mirdex_summary_') && it.name.endsWith('.tsv') } ?: []
+            def versionFiles = reportDir.listFiles()?.findAll { it.name.startsWith('mirdex_versions_') && it.name.endsWith('.yml') } ?: []
+
             assertAll(
-                { assert workflow.success}
+                { assert workflow.success },
+                { assert summaryFiles.size() == 1 },
+                { assert versionFiles.size() == 1 },
+                {
+                    def lines = summaryFiles[0].readLines()
+                    assert lines[0] == 'species\tgroup\tcomparison_id\tsample'
+                    assert lines[1].endsWith('\tSRR990001')
+                    assert lines[2].endsWith('\tSRR990002')
+                },
+                { assert versionFiles[0].text.contains('fastqc: 0.12.1') }
             )
         }
     }
+
 }

@@ -1,34 +1,83 @@
 nextflow_process {
 
     name "Test Process ADD_SEQUENCES_BLAST"
-    script "modules/local/add_sequences_blast/main.nf"
+    script "../main.nf"
     process "ADD_SEQUENCES_BLAST"
 
-    test("Add sequences to Blast results") {
+    test("Add sequences to Blast results - uncompressed FASTA") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/add_sequences_blast/blast_results.txt', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/add_sequences_blast/query_file.fasta.gz', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'modules/add_sequences_blast/database_collapsed.fa', checkIfExists: true)
-                ]
+                def tsvPath = params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv'
+                def seqs = file(tsvPath).readLines().drop(1).take(3).collect { it.split('\\t')[0] }
+
+                def queryFa = new File("\${workDir}/query.fa")
+                queryFa.text = seqs.withIndex().collect { seq, idx -> ">sequence\${idx + 1}\\n\${seq}" }.join('\\n') + '\\n'
+
+                def blastFile = new File("\${workDir}/blast_results.txt")
+                blastFile.text = [
+                    "sequence1\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1",
+                    "sequence2\\tsly-miR160a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1",
+                    "sequence3\\tsly-miR164a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file("\${workDir}/blast_results.txt", checkIfExists: true),
+                    file("\${workDir}/query.fa", checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa', checkIfExists: true)
+                ])
                 """
             }
         }
+
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.bseqs.get(0)[1]) ==~ /.*\.blast\.tsv/ }
-
-            // Use snapshots to verify
-            { assert snapshot(process.out.bseqs).match() }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.bseqs.get(0).get(1)) ==~ /.*TEST01_1\.blast\.tsv/ },
+                { assert path(process.out.bseqs.get(0).get(1)).readLines().size() == 3 },
+                { assert snapshot(process.out.bseqs, process.out.versions).match() }
+            )
         }
     }
 
+    test("Add sequences to Blast results - compressed FASTA") {
+
+        when {
+            process {
+                """
+                def tsvPath = params.pipelines_testdata_base_path + '03-Input/02-Count_matrices/TEST01_1.raw.tsv'
+                def seqs = file(tsvPath).readLines().drop(1).take(3).collect { it.split('\\t')[0] }
+                def queryContent = seqs.withIndex().collect { seq, idx -> ">sequence\${idx + 1}\\n\${seq}" }.join('\\n') + '\\n'
+
+                def queryGz = new File("\${workDir}/query.fa.gz")
+                new java.util.zip.GZIPOutputStream(new FileOutputStream(queryGz)).withWriter('UTF-8') { it.write(queryContent) }
+
+                def blastFile = new File("\${workDir}/blast_results.txt")
+                blastFile.text = [
+                    "sequence1\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1",
+                    "sequence2\\tsly-miR160a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1",
+                    "sequence3\\tsly-miR164a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file("\${workDir}/blast_results.txt", checkIfExists: true),
+                    file("\${workDir}/query.fa.gz", checkIfExists: true),
+                    file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa.gz', checkIfExists: true)
+                ])
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.bseqs.get(0).get(1)) ==~ /.*TEST01_1\.blast\.tsv/ },
+                { assert path(process.out.bseqs.get(0).get(1)).readLines().size() == 3 },
+                { assert snapshot(process.out.bseqs, process.out.versions).match() }
+            )
+        }
+    }
 }

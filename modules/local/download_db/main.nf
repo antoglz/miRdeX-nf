@@ -536,8 +536,8 @@ process DOWNLOAD_DB {
 
     # Simulate miRBase files
     if [ "${mirbase}" == "true" ]; then
-        touch 01-Mod_databases/miRBase/mirbase_mature.fa
-        touch 01-Mod_databases/miRBase/mirbase_hairpin.fa
+        printf ">gma-miR156a\nUGACAGAAGAGAGUGAGCAC\n" > 01-Mod_databases/miRBase/mirbase_mature.fa
+        printf ">gma-MIR156a\nUGACAGAAGAGAGUGAGCAC\n" > 01-Mod_databases/miRBase/mirbase_hairpin.fa
     else
         touch 01-Mod_databases/miRBase/EMPTY_mirbase_mature.fa
         touch 01-Mod_databases/miRBase/EMPTY_mirbase_hairpin.fa
@@ -545,8 +545,8 @@ process DOWNLOAD_DB {
 
     # Simulate sRNAanno files
     if [ "${srnaanno}" == "true" ]; then
-        touch 01-Mod_databases/sRNAanno/srnaanno_mature.fa
-        touch 01-Mod_databases/sRNAanno/srnaanno_hairpin.fa
+        printf ">gma-miR156a\nUGACAGAAGAGAGUGAGCAC\n" > 01-Mod_databases/sRNAanno/srnaanno_mature.fa
+        printf ">gma-MIR156a\nUGACAGAAGAGAGUGAGCAC\n" > 01-Mod_databases/sRNAanno/srnaanno_hairpin.fa
     else
         touch 01-Mod_databases/sRNAanno/EMPTY_srnaanno_mature.fa
         touch 01-Mod_databases/sRNAanno/EMPTY_srnaanno_hairpin.fa
@@ -554,17 +554,20 @@ process DOWNLOAD_DB {
 
     # Simulate PmiREN files
     if [ "${pmiren}" == "true" ]; then
-        touch 01-Mod_databases/PmiREN/pmiren_mature.fa
-        touch 01-Mod_databases/PmiREN/pmiren_hairpin.fa
+        printf ">gma-miR156a\nUGACAGAAGAGAGUGAGCAC\n" > 01-Mod_databases/PmiREN/pmiren_mature.fa
+        printf ">gma-MIR156a\nUGACAGAAGAGAGUGAGCAC\n" > 01-Mod_databases/PmiREN/pmiren_hairpin.fa
     else
         touch 01-Mod_databases/PmiREN/EMPTY_pmiren_mature.fa
         touch 01-Mod_databases/PmiREN/EMPTY_pmiren_hairpin.fa
     fi
     
     # Create species_ids.csv
-    echo "species,mirbase,pmiren,srnaanno,final_id" > species_ids.csv
+    cat <<CSV > species_ids.csv
+species,mirbase,pmiren,srnaanno,final_id
+Glycine max,gma,gma,gma,gma
+CSV
 
     # Create all_species_ids.csv
-    echo "species,mirbase,pmiren,srnaanno,final_id" > all_species_ids.csv
+    cp species_ids.csv all_species_ids.csv
     """
 }

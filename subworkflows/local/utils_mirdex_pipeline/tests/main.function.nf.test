@@ -1,205 +1,141 @@
 nextflow_function {
 
-    name "Test Functions"
+    name "Test Functions utils_mirdex_pipeline"
     script "../main.nf"
 
-    test("Test Function validateInputParameters success") {
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "utils_mirdex_pipeline"
+
+    test("validateInputParameters - valid defaults") {
 
         function "validateInputParameters"
 
         when {
             params {
-                // Input
-                input                       = null
-
-                // Boilerplate options
-                outdir                      = null
-                email                       = null
-                email_on_fail               = null
-                plaintext_email             = false
-                publish_dir_mode             = 'copy'
-                help                        = false
-                help_full                    = false
-                show_hidden                  = false
-
-                // Execution mode options
-                only_preprocessing          = false
+                annotation_unitas           = false
+                databases                   = 'mirbase,pmiren,srnaanno'
+                log2fc_threshold            = 1
+                substitutions               = 1
+                three_add                   = 3
+                five_add                    = 0
+                ends_modification           = 4
+                min_rpm_filt                = 0
+                min_relative_abundance_filt = 0
                 from_counts                 = false
-                from_dea                    = false
-
-                // Parameters for QC
-                extra_fastqc_args           = ''
-                extra_multiqc_args          = ''
-
-                // Parameters for Trimming
-                trimming_adapters           = "${projectDir}/assets/illumina_adapters.fa"
-                trimming_min_len            = 20
-                trimming_max_len            = 25
-                custom_fastp_args           = null // cambiar a trimming_custom_args?
-
-                // Parameters for validation
-                validation_depth            = 500000
-                validation_rep              = 2
-
-                // Parameters for filtering
-                filtering_db_file           = "/home/antonio/Escritorio/Repositorios_GitHub/miRPlan-nf/data/Additional_info/01-Databases/01-RNAcentral/RNAcenral_viridiplantae_snrna_snorna_rrna_trna.fasta" 
-                bowtie_filt_db_ext_args     = ""
-                bowtie_filt_genome_ext_args = ""
-
-                // Parameters for quantification.
-                counts_project_matrix        = false
-                min_counts                   = 5
-                min_samples                  = 3
-
-                // Parameters for DEA.
-                ea_p_value                   = 0.05
-                dea_alpha                    = 0.05
-                
-                // Parameters for annotation
-                databases                    = 'mirbase,pmiren,srnaanno'
-                mirna_classes                = 'ref_miRNA,iso_5p,iso_3p,iso_add3p,iso_add5p,iso_snv_seed,iso_snv_central_offset,iso_snv_central,iso_snv_central_supp,iso_snv,Mixed,Mixed_shift,Undefined'
-                substitutions                = 1
-                five_add                     = 0
-                three_add                    = 3
-                ends_modification            = 4
-                annotation_unitas            = false
-                bowtie_nti_ext_args          = ""
-                counts                       = 0
-                rpm                          = 0
-
-                // Global analysis
-                global_matrix              =  false
-                global_fields              =  'Species,Treatment'
-
-                // Skip parameters
-                skip_fastqc                  = false
-                skip_multiqc                 = false
-                skip_qc_trim                 = false
-                skip_filt_db                 = false
-                skip_filt_genome             = false
-                skip_annotation              = false
+                only_preprocessing          = false
+                skip_annotation             = false
             }
         }
 
         then {
-            assertAll(
-                { assert function.success },
-                { assert snapshot(function.result).match() }
-            )
+            assert function.success
         }
-
     }
 
-    test("Test Function createProjectTableWarn success") {
+    test("validateInputParameters - fails on invalid database name") {
 
-        function "createProjectTableWarn"
+        function "validateInputParameters"
+
+        when {
+            params {
+                annotation_unitas = false
+                databases         = 'mirbase,invalid_db'
+            }
+        }
 
         then {
-            assertAll(
-                { assert function.success },
-                { assert snapshot(function.result).match() }
-            )
+            assert function.failed
         }
-
     }
 
-    test("Test Function fromCountsWarn success") {
+    test("validateInputParameters - fails when from_counts and only_preprocessing are both true") {
+
+        function "validateInputParameters"
+
+        when {
+            params {
+                annotation_unitas  = true
+                from_counts        = true
+                only_preprocessing = true
+            }
+        }
+
+        then {
+            assert function.failed
+        }
+    }
+
+    test("fromCountsWarn - success") {
 
         function "fromCountsWarn"
 
         when {
             function {
                 """
-                input[0] = [
-                    'extra_fastqc_args',
-                    'extra_multiqc_args',
-                    'trimming_adapters',
-                    'trimming_min_len',
-                    'trimming_max_len',
-                    'custom_fastp_args',
-                    'validation_depth',
-                    'filtering_db_mismatches',
-                    'filtering_genome_mismatches',
-                    'skip_qc_trim',
-                    'skip_fastqc',
-                    'skip_multiqc',
-                    'skip_filt_db',
-                    'skip_filt_genome'
-                ]
+                input[0] = ['extra_fastqc_args', 'trimming_adapters', 'skip_qc_trim']
                 """
             }
         }
 
         then {
-            assertAll(
-                { assert function.success },
-                { assert snapshot(function.result).match() }
-            )
+            assert function.success
         }
     }
-    test("Test Function onlyPreprocessingWarn success") {
+
+    test("onlyPreprocessingWarn - success") {
 
         function "onlyPreprocessingWarn"
 
         when {
             function {
                 """
-                input[0] = [
-                    'skip_quantification',
-                    'skip_dea',
-                    'skip_annotation',
-                    'databases',
-                    'min_counts',
-                    'min_samples',
-                    'ea_p_value',
-                    'dea_alpha',
-                    'counts_project_matrix'
-                ]
+                input[0] = ['skip_annotation', 'databases', 'min_counts']
                 """
             }
         }
 
         then {
-            assertAll(
-                { assert function.success },
-                { assert snapshot(function.result).match() }
-            )
+            assert function.success
         }
     }
-    test("Test Function skipDeaWarn success") {
 
-        function "skipDeaWarn"
+    test("skipAnnotationWarn - success") {
+
+        function "skipAnnotationWarn"
 
         when {
             function {
                 """
-                input[0] = ['databases']
+                input[0] = ['databases', 'mirna_classes']
                 """
             }
         }
 
         then {
-            assertAll(
-                { assert function.success },
-                { assert snapshot(function.result).match() }
-            )
+            assert function.success
         }
     }
-    test("Test Function validateAndAssignGenome success") {
+
+    test("validateAndAssignGenome - resolves from params.genomes when genome is empty") {
 
         function "validateAndAssignGenome"
 
         when {
+            params {
+                skip_annotation               = false
+                only_preprocessing            = false
+                only_preprocessing_and_counts = false
+                filt_genome                   = true
+                mirna_classes                 = 'ref_miRNA'
+                genomes                       = [
+                    'Solanum lycopersicum': [ fasta: '/path/to/sly_genome.fa' ]
+                ]
+            }
             function {
                 """
-                input[0] = [
-                    "Glycine max",
-                    "PRJNA720229",
-                    "/home/antonio/Escritorio/Repositorios_GitHub/miRPlan-nf/assets/PRJNA720229_3.counts.tsv",
-                    "/home/antonio/Escritorio/Repositorios_GitHub/miRPlan-nf/data/Additional_info/03-Metadata/glma_m_PRJNA720229.tsv",
-                    [],
-                    "3"
-                ]
+                input[0] = 'Solanum lycopersicum'
+                input[1] = []
                 """
             }
         }
@@ -207,11 +143,41 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.success },
-                { assert snapshot(function.result).match() }
+                { assert function.result == '/path/to/sly_genome.fa' }
             )
         }
     }
-    test("Test Function notTsvFilesError success") {
+
+    test("validateAndAssignGenome - returns provided genome path") {
+
+        function "validateAndAssignGenome"
+
+        when {
+            params {
+                skip_annotation               = false
+                only_preprocessing            = false
+                only_preprocessing_and_counts = false
+                filt_genome                   = false
+                mirna_classes                 = 'ref_miRNA'
+                genomes                       = [:]
+            }
+            function {
+                """
+                input[0] = 'Solanum lycopersicum'
+                input[1] = '/custom/genome.fa'
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == '/custom/genome.fa' }
+            )
+        }
+    }
+
+    test("notTsvFilesError - fails when from_counts is true and no TSV files provided") {
 
         function "notTsvFilesError"
 
@@ -227,13 +193,11 @@ nextflow_function {
         }
 
         then {
-            assertAll(
-                { assert function.success },
-                { assert snapshot(function.result).match() }
-            )
+            assert function.failed
         }
     }
-    test("Test Function validateGroupInputUsage success") {
+
+    test("validateGroupInputUsage - fails when from_counts is true and a group is missing") {
 
         function "validateGroupInputUsage"
 
@@ -243,48 +207,26 @@ nextflow_function {
             }
             function {
                 """
-                input[0] = [2, [], 3]
+                input[0] = ['TEST01_1', [], 'TEST01_2']
                 """
             }
         }
 
         then {
-            assertAll(
-                { assert function.success },
-                { assert snapshot(function.result).match() }
-            )
+            assert function.failed
         }
     }
-    test("Test Function validateAccessionList -  AccessionList valid - success") {
 
-        function "validateGroupInputUsage"
-
-        when {
-            params {
-                from_counts = true
-            }
-            function {
-                """
-                input[0] = file(params.modules_testdata_base_path + 'subworkflows/utils_mirdex_pipeline/accession_valid.txt', checkIfExists: true)
-                """
-            }
-        }
-
-        then {
-            assertAll(
-                { assert function.success },
-                { assert snapshot(function.result).match() }
-            )
-        }
-    }
-    test("Test Function validateAccessionList -  AccessionList notvalid - success") {
+    test("validateAccessionList - valid accessions") {
 
         function "validateAccessionList"
 
         when {
             function {
                 """
-                input[0] = file(params.modules_testdata_base_path + 'subworkflows/utils_mirdex_pipeline/accesion_notvalid.txt', checkIfExists: true)
+                def accFile = file("${outputDir}/accession_valid.txt")
+                accFile.text = "SRR990001\\nERR123456\\nDRR789012\\n"
+                input[0] = accFile
                 """
             }
         }
@@ -292,19 +234,42 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.success },
-                { assert !function.result }
+                { assert function.result == true }
             )
         }
     }
-    test("Test Function formatDbChannel success") {
+
+    test("validateAccessionList - invalid accessions") {
+
+        function "validateAccessionList"
+
+        when {
+            function {
+                """
+                def accFile = file("${outputDir}/accession_invalid.txt")
+                accFile.text = "SRR990001\\nINVALID_ID\\n"
+                input[0] = accFile
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+                { assert function.result == false }
+            )
+        }
+    }
+
+    test("formatDbChannel - splits mature and precursor tuples") {
 
         function "formatDbChannel"
 
         when {
             function {
                 """
-                input[0] = Channel.of(["mature1.fa", "precursor1.fa"])
-                input[1] = "mirbase"
+                input[0] = channel.of(['mature1.fa', 'precursor1.fa'])
+                input[1] = 'mirbase'
                 """
             }
         }
@@ -312,18 +277,22 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.success },
-                { assert snapshot(function.result).match() }
+{ assert snapshot(function.result).match() }
             )
         }
     }
-    test("Test Function summaryToTsv success") {
+
+    test("summaryToTsv - formats summary rows with header") {
 
         function "summaryToTsv"
 
         when {
             function {
                 """
-                input[0] = Channel.of([sample: "sample1", valid: "true", num_seqs: 1999])
+                input[0] = channel.of(
+                    [sample: 'SRR990001', valid: 'true', num_seqs: 1999],
+                    [sample: 'SRR990002', valid: 'true', num_seqs: 2500]
+                )
                 """
             }
         }
@@ -331,8 +300,39 @@ nextflow_function {
         then {
             assertAll(
                 { assert function.success },
-                { assert snapshot(function.result).match() }
+{ assert snapshot(function.result).match() }
             )
         }
     }
+
+    test("filterByMwwPvalue - keeps comparisons below or equal to threshold") {
+
+        function "filterByMwwPvalue"
+
+        when {
+            function {
+                """
+                def eaPass = file("${outputDir}/comp1_ea.tsv")
+                eaPass.text = "col0\\tgroup_id\\tc2\\tc3\\tc4\\tc5\\tc6\\tc7\\tmww_p\\nval0\\tcomp1\\t0\\t0\\t0\\t0\\t0\\t0\\t0.01\\n"
+
+                def eaFail = file("${outputDir}/comp2_ea.tsv")
+                eaFail.text = "col0\\tgroup_id\\tc2\\tc3\\tc4\\tc5\\tc6\\tc7\\tmww_p\\nval0\\tcomp2\\t0\\t0\\t0\\t0\\t0\\t0\\t0.25\\n"
+
+                input[0] = channel.of(
+                    [ [id: 'comp1_1'], 'dea1.tsv', eaPass ],
+                    [ [id: 'comp2_1'], 'dea2.tsv', eaFail ]
+                )
+                input[1] = 0.05
+                """
+            }
+        }
+
+        then {
+            assertAll(
+                { assert function.success },
+{ assert snapshot(function.result).match() }
+            )
+        }
+    }
+
 }

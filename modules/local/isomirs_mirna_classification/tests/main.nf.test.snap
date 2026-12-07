@@ -1,26 +1,48 @@
 {
-    "Classify IsomiRs - Input file without counts": {
-        "content": null,
+    "Classify IsomiRs - With raw counts and RPM (30 columns)": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST01_1",
+                        "database": "miRBase",
+                        "species": "Solanum lycopersicum",
+                        "project": "TEST01"
+                    },
+                    "TEST01_1.summary.tsv:md5,29a42ccaad397c01d1a35dc1b7f99369"
+                ]
+            ],
+            [
+                "versions.yml:md5,e458681576ece5f74f5a9bb31f53fc28"
+            ]
+        ],
+        "timestamp": "2026-12-06T16:11:39.886128761",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:09:27.534233"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Classify IsomiRs - Input file with raw counts": {
-        "content": null,
+    "Classify IsomiRs - Without counts (28 columns)": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST01_1",
+                        "database": "miRBase",
+                        "species": "Solanum lycopersicum",
+                        "project": "TEST01"
+                    },
+                    "TEST01_1.summary.tsv:md5,29a42ccaad397c01d1a35dc1b7f99369"
+                ]
+            ],
+            [
+                "versions.yml:md5,e458681576ece5f74f5a9bb31f53fc28"
+            ]
+        ],
+        "timestamp": "2026-12-06T16:11:33.895660172",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:09:48.502793"
-    },
-    "Classify IsomiRs - Input file with raw counts and RPM": {
-        "content": null,
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:10:09.47804"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

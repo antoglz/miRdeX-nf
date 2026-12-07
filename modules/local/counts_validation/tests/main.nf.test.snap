@@ -7,46 +7,52 @@
             [
                 [
                     {
-                        "id": "TEST_1_0",
-                        "species": "Arabidopsis thaliana",
-                        "project": "TEST_1"
+                        "id": "TEST01_1",
+                        "species": "Solanum lycopersicum",
+                        "project": "TEST01"
                     },
-                    "TEST_1_0_1.notvalid.tsv:md5,e7fc05b953115f5a9305505c77e72afa"
+                    "TEST01_1_1.notvalid.tsv:md5,7bd33e96ea16ecfef3efcbbbe6b4dfac"
                 ]
             ],
             [
-                "TEST_1_0_1.sum.tsv:md5,578d172ee55f5dbb22b8c639ab84bd7a"
+                "TEST01_1_1.sum.tsv:md5,c944a04d233da736b0e2021a429f9df1"
+            ],
+            [
+                "versions.yml:md5,9b3618d3223df4412468c8986ba022ea"
             ]
         ],
+        "timestamp": "2026-12-06T15:19:41.144584754",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:38:06.606142"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "Counts validation - Valid": {
         "content": [
             [
                 [
                     {
-                        "id": "TEST_1_0",
-                        "species": "Arabidopsis thaliana",
-                        "project": "TEST_1"
+                        "id": "TEST01_1",
+                        "species": "Solanum lycopersicum",
+                        "project": "TEST01"
                     },
-                    "TEST_1_0_1.valid.tsv:md5,1f5e667e6f822b18ac50ea169f6e1481"
+                    "TEST01_1_1.valid.tsv:md5,7bd33e96ea16ecfef3efcbbbe6b4dfac"
                 ]
             ],
             [
                 
             ],
             [
-                "TEST_1_0_1.sum.tsv:md5,6087886d467a1c1dca89d479221db4c0"
+                "TEST01_1_1.sum.tsv:md5,fbf2d744249196fc45440c6f51b36143"
+            ],
+            [
+                "versions.yml:md5,9b3618d3223df4412468c8986ba022ea"
             ]
         ],
+        "timestamp": "2026-12-06T15:19:35.485818323",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T13:38:02.904529"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

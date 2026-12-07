@@ -7,37 +7,27 @@
                     "database_version": "fixture-srnaanno",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "ach_srnaanno_mature.collapsed.fa:md5,b2b8a31d059ccd3d2cafa44283266201",
-                    "precursor": "ach_srnaanno_precursor.collapsed.fa:md5,5d485c29ed990006ccd6fbc7b03cd85d",
-                    "species": "Actinidia chinensis",
-                    "species_id": "ach"
+                    "mature": "osa_srnaanno_mature.collapsed.fa:md5,1ff00bff239d52750e9c16e315636df8",
+                    "precursor": "osa_srnaanno_precursor.collapsed.fa:md5,c1ec32bc61b037d324a79d2042065879",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
                 },
                 {
                     "database": "srnaanno",
                     "database_version": "fixture-srnaanno",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "egu_srnaanno_mature.collapsed.fa:md5,0a8cd0da63891f761285b47f4cc5d512",
-                    "precursor": "egu_srnaanno_precursor.collapsed.fa:md5,4ec754c7b2fd1ec687740d7798c24f39",
-                    "species": "Elaeis guineensis",
-                    "species_id": "egu"
-                },
-                {
-                    "database": "srnaanno",
-                    "database_version": "fixture-srnaanno",
-                    "databases_mode": "stable",
-                    "databases_set_version": "0.1.0",
-                    "mature": "mtr_srnaanno_mature.collapsed.fa:md5,6c97ccc7489dfdd2e026854459cba58a",
-                    "precursor": "mtr_srnaanno_precursor.collapsed.fa:md5,f84cb67a4686083d3304db88232e8398",
-                    "species": "Medicago truncatula",
-                    "species_id": "mtr"
+                    "mature": "sly_srnaanno_mature.collapsed.fa:md5,acf361455d19e4efbec1a7e5d0c87b5b",
+                    "precursor": "sly_srnaanno_precursor.collapsed.fa:md5,7bc1be8fce52013ae269c863d9123588",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
-        "timestamp": "2026-12-03T19:07:56.531477641",
+        "timestamp": "2026-12-07T01:41:25.910019626",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "stable 0.1.0 - All databases - Species-specific database selection": {
@@ -48,37 +38,37 @@
                     "database_version": "fixture-mirbase",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "egu_mirbase_mature.collapsed.fa:md5,81111c227e1482ba3b0cd6f8f44c49fc",
-                    "precursor": "egu_mirbase_precursor.collapsed.fa:md5,819c68a8dc8ce39dbc673010b248e11c",
-                    "species": "Elaeis guineensis",
-                    "species_id": "egu"
-                },
-                {
-                    "database": "mirbase",
-                    "database_version": "fixture-mirbase",
-                    "databases_mode": "stable",
-                    "databases_set_version": "0.1.0",
-                    "mature": "mtr_mirbase_mature.collapsed.fa:md5,54c569c936fc76f5bb8710b3b884d070",
-                    "precursor": "mtr_mirbase_precursor.collapsed.fa:md5,b116923bf0459f28c9179f2988649e6c",
-                    "species": "Medicago truncatula",
-                    "species_id": "mtr"
+                    "mature": "ath_mirbase_mature.collapsed.fa:md5,c8ac3353913b19569930cb94b8bb1d09",
+                    "precursor": "ath_mirbase_precursor.collapsed.fa:md5,917c962eb501360d006e4ffd63995e5c",
+                    "species": "Arabidopsis thaliana",
+                    "species_id": "ath"
                 },
                 {
                     "database": "pmiren",
                     "database_version": "fixture-pmiren",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "ach_pmiren_mature.collapsed.fa:md5,329e00229a246e5d06cf87a9c5af3dd0",
-                    "precursor": "ach_pmiren_precursor.collapsed.fa:md5,06d3f6a7005cb4d0e53081ea902f0864",
-                    "species": "Actinidia chinensis",
-                    "species_id": "ach"
+                    "mature": "osa_pmiren_mature.collapsed.fa:md5,9657c6d4b7708b03e7767b73a8157be0",
+                    "precursor": "osa_pmiren_precursor.collapsed.fa:md5,06bc91a819eea01f4040e81818f6d033",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
+                },
+                {
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
+                    "databases_mode": "stable",
+                    "databases_set_version": "0.1.0",
+                    "mature": "sly_mirbase_mature.collapsed.fa:md5,52c8966ee0df8462f3328aaef72ef43b",
+                    "precursor": "sly_mirbase_precursor.collapsed.fa:md5,322285ef177f0d92c6e0a19cdd9aa0bd",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
-        "timestamp": "2026-12-03T19:07:17.037291908",
+        "timestamp": "2026-12-07T01:41:03.59349796",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "stable 0.1.0 - PmiREN only": {
@@ -89,27 +79,27 @@
                     "database_version": "fixture-pmiren",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "mtr_pmiren_mature.collapsed.fa:md5,6e85267c2fa091ec4d5f088ec7be42ce",
-                    "precursor": "mtr_pmiren_precursor.collapsed.fa:md5,1aa5b379ba64c6ec5de2af5c0d9e92a8",
-                    "species": "Medicago truncatula",
-                    "species_id": "mtr"
+                    "mature": "osa_pmiren_mature.collapsed.fa:md5,9657c6d4b7708b03e7767b73a8157be0",
+                    "precursor": "osa_pmiren_precursor.collapsed.fa:md5,06bc91a819eea01f4040e81818f6d033",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
                 },
                 {
                     "database": "pmiren",
                     "database_version": "fixture-pmiren",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "ach_pmiren_mature.collapsed.fa:md5,329e00229a246e5d06cf87a9c5af3dd0",
-                    "precursor": "ach_pmiren_precursor.collapsed.fa:md5,06d3f6a7005cb4d0e53081ea902f0864",
-                    "species": "Actinidia chinensis",
-                    "species_id": "ach"
+                    "mature": "sly_pmiren_mature.collapsed.fa:md5,e02f383abede2b7da42bb0e73b1052f8",
+                    "precursor": "sly_pmiren_precursor.collapsed.fa:md5,e648de724900cec903176e03122e8c62",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
-        "timestamp": "2026-12-03T19:09:15.642159861",
+        "timestamp": "2026-12-07T01:42:13.315726678",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "stable 0.1.0 - PmiREN > miRBase": {
@@ -120,37 +110,37 @@
                     "database_version": "fixture-mirbase",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "egu_mirbase_mature.collapsed.fa:md5,81111c227e1482ba3b0cd6f8f44c49fc",
-                    "precursor": "egu_mirbase_precursor.collapsed.fa:md5,819c68a8dc8ce39dbc673010b248e11c",
-                    "species": "Elaeis guineensis",
-                    "species_id": "egu"
+                    "mature": "ath_mirbase_mature.collapsed.fa:md5,c8ac3353913b19569930cb94b8bb1d09",
+                    "precursor": "ath_mirbase_precursor.collapsed.fa:md5,917c962eb501360d006e4ffd63995e5c",
+                    "species": "Arabidopsis thaliana",
+                    "species_id": "ath"
                 },
                 {
                     "database": "pmiren",
                     "database_version": "fixture-pmiren",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "ach_pmiren_mature.collapsed.fa:md5,329e00229a246e5d06cf87a9c5af3dd0",
-                    "precursor": "ach_pmiren_precursor.collapsed.fa:md5,06d3f6a7005cb4d0e53081ea902f0864",
-                    "species": "Actinidia chinensis",
-                    "species_id": "ach"
+                    "mature": "osa_pmiren_mature.collapsed.fa:md5,9657c6d4b7708b03e7767b73a8157be0",
+                    "precursor": "osa_pmiren_precursor.collapsed.fa:md5,06bc91a819eea01f4040e81818f6d033",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
                 },
                 {
                     "database": "pmiren",
                     "database_version": "fixture-pmiren",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "mtr_pmiren_mature.collapsed.fa:md5,6e85267c2fa091ec4d5f088ec7be42ce",
-                    "precursor": "mtr_pmiren_precursor.collapsed.fa:md5,1aa5b379ba64c6ec5de2af5c0d9e92a8",
-                    "species": "Medicago truncatula",
-                    "species_id": "mtr"
+                    "mature": "sly_pmiren_mature.collapsed.fa:md5,e02f383abede2b7da42bb0e73b1052f8",
+                    "precursor": "sly_pmiren_precursor.collapsed.fa:md5,e648de724900cec903176e03122e8c62",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
-        "timestamp": "2026-12-03T19:07:37.083033862",
+        "timestamp": "2026-12-07T01:41:16.024139805",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "stable 0.1.0 - miRBase only": {
@@ -161,68 +151,68 @@
                     "database_version": "fixture-mirbase",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "mtr_mirbase_mature.collapsed.fa:md5,54c569c936fc76f5bb8710b3b884d070",
-                    "precursor": "mtr_mirbase_precursor.collapsed.fa:md5,b116923bf0459f28c9179f2988649e6c",
-                    "species": "Medicago truncatula",
-                    "species_id": "mtr"
+                    "mature": "ath_mirbase_mature.collapsed.fa:md5,c8ac3353913b19569930cb94b8bb1d09",
+                    "precursor": "ath_mirbase_precursor.collapsed.fa:md5,917c962eb501360d006e4ffd63995e5c",
+                    "species": "Arabidopsis thaliana",
+                    "species_id": "ath"
                 },
                 {
                     "database": "mirbase",
                     "database_version": "fixture-mirbase",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "egu_mirbase_mature.collapsed.fa:md5,81111c227e1482ba3b0cd6f8f44c49fc",
-                    "precursor": "egu_mirbase_precursor.collapsed.fa:md5,819c68a8dc8ce39dbc673010b248e11c",
-                    "species": "Elaeis guineensis",
-                    "species_id": "egu"
+                    "mature": "sly_mirbase_mature.collapsed.fa:md5,52c8966ee0df8462f3328aaef72ef43b",
+                    "precursor": "sly_mirbase_precursor.collapsed.fa:md5,322285ef177f0d92c6e0a19cdd9aa0bd",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
-        "timestamp": "2026-12-03T19:08:36.179589049",
+        "timestamp": "2026-12-07T01:00:15.999161343",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "stable 0.1.0 - sRNAanno > miRBase": {
         "content": [
             [
                 {
-                    "database": "srnaanno",
-                    "database_version": "fixture-srnaanno",
+                    "database": "mirbase",
+                    "database_version": "fixture-mirbase",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "mtr_srnaanno_mature.collapsed.fa:md5,6c97ccc7489dfdd2e026854459cba58a",
-                    "precursor": "mtr_srnaanno_precursor.collapsed.fa:md5,f84cb67a4686083d3304db88232e8398",
-                    "species": "Medicago truncatula",
-                    "species_id": "mtr"
+                    "mature": "ath_mirbase_mature.collapsed.fa:md5,c8ac3353913b19569930cb94b8bb1d09",
+                    "precursor": "ath_mirbase_precursor.collapsed.fa:md5,917c962eb501360d006e4ffd63995e5c",
+                    "species": "Arabidopsis thaliana",
+                    "species_id": "ath"
                 },
                 {
                     "database": "srnaanno",
                     "database_version": "fixture-srnaanno",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "egu_srnaanno_mature.collapsed.fa:md5,0a8cd0da63891f761285b47f4cc5d512",
-                    "precursor": "egu_srnaanno_precursor.collapsed.fa:md5,4ec754c7b2fd1ec687740d7798c24f39",
-                    "species": "Elaeis guineensis",
-                    "species_id": "egu"
+                    "mature": "osa_srnaanno_mature.collapsed.fa:md5,1ff00bff239d52750e9c16e315636df8",
+                    "precursor": "osa_srnaanno_precursor.collapsed.fa:md5,c1ec32bc61b037d324a79d2042065879",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
                 },
                 {
                     "database": "srnaanno",
                     "database_version": "fixture-srnaanno",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "ach_srnaanno_mature.collapsed.fa:md5,b2b8a31d059ccd3d2cafa44283266201",
-                    "precursor": "ach_srnaanno_precursor.collapsed.fa:md5,5d485c29ed990006ccd6fbc7b03cd85d",
-                    "species": "Actinidia chinensis",
-                    "species_id": "ach"
+                    "mature": "sly_srnaanno_mature.collapsed.fa:md5,acf361455d19e4efbec1a7e5d0c87b5b",
+                    "precursor": "sly_srnaanno_precursor.collapsed.fa:md5,7bc1be8fce52013ae269c863d9123588",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
-        "timestamp": "2026-12-03T19:08:16.433594235",
+        "timestamp": "2026-12-07T01:00:06.271368122",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "stable 0.1.0 - sRNAanno only": {
@@ -233,37 +223,27 @@
                     "database_version": "fixture-srnaanno",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "egu_srnaanno_mature.collapsed.fa:md5,0a8cd0da63891f761285b47f4cc5d512",
-                    "precursor": "egu_srnaanno_precursor.collapsed.fa:md5,4ec754c7b2fd1ec687740d7798c24f39",
-                    "species": "Elaeis guineensis",
-                    "species_id": "egu"
+                    "mature": "osa_srnaanno_mature.collapsed.fa:md5,1ff00bff239d52750e9c16e315636df8",
+                    "precursor": "osa_srnaanno_precursor.collapsed.fa:md5,c1ec32bc61b037d324a79d2042065879",
+                    "species": "Oryza sativa",
+                    "species_id": "osa"
                 },
                 {
                     "database": "srnaanno",
                     "database_version": "fixture-srnaanno",
                     "databases_mode": "stable",
                     "databases_set_version": "0.1.0",
-                    "mature": "mtr_srnaanno_mature.collapsed.fa:md5,6c97ccc7489dfdd2e026854459cba58a",
-                    "precursor": "mtr_srnaanno_precursor.collapsed.fa:md5,f84cb67a4686083d3304db88232e8398",
-                    "species": "Medicago truncatula",
-                    "species_id": "mtr"
-                },
-                {
-                    "database": "srnaanno",
-                    "database_version": "fixture-srnaanno",
-                    "databases_mode": "stable",
-                    "databases_set_version": "0.1.0",
-                    "mature": "ach_srnaanno_mature.collapsed.fa:md5,b2b8a31d059ccd3d2cafa44283266201",
-                    "precursor": "ach_srnaanno_precursor.collapsed.fa:md5,5d485c29ed990006ccd6fbc7b03cd85d",
-                    "species": "Actinidia chinensis",
-                    "species_id": "ach"
+                    "mature": "sly_srnaanno_mature.collapsed.fa:md5,acf361455d19e4efbec1a7e5d0c87b5b",
+                    "precursor": "sly_srnaanno_precursor.collapsed.fa:md5,7bc1be8fce52013ae269c863d9123588",
+                    "species": "Solanum lycopersicum",
+                    "species_id": "sly"
                 }
             ]
         ],
-        "timestamp": "2026-12-03T19:08:56.071493414",
+        "timestamp": "2026-12-07T01:42:00.921832183",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     }
 }

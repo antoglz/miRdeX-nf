@@ -4,9 +4,9 @@
             [
                 [
                     {
-                        "id": "SAMPLE1",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "16022716",
+                        "id": "SRR990001",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "4623",
                         "depth_validity": "valid",
                         "replicates_validity": "valid",
                         "valid_groups": [
@@ -16,13 +16,13 @@
                             
                         ]
                     },
-                    "SAMPLE1.valid.fastq.gz:md5,4345f6c4941a2d9291b2565e36142b1d"
+                    "SRR990001.valid.fastq.gz:md5,b3eb8015772d7933566e309c956afe3a"
                 ],
                 [
                     {
-                        "id": "SAMPLE2",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "17600922",
+                        "id": "SRR990002",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "4821",
                         "depth_validity": "valid",
                         "replicates_validity": "valid",
                         "valid_groups": [
@@ -32,13 +32,13 @@
                             
                         ]
                     },
-                    "SAMPLE2.valid.fastq.gz:md5,58a4d0a65bc2c7a51577f0d3fadaf024"
+                    "SRR990002.valid.fastq.gz:md5,baa42781c156a12e36dde917ab78535d"
                 ],
                 [
                     {
-                        "id": "SAMPLE3",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "15849560",
+                        "id": "SRR990003",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "4914",
                         "depth_validity": "valid",
                         "replicates_validity": "valid",
                         "valid_groups": [
@@ -48,13 +48,13 @@
                             
                         ]
                     },
-                    "SAMPLE3.valid.fastq.gz:md5,c7143e30b71b177bd0270bfd279d7e3a"
+                    "SRR990003.valid.fastq.gz:md5,a08bbcfce8f556c969e9b77e8083920e"
                 ],
                 [
                     {
-                        "id": "SAMPLE4",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "14794553",
+                        "id": "SRR990004",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "5186",
                         "depth_validity": "valid",
                         "replicates_validity": "valid",
                         "valid_groups": [
@@ -64,13 +64,13 @@
                             
                         ]
                     },
-                    "SAMPLE4.valid.fastq.gz:md5,2ed91011385287cf14673a832f597068"
+                    "SRR990004.valid.fastq.gz:md5,1c6e109453930750e25796cf48f95107"
                 ],
                 [
                     {
-                        "id": "SAMPLE5",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "16977623",
+                        "id": "SRR990005",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "5190",
                         "depth_validity": "valid",
                         "replicates_validity": "valid",
                         "valid_groups": [
@@ -80,13 +80,13 @@
                             
                         ]
                     },
-                    "SAMPLE5.valid.fastq.gz:md5,0e7c3d9dcc1b0d92decbdb8234fb38da"
+                    "SRR990005.valid.fastq.gz:md5,9a76da2643632dbf73aeaa1b1037189a"
                 ],
                 [
                     {
-                        "id": "SAMPLE6",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "18485787",
+                        "id": "SRR990006",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "5096",
                         "depth_validity": "valid",
                         "replicates_validity": "valid",
                         "valid_groups": [
@@ -96,24 +96,37 @@
                             
                         ]
                     },
-                    "SAMPLE6.valid.fastq.gz:md5,ea12df280a4d46352dcf18aa1c7a05ce"
+                    "SRR990006.valid.fastq.gz:md5,fda9dbb16917179189339d77edb48ad5"
                 ]
+            ],
+            [
+                {
+                    "group": "TEST01_1",
+                    "group_id": "1",
+                    "num_notvalid_samples": "0",
+                    "num_valid_samples": "6",
+                    "project": "TEST01",
+                    "validity": "valid"
+                }
+            ],
+            [
+                "versions.yml:md5,7184ba32a9c2eaac765dcf0bc8cf1cfe"
             ]
         ],
+        "timestamp": "2026-12-07T01:20:30.056099218",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T16:19:13.068544"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "Libraries validation - Not-valid - Depth": {
         "content": [
             [
                 [
                     {
-                        "id": "SAMPLE1",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "16022716",
+                        "id": "SRR990001",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "4623",
                         "depth_validity": "not-valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -123,13 +136,13 @@
                             "1"
                         ]
                     },
-                    "SAMPLE1.notvalid.fastq.gz:md5,4345f6c4941a2d9291b2565e36142b1d"
+                    "SRR990001.notvalid.fastq.gz:md5,b3eb8015772d7933566e309c956afe3a"
                 ],
                 [
                     {
-                        "id": "SAMPLE2",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "17600922",
+                        "id": "SRR990002",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "4821",
                         "depth_validity": "not-valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -139,13 +152,13 @@
                             "1"
                         ]
                     },
-                    "SAMPLE2.notvalid.fastq.gz:md5,58a4d0a65bc2c7a51577f0d3fadaf024"
+                    "SRR990002.notvalid.fastq.gz:md5,baa42781c156a12e36dde917ab78535d"
                 ],
                 [
                     {
-                        "id": "SAMPLE3",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "15849560",
+                        "id": "SRR990003",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "4914",
                         "depth_validity": "not-valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -155,13 +168,13 @@
                             "1"
                         ]
                     },
-                    "SAMPLE3.notvalid.fastq.gz:md5,c7143e30b71b177bd0270bfd279d7e3a"
+                    "SRR990003.notvalid.fastq.gz:md5,a08bbcfce8f556c969e9b77e8083920e"
                 ],
                 [
                     {
-                        "id": "SAMPLE4",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "14794553",
+                        "id": "SRR990004",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "5186",
                         "depth_validity": "not-valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -171,13 +184,13 @@
                             "1"
                         ]
                     },
-                    "SAMPLE4.notvalid.fastq.gz:md5,2ed91011385287cf14673a832f597068"
+                    "SRR990004.notvalid.fastq.gz:md5,1c6e109453930750e25796cf48f95107"
                 ],
                 [
                     {
-                        "id": "SAMPLE5",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "16977623",
+                        "id": "SRR990005",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "5190",
                         "depth_validity": "not-valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -187,13 +200,13 @@
                             "1"
                         ]
                     },
-                    "SAMPLE5.notvalid.fastq.gz:md5,0e7c3d9dcc1b0d92decbdb8234fb38da"
+                    "SRR990005.notvalid.fastq.gz:md5,9a76da2643632dbf73aeaa1b1037189a"
                 ],
                 [
                     {
-                        "id": "SAMPLE6",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "18485787",
+                        "id": "SRR990006",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "5096",
                         "depth_validity": "not-valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -203,51 +216,37 @@
                             "1"
                         ]
                     },
-                    "SAMPLE6.notvalid.fastq.gz:md5,ea12df280a4d46352dcf18aa1c7a05ce"
+                    "SRR990006.notvalid.fastq.gz:md5,fda9dbb16917179189339d77edb48ad5"
                 ]
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T16:23:02.500193"
-    },
-    "Validation - Counts - Not-valid": {
-        "content": [
+            ],
             [
-                [
-                    {
-                        "id": "TEST_1_0_1",
-                        "group_id": "1",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "NULL",
-                        "depth_validity": "NULL",
-                        "replicates_validity": "not-valid",
-                        "group": "TEST_1_0_1",
-                        "valid_groups": "NULL",
-                        "notvalid_groups": "NULL",
-                        "num_valid_samples": "0",
-                        "num_notvalid_samples": "6"
-                    },
-                    "TEST_1_0_1.notvalid.tsv:md5,e7fc05b953115f5a9305505c77e72afa"
-                ]
+                {
+                    "group": "TEST01_1",
+                    "group_id": "1",
+                    "num_notvalid_samples": "6",
+                    "num_valid_samples": "0",
+                    "project": "TEST01",
+                    "validity": "not-valid"
+                }
+            ],
+            [
+                "versions.yml:md5,7184ba32a9c2eaac765dcf0bc8cf1cfe"
             ]
         ],
+        "timestamp": "2026-12-07T01:20:33.643382211",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T16:45:05.850018"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "Libraries validation - Not-valid - Replicates": {
         "content": [
             [
                 [
                     {
-                        "id": "SAMPLE1",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "16022716",
+                        "id": "SRR990001",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "4623",
                         "depth_validity": "valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -257,13 +256,13 @@
                             "1"
                         ]
                     },
-                    "SAMPLE1.notvalid.fastq.gz:md5,4345f6c4941a2d9291b2565e36142b1d"
+                    "SRR990001.notvalid.fastq.gz:md5,b3eb8015772d7933566e309c956afe3a"
                 ],
                 [
                     {
-                        "id": "SAMPLE2",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "17600922",
+                        "id": "SRR990002",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "4821",
                         "depth_validity": "valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -273,13 +272,13 @@
                             "1"
                         ]
                     },
-                    "SAMPLE2.notvalid.fastq.gz:md5,58a4d0a65bc2c7a51577f0d3fadaf024"
+                    "SRR990002.notvalid.fastq.gz:md5,baa42781c156a12e36dde917ab78535d"
                 ],
                 [
                     {
-                        "id": "SAMPLE3",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "15849560",
+                        "id": "SRR990004",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "5186",
                         "depth_validity": "valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -289,13 +288,13 @@
                             "1"
                         ]
                     },
-                    "SAMPLE3.notvalid.fastq.gz:md5,c7143e30b71b177bd0270bfd279d7e3a"
+                    "SRR990004.notvalid.fastq.gz:md5,1c6e109453930750e25796cf48f95107"
                 ],
                 [
                     {
-                        "id": "SAMPLE4",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
-                        "depth": "14794553",
+                        "id": "SRR990005",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "5190",
                         "depth_validity": "valid",
                         "replicates_validity": "not-valid",
                         "valid_groups": [
@@ -305,41 +304,109 @@
                             "1"
                         ]
                     },
-                    "SAMPLE4.notvalid.fastq.gz:md5,2ed91011385287cf14673a832f597068"
+                    "SRR990005.notvalid.fastq.gz:md5,9a76da2643632dbf73aeaa1b1037189a"
                 ]
+            ],
+            [
+                {
+                    "group": "TEST01_1",
+                    "group_id": "1",
+                    "num_notvalid_samples": "6",
+                    "num_valid_samples": "0",
+                    "project": "TEST01",
+                    "validity": "not-valid"
+                }
+            ],
+            [
+                "versions.yml:md5,7184ba32a9c2eaac765dcf0bc8cf1cfe"
             ]
         ],
+        "timestamp": "2026-12-07T01:20:39.824000542",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T16:29:29.061136"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Validation - Counts - Valid": {
+    "Counts validation - Valid": {
         "content": [
             [
                 [
                     {
-                        "id": "TEST_1_0_1",
+                        "id": "TEST01_1",
                         "group_id": "1",
-                        "metadata": "test_metadata.tsv:md5,6d170ca33413ff2ccc16a14e23ee25f9",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
                         "depth": "NULL",
                         "depth_validity": "NULL",
                         "replicates_validity": "valid",
-                        "group": "TEST_1_0_1",
+                        "group": "TEST01_1",
                         "valid_groups": "NULL",
                         "notvalid_groups": "NULL",
                         "num_valid_samples": "6",
                         "num_notvalid_samples": "0"
                     },
-                    "TEST_1_0_1.valid.tsv:md5,1f5e667e6f822b18ac50ea169f6e1481"
+                    "TEST01_1.valid.tsv:md5,7bd33e96ea16ecfef3efcbbbe6b4dfac"
                 ]
+            ],
+            [
+                {
+                    "cause": "NA",
+                    "group": "TEST01_1",
+                    "group_id": "1",
+                    "num_notvalid_samples": "0",
+                    "num_valid_samples": "6",
+                    "project": "TEST01",
+                    "validity": "valid"
+                }
+            ],
+            [
+                
             ]
         ],
+        "timestamp": "2026-12-07T01:22:07.091372956",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T16:37:17.183492"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Counts validation - Not-valid - Replicates": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST01_1",
+                        "group_id": "1",
+                        "metadata": "sly_m_TEST01.tsv:md5,7eff6e203fa5a765049e650f3f9d542a",
+                        "depth": "NULL",
+                        "depth_validity": "NULL",
+                        "replicates_validity": "not-valid",
+                        "group": "TEST01_1",
+                        "valid_groups": "NULL",
+                        "notvalid_groups": "NULL",
+                        "num_valid_samples": "0",
+                        "num_notvalid_samples": "6"
+                    },
+                    "TEST01_1.notvalid.tsv:md5,7bd33e96ea16ecfef3efcbbbe6b4dfac"
+                ]
+            ],
+            [
+                {
+                    "cause": "replicates",
+                    "group": "TEST01_1",
+                    "group_id": "1",
+                    "num_notvalid_samples": "6",
+                    "num_valid_samples": "0",
+                    "project": "TEST01",
+                    "validity": "not-valid"
+                }
+            ],
+            [
+                
+            ]
+        ],
+        "timestamp": "2026-12-07T01:22:13.178782208",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

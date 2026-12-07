@@ -1,44 +1,51 @@
 {
-    "IsomiRs identification": {
+    "IsomiRs identification - Only reference miRNAs (Compressed input)": {
         "content": [
             [
                 [
                     {
-                        "id": "file",
+                        "id": "SRR990001",
                         "single_end": true,
-                        "species": "Arabidopsis thaliana",
-                        "project": "PROJECT1",
-                        "genome_id": "genome"
+                        "species": "Solanum lycopersicum",
+                        "project": "TEST01",
+                        "genome_id": "sly_genome_test"
                     },
-                    "file.iso.tsv:md5,c6adb8e2eb6bc3d28c5e1140f7ce7705"
+                    "SRR990001.canonical.tsv:md5,b574b2824ba06952c6be7dcff9e7990b"
                 ]
+            ],
+            [
+                "versions.yml:md5,c434c2e6921c773756118b92e3edaaf5"
             ]
         ],
+        "timestamp": "2026-12-07T00:13:41.682664634",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T11:52:50.132288"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "IsomiRs identification - Compressed input file": {
+    "IsomiRs identification - All miRNAs": {
         "content": [
             [
                 [
                     {
-                        "id": "file",
+                        "id": "SRR990001",
                         "single_end": true,
-                        "species": "Arabidopsis thaliana",
-                        "project": "PROJECT1",
-                        "genome_id": "genome"
+                        "species": "Solanum lycopersicum",
+                        "project": "TEST01",
+                        "genome_id": "sly_genome_test"
                     },
-                    "file.iso.tsv:md5,c6adb8e2eb6bc3d28c5e1140f7ce7705"
+                    "SRR990001.iso.tsv:md5,f885dd4b0547b0bc1f2ed3f9b8c21a14"
                 ]
+            ],
+            [
+                "versions.yml:md5,6c266d331191eb067c379b7c08404e4c",
+                "versions.yml:md5,c434c2e6921c773756118b92e3edaaf5"
             ]
         ],
+        "timestamp": "2026-12-07T00:13:33.388134066",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T11:54:11.874612"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

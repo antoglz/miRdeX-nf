@@ -1,7 +1,7 @@
 nextflow_process {
 
     name "Test Process ISOMIRS_PRECURSOR_CLASSIFICATION"
-    script "modules/local/isomirs_precursor_classification/main.nf"
+    script "../main.nf"
     process "ISOMIRS_PRECURSOR_CLASSIFICATION"
 
     test("Isomirs precursor classification - All") {
@@ -9,155 +9,176 @@ nextflow_process {
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/isomirs_precursor_classification/file.mpblast.tsv', checkIfExists: true)
-                ]
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def templatedSeq = mSeq.substring(0, mSeq.length() - 1)
+                def nonTemplatedSeq = mSeq + 'AAA'
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def mpBlast = new File("\${workDir}/all.mpblast.tsv")
+                mpBlast.text = [
+                    "sequence1\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1\\t\${mSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t21\\t0\\t0\\t1\\t21\\t10\\t30\\t1.0e-10\\t42.1\\t\${pSeq}",
+                    "sequence2\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t20\\t0\\t0\\t1\\t20\\t1\\t20\\t1.0e-09\\t40.1\\t\${templatedSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t20\\t0\\t0\\t1\\t20\\t10\\t29\\t1.0e-09\\t40.1\\t\${pSeq}",
+                    "sequence3\\tsly-miR156a-5p\\tsly-miR156a-5p\\t87.500\\t24\\t0\\t1\\t1\\t21\\t1\\t21\\t1.0e-08\\t38.1\\t\${nonTemplatedSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t87.500\\t24\\t0\\t1\\t1\\t21\\t10\\t30\\t1.0e-08\\t38.1\\t\${pSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file("\${workDir}/all.mpblast.tsv", checkIfExists: true)
+                ])
                 """
             }
         }
+
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.canon.get(0)[1]) ==~ /.*\.canonical\.tsv/ }
-            { assert path(process.out.templated.get(0)[1]) ==~ /.*\.templated\.tsv/ }
-            { assert path(process.out.nontemplated.get(0)[1]) ==~ /.*\.non_templated\.tsv/ }
-
-            // Use snapshots to verify
-            { assert snapshot(
-                process.out.canon,
-                process.out.templated,
-                process.out.nontemplated
-                ).match()
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.canon.get(0).get(1)) ==~ /.*TEST01_1\.canonical\.tsv/ },
+                { assert path(process.out.templated.get(0).get(1)) ==~ /.*TEST01_1\.templated\.tsv/ },
+                { assert path(process.out.nontemplated.get(0).get(1)) ==~ /.*TEST01_1\.non_templated\.tsv/ },
+                { assert snapshot(process.out.canon, process.out.templated, process.out.nontemplated).match() }
+            )
         }
     }
+
     test("Isomirs precursor classification - Only canonical miRNAs") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/isomirs_precursor_classification/file_only_canonical.tsv', checkIfExists: true)
-                ]
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def mpBlast = new File("\${workDir}/only_canon.mpblast.tsv")
+                mpBlast.text = "sequence1\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t21\\t0\\t0\\t1\\t21\\t1\\t21\\t1.0e-10\\t42.1\\t\${mSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t21\\t0\\t0\\t1\\t21\\t10\\t30\\t1.0e-10\\t42.1\\t\${pSeq}\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file("\${workDir}/only_canon.mpblast.tsv", checkIfExists: true)
+                ])
                 """
             }
         }
+
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.canon.get(0)[1]) ==~ /.*\.canonical\.tsv/ }
-            { assert path(process.out.templated.get(0)[1]) ==~ /.*\.EMPTY_templated\.tsv/ }
-            { assert path(process.out.nontemplated.get(0)[1]) ==~ /.*\.EMPTY_non_templated\.tsv/ }
-
-            // Use snapshots to verify
-            { assert snapshot(
-                process.out.canon,
-                process.out.templated,
-                process.out.nontemplated
-                ).match()
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.canon.get(0).get(1)) ==~ /.*TEST01_1\.canonical\.tsv/ },
+                { assert path(process.out.templated.get(0).get(1)) ==~ /.*TEST01_1\.EMPTY_templated\.tsv/ },
+                { assert path(process.out.nontemplated.get(0).get(1)) ==~ /.*TEST01_1\.EMPTY_non_templated\.tsv/ },
+                { assert snapshot(process.out.canon, process.out.templated, process.out.nontemplated).match() }
+            )
         }
     }
+
     test("Isomirs precursor classification - Only non-canonical miRNAs (all)") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/isomirs_precursor_classification/file_only_non_canonical.tsv', checkIfExists: true)
-                ]
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def templatedSeq = mSeq.substring(0, mSeq.length() - 1)
+                def nonTemplatedSeq = mSeq + 'AAA'
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def mpBlast = new File("\${workDir}/only_non_canon.mpblast.tsv")
+                mpBlast.text = [
+                    "sequence2\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t20\\t0\\t0\\t1\\t20\\t1\\t20\\t1.0e-09\\t40.1\\t\${templatedSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t20\\t0\\t0\\t1\\t20\\t10\\t29\\t1.0e-09\\t40.1\\t\${pSeq}",
+                    "sequence3\\tsly-miR156a-5p\\tsly-miR156a-5p\\t87.500\\t24\\t0\\t1\\t1\\t21\\t1\\t21\\t1.0e-08\\t38.1\\t\${nonTemplatedSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t87.500\\t24\\t0\\t1\\t1\\t21\\t10\\t30\\t1.0e-08\\t38.1\\t\${pSeq}"
+                ].join('\\n') + '\\n'
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file("\${workDir}/only_non_canon.mpblast.tsv", checkIfExists: true)
+                ])
                 """
             }
         }
+
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.canon.get(0)[1]) ==~ /.*\.EMPTY_canonical\.tsv/ }
-            { assert path(process.out.templated.get(0)[1]) ==~ /.*\.templated\.tsv/ }
-            { assert path(process.out.nontemplated.get(0)[1]) ==~ /.*\.non_templated\.tsv/ }
-
-            // Use snapshots to verify
-            { assert snapshot(
-                process.out.canon,
-                process.out.templated,
-                process.out.nontemplated
-                ).match()
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.canon.get(0).get(1)) ==~ /.*TEST01_1\.EMPTY_canonical\.tsv/ },
+                { assert path(process.out.templated.get(0).get(1)) ==~ /.*TEST01_1\.templated\.tsv/ },
+                { assert path(process.out.nontemplated.get(0).get(1)) ==~ /.*TEST01_1\.non_templated\.tsv/ },
+                { assert snapshot(process.out.canon, process.out.templated, process.out.nontemplated).match() }
+            )
         }
     }
+
     test("Isomirs precursor classification - Only non-canonical miRNAs (templated)") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/isomirs_precursor_classification/file_only_templated.tsv', checkIfExists: true)
-                ]
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def templatedSeq = mSeq.substring(0, mSeq.length() - 1)
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def mpBlast = new File("\${workDir}/only_templated.mpblast.tsv")
+                mpBlast.text = "sequence2\\tsly-miR156a-5p\\tsly-miR156a-5p\\t100.000\\t20\\t0\\t0\\t1\\t20\\t1\\t20\\t1.0e-09\\t40.1\\t\${templatedSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t100.000\\t20\\t0\\t0\\t1\\t20\\t10\\t29\\t1.0e-09\\t40.1\\t\${pSeq}\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file("\${workDir}/only_templated.mpblast.tsv", checkIfExists: true)
+                ])
                 """
             }
         }
+
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.canon.get(0)[1]) ==~ /.*\.EMPTY_canonical\.tsv/ }
-            { assert path(process.out.templated.get(0)[1]) ==~ /.*\.templated\.tsv/ }
-            { assert path(process.out.nontemplated.get(0)[1]) ==~ /.*\.EMPTY_non_templated\.tsv/ }
-
-            // Use snapshots to verify
-            { assert snapshot(
-                process.out.canon,
-                process.out.templated,
-                process.out.nontemplated
-                ).match()
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.canon.get(0).get(1)) ==~ /.*TEST01_1\.EMPTY_canonical\.tsv/ },
+                { assert path(process.out.templated.get(0).get(1)) ==~ /.*TEST01_1\.templated\.tsv/ },
+                { assert path(process.out.nontemplated.get(0).get(1)) ==~ /.*TEST01_1\.EMPTY_non_templated\.tsv/ },
+                { assert snapshot(process.out.canon, process.out.templated, process.out.nontemplated).match() }
+            )
         }
     }
+
     test("Isomirs precursor classification - Only non-canonical miRNAs (non-templated)") {
 
         when {
             process {
                 """
-                input[0] = [
-                    [ id: 'file' ],
-                    file(params.modules_testdata_base_path + 'modules/isomirs_precursor_classification/file_only_non_templated.tsv', checkIfExists: true)
-                ]
+                def matureFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa').readLines()
+                def mSeq = matureFa[1].replace('U', 'T')
+                def nonTemplatedSeq = mSeq + 'AAA'
+
+                def hairpinFa = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa').readLines()
+                def pSeq = hairpinFa[1].replace('U', 'T')
+
+                def mpBlast = new File("\${workDir}/only_non_templated.mpblast.tsv")
+                mpBlast.text = "sequence3\\tsly-miR156a-5p\\tsly-miR156a-5p\\t87.500\\t24\\t0\\t1\\t1\\t21\\t1\\t21\\t1.0e-08\\t38.1\\t\${nonTemplatedSeq}\\t\${mSeq}\\tsly-miR156a\\tsly-miR156a\\t87.500\\t24\\t0\\t1\\t1\\t21\\t10\\t30\\t1.0e-08\\t38.1\\t\${pSeq}\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01_1' ],
+                    file("\${workDir}/only_non_templated.mpblast.tsv", checkIfExists: true)
+                ])
                 """
             }
         }
+
         then {
-
-            // Verify that the process has been successfully executed.
-            { assert process.success }
-
-            // Verify that the necessary output files are generated.
-            { assert path(process.out.canon.get(0)[1]) ==~ /.*\.EMPTY_canonical\.tsv/ }
-            { assert path(process.out.templated.get(0)[1]) ==~ /.*\.EMPTY_templated\.tsv/ }
-            { assert path(process.out.nontemplated.get(0)[1]) ==~ /.*\.non_templated\.tsv/ }
-
-            // Use snapshots to verify
-            { assert snapshot(
-                process.out.canon,
-                process.out.templated,
-                process.out.nontemplated
-                ).match()
-            }
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.canon.get(0).get(1)) ==~ /.*TEST01_1\.EMPTY_canonical\.tsv/ },
+                { assert path(process.out.templated.get(0).get(1)) ==~ /.*TEST01_1\.EMPTY_templated\.tsv/ },
+                { assert path(process.out.nontemplated.get(0).get(1)) ==~ /.*TEST01_1\.non_templated\.tsv/ },
+                { assert snapshot(process.out.canon, process.out.templated, process.out.nontemplated).match() }
+            )
         }
     }
-
 }

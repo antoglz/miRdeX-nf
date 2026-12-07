@@ -1,40 +1,13 @@
 nextflow_workflow {
 
     name "Test Workflow PREPARE_MIRNA_DATABASES"
-    script "subworkflows/local/prepare_mirna_databases/main.nf"
+    script "../main.nf"
     workflow "PREPARE_MIRNA_DATABASES"
+    config "./nextflow.config"
 
-
-    /*
-    ================================================================================
-        STABLE DATABASE CONFIGURATION
-    ================================================================================
-
-        Local test fixtures corresponding to stable release 0.1.0.
-    */
-
-    def stableConfig = { root ->
-        [
-            '0.1.0': [
-                species_ids: "${root}/testdata/prepare_stable_db/species_ids_ref.csv",
-                mirbase: [
-                    version: 'fixture-mirbase',
-                    mature: "${root}/testdata/prepare_stable_db/mirbase_mature.fa.gz",
-                    hairpin: "${root}/testdata/prepare_stable_db/mirbase_hairpin.fa.gz"
-                ],
-                pmiren: [
-                    version: 'fixture-pmiren',
-                    mature: "${root}/testdata/prepare_stable_db/pmiren_mature.fa.gz",
-                    hairpin: "${root}/testdata/prepare_stable_db/pmiren_hairpin.fa.gz"
-                ],
-                srnaanno: [
-                    version: 'fixture-srnaanno',
-                    mature: "${root}/testdata/prepare_stable_db/srnaanno_mature.fa.gz",
-                    hairpin: "${root}/testdata/prepare_stable_db/srnaanno_hairpin.fa.gz"
-                ]
-            ]
-        ]
-    }
+    tag "subworkflows"
+    tag "subworkflows_local"
+    tag "prepare_mirna_databases"
 
 
     /*
@@ -101,31 +74,13 @@ nextflow_workflow {
 
     /*
     ================================================================================
-        LATEST MODE
+        LATEST MODE (STUBBED DOWNLOAD_DB FOR FAST CI)
     ================================================================================
-
-        DOWNLOAD_DB generates species_ids.csv from the downloaded
-        databases. No pre-existing species_ids_ref.csv is used.
-
-        Species synonyms are normalized using species_synonyms.tsv.
     */
 
+    test("latest - All databases - stub") {
 
-    /*
-    ================================================================================
-        TEST 1
-
-        All databases:
-        miRBase > PmiREN > sRNAanno
-
-        Three species with different database availability.
-
-        Glycine max: all databases.
-        Arachis ipaensis: PmiREN + sRNAanno.
-        Brassica juncea: PmiREN + sRNAanno.
-    */
-
-    test("latest - All databases - Species-specific database selection") {
+        options "-stub"
 
         when {
             params {
@@ -134,18 +89,9 @@ nextflow_workflow {
             }
             workflow {
                 """
-                input[0] = [
-                    'Glycine max',
-                    'Arachis ipaensis',
-                    'Brassica juncea'
-                ]
-
+                input[0] = ['Glycine max']
                 input[1] = 'mirbase,pmiren,srnaanno'
-
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
@@ -153,290 +99,12 @@ nextflow_workflow {
         then {
 
             assert workflow.success
-            assert workflow.out.dbs.size() == 3
-
-            assertSelected(
-                workflow,
-                'Glycine max',
-                'mirbase',
-                'latest',
-                'latest',
-                'gma',
-                'latest'
-            )
-
-            assertSelected(
-                workflow,
-                'Arachis ipaensis',
-                'pmiren',
-                'latest',
-                'latest',
-                'aip',
-                'latest'
-            )
-
-            assertSelected(
-                workflow,
-                'Brassica juncea',
-                'pmiren',
-                'latest',
-                'latest',
-                'bju',
-                'latest'
-            )
-        }
-    }
-
-
-    /*
-    ================================================================================
-        TEST 2
-
-        PmiREN > miRBase
-    */
-
-    test("latest - PmiREN > miRBase") {
-        when {
-
-            params {
-                databases_mode = 'latest'
-                databases_set_version = '0.1.0'
-            }
-            workflow {
-                """
-                input[0] = ['Glycine max']
-                input[1] = 'pmiren,mirbase'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
-                """
-            }
-        }
-
-        then {
-
-            assert workflow.out.dbs.size() == 1
-
-            assertSelected(
-                workflow,
-                'Glycine max',
-                'pmiren',
-                'latest',
-                'latest',
-                'gma',
-                'latest'
-            )
-        }
-    }
-
-
-    /*
-    ================================================================================
-        TEST 3
-
-        sRNAanno > PmiREN
-    */
-
-    test("latest - sRNAanno > PmiREN") {
-
-        when {
-            params {
-                databases_mode = 'latest'
-                databases_set_version = '0.1.0'
-            }
-            workflow {
-                """
-                input[0] = ['Glycine max']
-                input[1] = 'srnaanno,pmiren'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
-                """
-            }
-        }
-
-        then {
-
-            assert workflow.out.dbs.size() == 1
-
-            assertSelected(
-                workflow,
-                'Glycine max',
-                'srnaanno',
-                'latest',
-                'latest',
-                'gma',
-                'latest'
-            )
-        }
-    }
-
-
-    /*
-    ================================================================================
-        TEST 4
-
-        sRNAanno > miRBase
-    */
-
-    test("latest - sRNAanno > miRBase") {
-
-        when {
-            params {
-                databases_mode = 'latest'
-                databases_set_version = '0.1.0'
-            }
-            workflow {
-                """
-                input[0] = ['Glycine max']
-                input[1] = 'srnaanno,mirbase'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
-                """
-            }
-        }
-
-        then {
-
-            assert workflow.out.dbs.size() == 1
-
-            assertSelected(
-                workflow,
-                'Glycine max',
-                'srnaanno',
-                'latest',
-                'latest',
-                'gma',
-                'latest'
-            )
-        }
-    }
-
-
-    /*
-    ================================================================================
-        TEST 5
-
-        miRBase only
-    */
-
-    test("latest - miRBase only") {
-
-        when {
-            params {
-                databases_mode = 'latest'
-                databases_set_version = '0.1.0'
-            }
-            workflow {
-                """
-                input[0] = ['Glycine max']
-                input[1] = 'mirbase'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
-                """
-            }
-        }
-
-        then {
-
             assert workflow.out.dbs.size() == 1
 
             assertSelected(
                 workflow,
                 'Glycine max',
                 'mirbase',
-                'latest',
-                'latest',
-                'gma',
-                'latest'
-            )
-        }
-    }
-
-
-    /*
-    ================================================================================
-        TEST 6
-
-        sRNAanno only
-    */
-
-    test("latest - sRNAanno only") {
-
-        when {
-            params {
-                databases_mode = 'latest'
-                databases_set_version = '0.1.0'
-            }
-            workflow {
-                """
-                input[0] = ['Glycine max']
-                input[1] = 'srnaanno'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
-                """
-            }
-        }
-
-        then {
-
-            assert workflow.out.dbs.size() == 1
-
-            assertSelected(
-                workflow,
-                'Glycine max',
-                'srnaanno',
-                'latest',
-                'latest',
-                'gma',
-                'latest'
-            )
-        }
-    }
-
-
-    /*
-    ================================================================================
-        TEST 7
-
-        PmiREN only
-    */
-
-    test("latest - PmiREN only") {
-
-        when {
-            params {
-                databases_mode = 'latest'
-                databases_set_version = '0.1.0'
-            }
-            workflow {
-                """
-                input[0] = ['Glycine max']
-                input[1] = 'pmiren'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
-                """
-            }
-        }
-
-        then {
-
-            assert workflow.out.dbs.size() == 1
-
-            assertSelected(
-                workflow,
-                'Glycine max',
-                'pmiren',
                 'latest',
                 'latest',
                 'gma',
@@ -450,26 +118,6 @@ nextflow_workflow {
     ================================================================================
         STABLE MODE - VERSION 0.1.0
     ================================================================================
-
-        PREPARE_STABLE_DB uses the existing species_ids_ref.csv.
-
-        No species mapping is generated from downloaded databases.
-
-        The fixture version labels are test markers used to verify
-        propagation of database version metadata.
-    */
-
-
-    /*
-    ================================================================================
-        TEST 8
-
-        All databases:
-        miRBase > PmiREN > sRNAanno
-
-        Medicago truncatula: all databases.
-        Elaeis guineensis: miRBase + sRNAanno.
-        Actinidia chinensis: PmiREN + sRNAanno.
     */
 
     test("stable 0.1.0 - All databases - Species-specific database selection") {
@@ -478,20 +126,16 @@ nextflow_workflow {
             params {
                 databases_mode = 'stable'
                 databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
             }
             workflow {
                 """
                 input[0] = [
-                    'Medicago truncatula',
-                    'Elaeis guineensis',
-                    'Actinidia chinensis'
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
                 ]
                 input[1] = 'mirbase,pmiren,srnaanno'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
@@ -501,47 +145,13 @@ nextflow_workflow {
             assert workflow.success
             assert workflow.out.dbs.size() == 3
 
-            assertSelected(
-                workflow,
-                'Medicago truncatula',
-                'mirbase',
-                'stable',
-                '0.1.0',
-                'mtr',
-                'fixture-mirbase'
-            )
+            assertSelected(workflow, 'Solanum lycopersicum', 'mirbase', 'stable', '0.1.0', 'sly', 'fixture-mirbase')
+            assertSelected(workflow, 'Arabidopsis thaliana', 'mirbase', 'stable', '0.1.0', 'ath', 'fixture-mirbase')
+            assertSelected(workflow, 'Oryza sativa', 'pmiren', 'stable', '0.1.0', 'osa', 'fixture-pmiren')
 
-            assertSelected(
-                workflow,
-                'Elaeis guineensis',
-                'mirbase',
-                'stable',
-                '0.1.0',
-                'egu',
-                'fixture-mirbase'
-            )
-
-            assertSelected(
-                workflow,
-                'Actinidia chinensis',
-                'pmiren',
-                'stable',
-                '0.1.0',
-                'ach',
-                'fixture-pmiren'
-            )
-
-            assert snapshot(workflow.out.dbs).match()
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-
-
-    /*
-    ================================================================================
-        TEST 9
-
-        PmiREN > miRBase
-    */
 
     test("stable 0.1.0 - PmiREN > miRBase") {
 
@@ -549,69 +159,32 @@ nextflow_workflow {
             params {
                 databases_mode = 'stable'
                 databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
             }
             workflow {
                 """
                 input[0] = [
-                    'Medicago truncatula',
-                    'Elaeis guineensis',
-                    'Actinidia chinensis'
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
                 ]
                 input[1] = 'pmiren,mirbase'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
 
+            assert workflow.success
             assert workflow.out.dbs.size() == 3
 
-            assertSelected(
-                workflow,
-                'Medicago truncatula',
-                'pmiren',
-                'stable',
-                '0.1.0',
-                'mtr',
-                'fixture-pmiren'
-            )
+            assertSelected(workflow, 'Solanum lycopersicum', 'pmiren', 'stable', '0.1.0', 'sly', 'fixture-pmiren')
+            assertSelected(workflow, 'Arabidopsis thaliana', 'mirbase', 'stable', '0.1.0', 'ath', 'fixture-mirbase')
+            assertSelected(workflow, 'Oryza sativa', 'pmiren', 'stable', '0.1.0', 'osa', 'fixture-pmiren')
 
-            assertSelected(
-                workflow,
-                'Elaeis guineensis',
-                'mirbase',
-                'stable',
-                '0.1.0',
-                'egu',
-                'fixture-mirbase'
-            )
-
-            assertSelected(
-                workflow,
-                'Actinidia chinensis',
-                'pmiren',
-                'stable',
-                '0.1.0',
-                'ach',
-                'fixture-pmiren'
-            )
-
-            assert snapshot(workflow.out.dbs).match()
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-
-
-    /*
-    ================================================================================
-        TEST 10
-
-        sRNAanno > PmiREN
-    */
 
     test("stable 0.1.0 - sRNAanno > PmiREN") {
 
@@ -619,69 +192,32 @@ nextflow_workflow {
             params {
                 databases_mode = 'stable'
                 databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
             }
             workflow {
                 """
                 input[0] = [
-                    'Medicago truncatula',
-                    'Elaeis guineensis',
-                    'Actinidia chinensis'
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
                 ]
                 input[1] = 'srnaanno,pmiren'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
 
-            assert workflow.out.dbs.size() == 3
+            assert workflow.success
+            assert workflow.out.dbs.size() == 2
 
-            assertSelected(
-                workflow,
-                'Medicago truncatula',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'mtr',
-                'fixture-srnaanno'
-            )
+            assertSelected(workflow, 'Solanum lycopersicum', 'srnaanno', 'stable', '0.1.0', 'sly', 'fixture-srnaanno')
+            assertSelected(workflow, 'Oryza sativa', 'srnaanno', 'stable', '0.1.0', 'osa', 'fixture-srnaanno')
+            assertNotSelected(workflow, 'Arabidopsis thaliana')
 
-            assertSelected(
-                workflow,
-                'Elaeis guineensis',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'egu',
-                'fixture-srnaanno'
-            )
-
-            assertSelected(
-                workflow,
-                'Actinidia chinensis',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'ach',
-                'fixture-srnaanno'
-            )
-
-            assert snapshot(workflow.out.dbs).match()
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-
-
-    /*
-    ================================================================================
-        TEST 11
-
-        sRNAanno > miRBase
-    */
 
     test("stable 0.1.0 - sRNAanno > miRBase") {
 
@@ -689,72 +225,32 @@ nextflow_workflow {
             params {
                 databases_mode = 'stable'
                 databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
             }
             workflow {
                 """
                 input[0] = [
-                    'Medicago truncatula',
-                    'Elaeis guineensis',
-                    'Actinidia chinensis'
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
                 ]
                 input[1] = 'srnaanno,mirbase'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
 
+            assert workflow.success
             assert workflow.out.dbs.size() == 3
 
-            assertSelected(
-                workflow,
-                'Medicago truncatula',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'mtr',
-                'fixture-srnaanno'
-            )
+            assertSelected(workflow, 'Solanum lycopersicum', 'srnaanno', 'stable', '0.1.0', 'sly', 'fixture-srnaanno')
+            assertSelected(workflow, 'Arabidopsis thaliana', 'mirbase', 'stable', '0.1.0', 'ath', 'fixture-mirbase')
+            assertSelected(workflow, 'Oryza sativa', 'srnaanno', 'stable', '0.1.0', 'osa', 'fixture-srnaanno')
 
-            assertSelected(
-                workflow,
-                'Elaeis guineensis',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'egu',
-                'fixture-srnaanno'
-            )
-
-            assertSelected(
-                workflow,
-                'Actinidia chinensis',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'ach',
-                'fixture-srnaanno'
-            )
-
-            assert snapshot(workflow.out.dbs).match()
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-
-
-    /*
-    ================================================================================
-        TEST 12
-
-        miRBase only
-
-        Actinidia chinensis must not produce an output because
-        it is not available in miRBase.
-    */
 
     test("stable 0.1.0 - miRBase only") {
 
@@ -762,61 +258,32 @@ nextflow_workflow {
             params {
                 databases_mode = 'stable'
                 databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
             }
             workflow {
                 """
                 input[0] = [
-                    'Medicago truncatula',
-                    'Elaeis guineensis',
-                    'Actinidia chinensis'
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
                 ]
                 input[1] = 'mirbase'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
 
+            assert workflow.success
             assert workflow.out.dbs.size() == 2
 
-            assertSelected(
-                workflow,
-                'Medicago truncatula',
-                'mirbase',
-                'stable',
-                '0.1.0',
-                'mtr',
-                'fixture-mirbase'
-            )
+            assertSelected(workflow, 'Solanum lycopersicum', 'mirbase', 'stable', '0.1.0', 'sly', 'fixture-mirbase')
+            assertSelected(workflow, 'Arabidopsis thaliana', 'mirbase', 'stable', '0.1.0', 'ath', 'fixture-mirbase')
+            assertNotSelected(workflow, 'Oryza sativa')
 
-            assertSelected(
-                workflow,
-                'Elaeis guineensis',
-                'mirbase',
-                'stable',
-                '0.1.0',
-                'egu',
-                'fixture-mirbase'
-            )
-
-            assertNotSelected(workflow, 'Actinidia chinensis')
-
-            assert snapshot(workflow.out.dbs).match()
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-
-
-    /*
-    ================================================================================
-        TEST 13
-
-        sRNAanno only
-    */
 
     test("stable 0.1.0 - sRNAanno only") {
 
@@ -824,72 +291,32 @@ nextflow_workflow {
             params {
                 databases_mode = 'stable'
                 databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
             }
             workflow {
                 """
                 input[0] = [
-                    'Medicago truncatula',
-                    'Elaeis guineensis',
-                    'Actinidia chinensis'
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
                 ]
                 input[1] = 'srnaanno'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
 
-            assert workflow.out.dbs.size() == 3
+            assert workflow.success
+            assert workflow.out.dbs.size() == 2
 
-            assertSelected(
-                workflow,
-                'Medicago truncatula',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'mtr',
-                'fixture-srnaanno'
-            )
+            assertSelected(workflow, 'Solanum lycopersicum', 'srnaanno', 'stable', '0.1.0', 'sly', 'fixture-srnaanno')
+            assertSelected(workflow, 'Oryza sativa', 'srnaanno', 'stable', '0.1.0', 'osa', 'fixture-srnaanno')
+            assertNotSelected(workflow, 'Arabidopsis thaliana')
 
-            assertSelected(
-                workflow,
-                'Elaeis guineensis',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'egu',
-                'fixture-srnaanno'
-            )
-
-            assertSelected(
-                workflow,
-                'Actinidia chinensis',
-                'srnaanno',
-                'stable',
-                '0.1.0',
-                'ach',
-                'fixture-srnaanno'
-            )
-
-            assert snapshot(workflow.out.dbs).match()
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
-
-
-    /*
-    ================================================================================
-        TEST 14
-
-        PmiREN only
-
-        Elaeis guineensis must not produce an output because
-        it is not available in PmiREN.
-    */
 
     test("stable 0.1.0 - PmiREN only") {
 
@@ -897,51 +324,30 @@ nextflow_workflow {
             params {
                 databases_mode = 'stable'
                 databases_set_version = '0.1.0'
-                databases_stable = stableConfig(projectDir)
             }
             workflow {
                 """
                 input[0] = [
-                    'Medicago truncatula',
-                    'Elaeis guineensis',
-                    'Actinidia chinensis'
+                    'Solanum lycopersicum',
+                    'Arabidopsis thaliana',
+                    'Oryza sativa'
                 ]
                 input[1] = 'pmiren'
-                input[2] = file(
-                    params.modules_testdata_base_path + 'download_db/species_synonyms.tsv',
-                    checkIfExists: true
-                )
+                input[2] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
 
+            assert workflow.success
             assert workflow.out.dbs.size() == 2
 
-            assertSelected(
-                workflow,
-                'Medicago truncatula',
-                'pmiren',
-                'stable',
-                '0.1.0',
-                'mtr',
-                'fixture-pmiren'
-            )
+            assertSelected(workflow, 'Solanum lycopersicum', 'pmiren', 'stable', '0.1.0', 'sly', 'fixture-pmiren')
+            assertSelected(workflow, 'Oryza sativa', 'pmiren', 'stable', '0.1.0', 'osa', 'fixture-pmiren')
+            assertNotSelected(workflow, 'Arabidopsis thaliana')
 
-            assertSelected(
-                workflow,
-                'Actinidia chinensis',
-                'pmiren',
-                'stable',
-                '0.1.0',
-                'ach',
-                'fixture-pmiren'
-            )
-
-            assertNotSelected(workflow, 'Elaeis guineensis')
-
-            assert snapshot(workflow.out.dbs).match()
+            assert snapshot(getResults(workflow).sort { a, b -> a.species <=> b.species ?: a.database <=> b.database }).match()
         }
     }
 

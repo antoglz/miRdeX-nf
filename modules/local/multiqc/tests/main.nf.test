@@ -4,39 +4,110 @@ nextflow_process {
     script "../main.nf"
     process "MULTIQC"
 
-    test("Multiqc") {
+    test("Multiqc - fastp and summary reports") {
 
         when {
-
             process {
                 """
+                def fastpJson = new File("\${workDir}/SRR990001.fastp.json")
+                fastpJson.text = '''{
+                    "summary": {
+                        "before_filtering": {
+                            "total_reads": 1000,
+                            "total_bases": 22000,
+                            "q20_bases": 21500,
+                            "q30_bases": 21000,
+                            "q20_rate": 0.977273,
+                            "q30_rate": 0.954545,
+                            "read1_mean_length": 22,
+                            "gc_content": 0.48
+                        },
+                        "after_filtering": {
+                            "total_reads": 950,
+                            "total_bases": 20900,
+                            "q20_bases": 20600,
+                            "q30_bases": 20200,
+                            "q20_rate": 0.985646,
+                            "q30_rate": 0.966507,
+                            "read1_mean_length": 22,
+                            "gc_content": 0.48
+                        }
+                    },
+                    "filtering_result": {
+                        "passed_filter_reads": 950,
+                        "low_quality_reads": 30,
+                        "low_complexity_reads": 5,
+                        "too_many_N_reads": 0,
+                        "too_short_reads": 15,
+                        "too_long_reads": 0
+                    }
+                }'''
+
+                def customMqc = new File("\${workDir}/TEST01_mqc.tsv")
+                customMqc.text = [
+                    "# plot_type: 'table'",
+                    "# section_name: 'miRdeX Summary'",
+                    "Sample\\tTotal_miRNAs",
+                    "SRR990001\\t42",
+                    "SRR990002\\t48"
+                ].join("\\n") + "\\n"
+
                 input[0] = Channel.of([
-                    [id:'TEST', species: 'Arabidopsis thaliana', project: 'TEST_1'],
-                    [file(params.modules_testdata_base_path + 'modules/multiqc/SRR1848803_Trimmed_fastqc.zip', checkIfExists: true)]
+                    [ id: 'TEST01', species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    [
+                        file("\${workDir}/SRR990001.fastp.json", checkIfExists: true),
+                        file("\${workDir}/TEST01_mqc.tsv", checkIfExists: true)
+                    ]
                 ])
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.report.get(0)) ==~ /.*\.html/ }
-                { assert path(process.out.versions.get(0)) ==~ /.*\.yml/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.report.get(0)).getFileName().toString() == 'multiqc_report.html' },
+                { assert path(process.out.report.get(0)).text.contains('SRR990001') },
+                { assert path(process.out.versions.get(0)).getFileName().toString() == 'versions.yml' },
                 {
                     assert snapshot(
-                        process.out.report,
-                        process.out.versions,
-                    ).match() 
+                        path(process.out.report.get(0)).getFileName().toString(),
+                        process.out.versions
+                    ).match()
                 }
+            )
+        }
+    }
+
+    test("Multiqc - stub") {
+
+        options "-stub"
+
+        when {
+            process {
+                """
+                def stubLog = new File("\${workDir}/stub_mqc.tsv")
+                stubLog.text = "Sample\\tValue\\nSRR990001\\t1\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'TEST01', species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    [ file("\${workDir}/stub_mqc.tsv", checkIfExists: true) ]
+                ])
+                """
             }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.report.get(0)).getFileName().toString() == 'multiqc_report.html' },
+                {
+                    assert snapshot(
+                        path(process.out.report.get(0)).getFileName().toString(),
+                        process.out.versions
+                    ).match()
+                }
+            )
         }
     }
 }

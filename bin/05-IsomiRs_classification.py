@@ -1756,6 +1756,14 @@ def main():
             # Append the results to the classification_res_clean list
             data.append(classification_res_clean)
 
+    # Handle empty classification results gracefully
+    if not data:
+        with open(f'{id}.gff3', 'w') as gff_out:
+            gff_out.write("## mirGFF3. VERSION 1.2 modified\n")
+        pd.DataFrame().to_csv(f'{id}.summary.tsv', sep='\t', index=False)
+        os.system("rm -rf ../../../bin/__pycache__")
+        return
+
     # Save the results table
     isomir_classification_df = pd.DataFrame(data)
 

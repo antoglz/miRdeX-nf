@@ -1,0 +1,63 @@
+name: nf-test
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+      - chore/pipeline-maintenance
+  pull_request:
+    branches:
+      - main
+      - dev
+
+jobs:
+  nf-test:
+    name: Run nf-test (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - modules/local/
+          - subworkflows/local/
+
+    steps:
+      - name: Checkout pipeline repository
+        uses: actions/checkout@v4
+        with:
+          path: miRdeX-nf
+
+      - name: Checkout test datasets repository
+        uses: actions/checkout@v4
+        with:
+          repository: antoglz/miRdeX-nf-test-datasets
+          ref: main
+          path: miRdeX-nf-test-datasets
+
+      - name: Install Nextflow
+        uses: nf-core/setup-nextflow@v2
+
+      - name: Install nf-test
+        uses: askimed/setup-nf-test@v1
+        with:
+          version: 0.9.5
+
+      - name: Run nf-test (${{ matrix.target }})
+        working-directory: miRdeX-nf
+        run: |
+          nf-test test ${{ matrix.target }} \
+            --profile docker \
+            --ci \
+            --verbose \
+            -- \
+            --pipelines_testdata_base_path "$GITHUB_WORKSPACE/miRdeX-nf-test-datasets/"
+
+      - name: Upload nf-test logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nf-test-logs-${{ strategy.job-index }}
+          path: |
+            miRdeX-nf/.nf-test/tests/**/meta/nextflow.log
+            miRdeX-nf/.nf-test/tests/**/output/

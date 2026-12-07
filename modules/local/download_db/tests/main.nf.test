@@ -1,66 +1,35 @@
 nextflow_process {
 
     name "Test Process DOWNLOAD_DB"
-    script "modules/local/download_db/main.nf"
+    script "../main.nf"
     process "DOWNLOAD_DB"
 
-
-    /*
-    ========================================================================================
-        COMMON OUTPUT ASSERTIONS
-    ========================================================================================
-    */
-
     def assertOutputs = { p, mirbaseEnabled, srnaannoEnabled, pmirenEnabled ->
-        def mirbaseMature = mirbaseEnabled ?
-            'mirbase_mature.fa' : 'EMPTY_mirbase_mature.fa'
-        def mirbaseHairpin = mirbaseEnabled ?
-            'mirbase_hairpin.fa' : 'EMPTY_mirbase_hairpin.fa'
-        def srnaannoMature = srnaannoEnabled ?
-            'srnaanno_mature.fa' : 'EMPTY_srnaanno_mature.fa'
-        def srnaannoHairpin = srnaannoEnabled ?
-            'srnaanno_hairpin.fa' : 'EMPTY_srnaanno_hairpin.fa'
-        def pmirenMature = pmirenEnabled ?
-            'pmiren_mature.fa' : 'EMPTY_pmiren_mature.fa'
-        def pmirenHairpin = pmirenEnabled ?
-            'pmiren_hairpin.fa' : 'EMPTY_pmiren_hairpin.fa'
+        def mirbaseMature = mirbaseEnabled ? 'mirbase_mature.fa' : 'EMPTY_mirbase_mature.fa'
+        def mirbaseHairpin = mirbaseEnabled ? 'mirbase_hairpin.fa' : 'EMPTY_mirbase_hairpin.fa'
+        def srnaannoMature = srnaannoEnabled ? 'srnaanno_mature.fa' : 'EMPTY_srnaanno_mature.fa'
+        def srnaannoHairpin = srnaannoEnabled ? 'srnaanno_hairpin.fa' : 'EMPTY_srnaanno_hairpin.fa'
+        def pmirenMature = pmirenEnabled ? 'pmiren_mature.fa' : 'EMPTY_pmiren_mature.fa'
+        def pmirenHairpin = pmirenEnabled ? 'pmiren_hairpin.fa' : 'EMPTY_pmiren_hairpin.fa'
 
+        assert p.success
+        assert p.out.species_ids.size() == 1
+        assert p.out.all_species_ids.size() == 1
+        assert p.out.species_ids.get(0).toString().endsWith('species_ids.csv')
+        assert p.out.all_species_ids.get(0).toString().endsWith('all_species_ids.csv')
 
-        assertAll {
+        assert p.out.mirbase.size() == 1
+        assert p.out.mirbase.get(0)[0].toString().endsWith("miRBase/${mirbaseMature}")
+        assert p.out.mirbase.get(0)[1].toString().endsWith("miRBase/${mirbaseHairpin}")
 
-            // Process execution
-            { assert p.success }
+        assert p.out.srnaanno.size() == 1
+        assert p.out.srnaanno.get(0)[0].toString().endsWith("sRNAanno/${srnaannoMature}")
+        assert p.out.srnaanno.get(0)[1].toString().endsWith("sRNAanno/${srnaannoHairpin}")
 
-            // Species identifiers
-            { assert p.out.species_ids.size() == 1 }
-            { assert p.out.all_species_ids.size() == 1 }
-            { assert p.out.species_ids.get(0).toString().endsWith('species_ids.csv') }
-            { assert p.out.all_species_ids.get(0).toString().endsWith('all_species_ids.csv') }
-
-            // miRBase
-            { assert p.out.mirbase.size() == 1 }
-            { assert p.out.mirbase.get(0)[0].toString().endsWith("miRBase/${mirbaseMature}") }
-            { assert p.out.mirbase.get(0)[1].toString().endsWith("miRBase/${mirbaseHairpin}") }
-
-            // sRNAanno
-            { assert p.out.srnaanno.size() == 1 }
-            { assert p.out.srnaanno.get(0)[0].toString().endsWith("sRNAanno/${srnaannoMature}") }
-            { assert p.out.srnaanno.get(0)[1].toString().endsWith("sRNAanno/${srnaannoHairpin}") }
-
-            // PmiREN
-            { assert p.out.pmiren.size() == 1 }
-            { assert p.out.pmiren.get(0)[0].toString().endsWith("PmiREN/${pmirenMature}") }
-            { assert p.out.pmiren.get(0)[1].toString().endsWith("PmiREN/${pmirenHairpin}") }
-
-        }
+        assert p.out.pmiren.size() == 1
+        assert p.out.pmiren.get(0)[0].toString().endsWith("PmiREN/${pmirenMature}")
+        assert p.out.pmiren.get(0)[1].toString().endsWith("PmiREN/${pmirenHairpin}")
     }
-
-
-    /*
-    ========================================================================================
-        TEST 1: ALL DATABASES
-    ========================================================================================
-    */
 
     test("Download Databases - all databases") {
 
@@ -69,33 +38,22 @@ nextflow_process {
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = true
-                    input[2] = true
-                    input[3] = true
-
-                    input[4] = file(
-                        params.modules_testdata_base_path +
-                        'download_db/species_synonyms.tsv',
-                        checkIfExists: true
-                    )
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = true
+                input[2] = true
+                input[3] = true
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-
-            assertOutputs(process, true, true, true)
-
+            assertAll(
+                { assertOutputs(process, true, true, true) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-
-
-    /*
-    ========================================================================================
-        TEST 2: MIRBASE + SRNAANNO
-    ========================================================================================
-    */
 
     test("Download Databases - miRBase - sRNAanno") {
 
@@ -104,32 +62,22 @@ nextflow_process {
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = true
-                    input[2] = true
-                    input[3] = false
-                    input[4] = file(
-                        params.modules_testdata_base_path +
-                        'download_db/species_synonyms.tsv',
-                        checkIfExists: true
-                    )
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = true
+                input[2] = true
+                input[3] = false
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-
-            assertOutputs(process, true, true, false)
-
+            assertAll(
+                { assertOutputs(process, true, true, false) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-
-
-    /*
-    ========================================================================================
-        TEST 3: MIRBASE + PMIREN
-    ========================================================================================
-    */
 
     test("Download Databases - miRBase - PmiREN") {
 
@@ -138,32 +86,22 @@ nextflow_process {
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = true
-                    input[2] = false
-                    input[3] = true
-                    input[4] = file(
-                        params.modules_testdata_base_path +
-                        'download_db/species_synonyms.tsv',
-                        checkIfExists: true
-                    )
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = true
+                input[2] = false
+                input[3] = true
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-
-            assertOutputs(process, true, false, true)
-
+            assertAll(
+                { assertOutputs(process, true, false, true) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-
-
-    /*
-    ========================================================================================
-        TEST 4: SRNAANNO + PMIREN
-    ========================================================================================
-    */
 
     test("Download Databases - sRNAanno - PmiREN") {
 
@@ -172,32 +110,22 @@ nextflow_process {
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = false
-                    input[2] = true
-                    input[3] = true
-                    input[4] = file(
-                        params.modules_testdata_base_path +
-                        'download_db/species_synonyms.tsv',
-                        checkIfExists: true
-                    )
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = false
+                input[2] = true
+                input[3] = true
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-
-            assertOutputs(process, false, true, true)
-
+            assertAll(
+                { assertOutputs(process, false, true, true) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-
-
-    /*
-    ========================================================================================
-        TEST 5: MIRBASE ONLY
-    ========================================================================================
-    */
 
     test("Download Databases - miRBase only") {
 
@@ -206,33 +134,22 @@ nextflow_process {
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = true
-                    input[2] = false
-                    input[3] = false
-
-                    input[4] = file(
-                        params.modules_testdata_base_path +
-                        'download_db/species_synonyms.tsv',
-                        checkIfExists: true
-                    )
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = true
+                input[2] = false
+                input[3] = false
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-
-            assertOutputs(process, true, false, false)
-
+            assertAll(
+                { assertOutputs(process, true, false, false) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-
-
-    /*
-    ========================================================================================
-        TEST 6: SRNAANNO ONLY
-    ========================================================================================
-    */
 
     test("Download Databases - sRNAanno only") {
 
@@ -241,33 +158,22 @@ nextflow_process {
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = false
-                    input[2] = true
-                    input[3] = false
-
-                    input[4] = file(
-                        params.modules_testdata_base_path +
-                        'download_db/species_synonyms.tsv',
-                        checkIfExists: true
-                    )
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = false
+                input[2] = true
+                input[3] = false
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-
-            assertOutputs(process, false, true, false)
-
+            assertAll(
+                { assertOutputs(process, false, true, false) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
-
-
-    /*
-    ========================================================================================
-        TEST 7: PMIREN ONLY
-    ========================================================================================
-    */
 
     test("Download Databases - PmiREN only") {
 
@@ -276,24 +182,20 @@ nextflow_process {
         when {
             process {
                 """
-                    input[0] = ['Arabidopsis thaliana', 'Glycine max']
-                    input[1] = false
-                    input[2] = false
-                    input[3] = true
-
-                    input[4] = file(
-                        params.modules_testdata_base_path +
-                        'download_db/species_synonyms.tsv',
-                        checkIfExists: true
-                    )
+                input[0] = ['Solanum lycopersicum', 'Arabidopsis thaliana']
+                input[1] = false
+                input[2] = false
+                input[3] = true
+                input[4] = file("${projectDir}/assets/species_synonyms.tsv", checkIfExists: true)
                 """
             }
         }
 
         then {
-
-            assertOutputs(process, false, false, true)
-
+            assertAll(
+                { assertOutputs(process, false, false, true) },
+                { assert snapshot(process.out.species_ids, process.out.all_species_ids, process.out.mirbase, process.out.srnaanno, process.out.pmiren).match() }
+            )
         }
     }
 

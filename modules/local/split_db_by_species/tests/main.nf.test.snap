@@ -1,21 +1,4 @@
 {
-    "Arabidopsis thaliana - PmiREN": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "pmiren_mature"
-                    },
-                    "pmiren_mature.ath.fa:md5,f866df050ed1e7b10b6bfd21e704a4fa"
-                ]
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:30:17.865844"
-    },
     "Non-existing species - PmiREN": {
         "content": [
             [
@@ -27,45 +10,28 @@
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:29:26.876614364",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:30:22.093388"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "Arabidopsis thaliana - miRBase": {
+    "Solanum lycopersicum - miRBase": {
         "content": [
             [
                 [
                     {
                         "id": "mirbase_mature"
                     },
-                    "mirbase_mature.ath.fa:md5,e49a6edbfaecb7646669674ff910aa72"
+                    "mirbase_mature.sly.fa:md5,312ddda57b049afafb8e0b5d7b354dc7"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:29:03.011838145",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:30:05.634135"
-    },
-    "Arabidopsis thaliana - sRNAanno": {
-        "content": [
-            [
-                [
-                    {
-                        "id": "srnaanno_mature"
-                    },
-                    "srnaanno_mature.ath.fa:md5,a9b315b9bba642fae022ad6a6cf303d2"
-                ]
-            ]
-        ],
-        "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:30:11.775658"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "Non-existing species - miRBase": {
         "content": [
@@ -78,11 +44,11 @@
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:29:07.813900289",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:30:08.772001"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "Non-existing species - sRNAanno": {
         "content": [
@@ -95,10 +61,44 @@
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:29:17.494295452",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:30:14.847215"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Solanum lycopersicum - sRNAanno": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "srnaanno_mature"
+                    },
+                    "srnaanno_mature.sly.fa:md5,b39be3a4e1e8e9f6f0f6ba292a317b3f"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:29:12.738420076",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "Solanum lycopersicum - PmiREN": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "pmiren_mature"
+                    },
+                    "pmiren_mature.sly.fa:md5,32d5df5d5aaf9b7dbd274c7dca518bca"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:29:22.180290073",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

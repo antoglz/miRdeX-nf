@@ -6,15 +6,18 @@
                     {
                         "id": "file"
                     },
-                    "file_mature.blast.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    "file_mature_dna.blast.tsv:md5,b50777b236929e1eaab4a1f5c20c3312"
                 ]
+            ],
+            [
+                "versions.yml:md5,38b6081962b4902ef76c7e67c7e0a87b"
             ]
         ],
+        "timestamp": "2026-12-07T00:03:26.719593972",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T10:45:11.662756"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
     "Complete Blastn": {
         "content": [
@@ -23,14 +26,17 @@
                     {
                         "id": "file"
                     },
-                    "file_mature.blast.tsv:md5,d41d8cd98f00b204e9800998ecf8427e"
+                    "file_mature_dna.blast.tsv:md5,b50777b236929e1eaab4a1f5c20c3312"
                 ]
+            ],
+            [
+                "versions.yml:md5,38b6081962b4902ef76c7e67c7e0a87b"
             ]
         ],
+        "timestamp": "2026-12-07T00:03:20.40243254",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-28T10:44:07.303438"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

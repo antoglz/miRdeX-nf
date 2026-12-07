@@ -11,18 +11,18 @@ nextflow_process {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST', species: 'Arabidopsis thaliana', project: 'TEST_1'],
+                    [id:'TEST', species: 'Solanum lycopersicum', project: 'TEST01'],
                     [
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE2.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE3.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE4.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE5.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE6.fastq.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990002.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990003.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990004.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990005.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990006.fastq.gz', checkIfExists: true)
                     ],
-                    file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
                 ])
-                input[1] = 500000
+                input[1] = 10
                 input[2] = 2
                 """
             }
@@ -30,29 +30,24 @@ nextflow_process {
 
         then {
 
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.valid.get(0).get(1).get(0)) ==~ /.*\.valid\.fastq\.gz/ }
-                // { assert path(process.out.notvalid.get(0).get(1).get(0)) ==~ /.*\.notvalid\.fastq\.gz/ }
-                { assert path(process.out.sumprojects.get(0)) ==~ /.*\.sum_projects\.tsv/ }
-                { assert path(process.out.sumlibraries.get(0)) ==~ /.*\.sum_libraries\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.valid.get(0).get(1).get(0)) ==~ /.*\.valid\.fastq\.gz/ },
+                { assert path(process.out.sumprojects.get(0)) ==~ /.*\.sum_projects\.tsv/ },
+                { assert path(process.out.sumlibraries.get(0)) ==~ /.*\.sum_libraries\.tsv/ },
                 {
                     assert snapshot(
                         process.out.valid,
                         process.out.notvalid,
                         process.out.sumprojects,
-                        process.out.sumlibraries,
-                    ).match() 
+                        path(process.out.sumlibraries.get(0)).readLines().sort(),
+                        process.out.versions
+                    ).match()
                 }
-            }
+            )
         }
     }
+
     test("Libraries validation - Not-valid - Depth") {
 
         when {
@@ -60,18 +55,18 @@ nextflow_process {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST', species: 'Arabidopsis thaliana', project: 'TEST_1'],
+                    [id:'TEST', species: 'Solanum lycopersicum', project: 'TEST01'],
                     [
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE2.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE3.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE4.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE5.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE6.fastq.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990002.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990003.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990004.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990005.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990006.fastq.gz', checkIfExists: true)
                     ],
-                    file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
                 ])
-                input[1] = 100000000
+                input[1] = 100000
                 input[2] = 2
                 """
             }
@@ -79,28 +74,24 @@ nextflow_process {
 
         then {
 
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.notvalid.get(0).get(1).get(0)) ==~ /.*\.notvalid\.fastq\.gz/ }
-                { assert path(process.out.sumprojects.get(0)) ==~ /.*\.sum_projects\.tsv/ }
-                { assert path(process.out.sumlibraries.get(0)) ==~ /.*\.sum_libraries\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.notvalid.get(0).get(1).get(0)) ==~ /.*\.notvalid\.fastq\.gz/ },
+                { assert path(process.out.sumprojects.get(0)) ==~ /.*\.sum_projects\.tsv/ },
+                { assert path(process.out.sumlibraries.get(0)) ==~ /.*\.sum_libraries\.tsv/ },
                 {
                     assert snapshot(
                         process.out.valid,
                         process.out.notvalid,
                         process.out.sumprojects,
-                        process.out.sumlibraries,
-                    ).match() 
+                        path(process.out.sumlibraries.get(0)).readLines().sort(),
+                        process.out.versions
+                    ).match()
                 }
-            }
+            )
         }
     }
+
     test("Libraries validation - Not-valid - Replicates") {
 
         when {
@@ -108,16 +99,16 @@ nextflow_process {
             process {
                 """
                 input[0] = Channel.of([
-                    [id:'TEST', species: 'Arabidopsis thaliana', project: 'TEST_1'],
+                    [id:'TEST', species: 'Solanum lycopersicum', project: 'TEST01'],
                     [
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE1.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE2.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE3.fastq.gz', checkIfExists: true),
-                        file(params.modules_testdata_base_path + 'modules/libraries_validation/SAMPLE4.fastq.gz', checkIfExists: true)
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990002.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990003.fastq.gz', checkIfExists: true),
+                        file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990004.fastq.gz', checkIfExists: true)
                     ],
-                    file(params.modules_testdata_base_path + 'modules/test_metadata.tsv', checkIfExists: true)
+                    file(params.pipelines_testdata_base_path + '02-Metadata/sly_m_TEST01.tsv', checkIfExists: true)
                 ])
-                input[1] = 500000
+                input[1] = 10
                 input[2] = 2
                 """
             }
@@ -125,26 +116,21 @@ nextflow_process {
 
         then {
 
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.notvalid.get(0).get(1).get(0)) ==~ /.*\.notvalid\.fastq\.gz/ }
-                { assert path(process.out.sumprojects.get(0)) ==~ /.*\.sum_projects\.tsv/ }
-                { assert path(process.out.sumlibraries.get(0)) ==~ /.*\.sum_libraries\.tsv/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.notvalid.get(0).get(1).get(0)) ==~ /.*\.notvalid\.fastq\.gz/ },
+                { assert path(process.out.sumprojects.get(0)) ==~ /.*\.sum_projects\.tsv/ },
+                { assert path(process.out.sumlibraries.get(0)) ==~ /.*\.sum_libraries\.tsv/ },
                 {
                     assert snapshot(
                         process.out.valid,
                         process.out.notvalid,
                         process.out.sumprojects,
-                        process.out.sumlibraries,
-                    ).match() 
+                        path(process.out.sumlibraries.get(0)).readLines().sort(),
+                        process.out.versions
+                    ).match()
                 }
-            }
+            )
         }
     }
 }

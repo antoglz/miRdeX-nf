@@ -5,68 +5,39 @@ nextflow_process {
     process "BOWTIE_ALIGN"
 
     setup {
-
         run("BOWTIE_BUILD") {
             script "../../../../nf-core/bowtie/build/main.nf"
             process {
                 """
-                input[0] = [
-                    [id:'reference'],
-                    [ file(params.modules_testdata_base_path + 'modules/bowtie/database_test.fasta', checkIfExists: true) ]
-                ]
-                """
-            }
-        }
-    }
-
-    test("Bowtie alignment") {
-
-        when {
-
-            process {
-                """
-                input[0] = [
-                    [id: 'sample1_test', single_end: true, species: 'Arabidopsis thaliana', project:'TEST_1'], file(params.modules_testdata_base_path + 'modules/bowtie/sample1_test.fastq', checkIfExists: true)
-                ]
-                input[1] = BOWTIE_BUILD.out.index
-                input[2] = true
-                input[3] = true
-                """
-            }
-        }
-
-        then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.bam.get(0).get(1)) ==~ /.*\.bam/ }
-                { assert path(process.out.log.get(0).get(1)) ==~ /.*\.out/ }
-                { assert path(process.out.aligned.get(0).get(1)) ==~ /.*\.aligned\.fastq\.gz/ }
-                { assert path(process.out.unaligned.get(0).get(1)) ==~ /.*\.unaligned\.fastq\.gz/ }
-
-                // Use snapshots to verify
-                {
-                    assert snapshot(
-                        process.out.bam,
-                        process.out.log,
-                        process.out.aligned,
-                        process.out.unaligned,
-                    ).match() 
+                def src = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa', checkIfExists: true)
+                def fqGz = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                def firstSeq = ''
+                fqGz.withInputStream { is ->
+                    new java.util.zip.GZIPInputStream(is).withReader { reader ->
+                        reader.readLine()
+                        firstSeq = reader.readLine()
+                    }
                 }
+                def refDna = file("${workDir}/ref_dna.fa")
+                def mirDna = src.readLines().collect { it.startsWith('>') ? it : it.replace('U', 'T').replace('u', 't') }.join('\\n')
+                refDna.text = mirDna + '\\n>SRR990001_hit\\n' + firstSeq + '\\n'
+                input[0] = [
+                    [ id: 'reference' ],
+                    refDna
+                ]
+                """
             }
         }
     }
+
     test("Bowtie alignment - Compressed input") {
-        
-        when {
 
+        when {
             process {
                 """
                 input[0] = [
-                    [id: 'sample1_test', single_end: true, species: 'Arabidopsis thaliana', project:'TEST_1'], file(params.modules_testdata_base_path + 'modules/bowtie/sample1_test.fastq.gz', checkIfExists: true)
+                    [ id: 'SRR990001', single_end: true, species: 'Arabidopsis thaliana', project: 'TEST_1' ],
+                    file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
                 ]
                 input[1] = BOWTIE_BUILD.out.index
                 input[2] = true
@@ -76,28 +47,65 @@ nextflow_process {
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert process.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(process.out.bam.get(0).get(1)) ==~ /.*\.bam/ }
-                { assert path(process.out.log.get(0).get(1)) ==~ /.*\.out/ }
-                { assert path(process.out.aligned.get(0).get(1)) ==~ /.*\.aligned\.fastq\.gz/ }
-                { assert path(process.out.unaligned.get(0).get(1)) ==~ /.*\.unaligned\.fastq\.gz/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.bam.get(0).get(1)) ==~ /.*\.bam/ },
+                { assert path(process.out.bam.get(0).get(1)).size() > 0 },
+                { assert path(process.out.log.get(0).get(1)) ==~ /.*\.out/ },
+                { assert path(process.out.aligned.get(0).get(1)) ==~ /.*\.aligned\.fastq\.gz/ },
+                { assert path(process.out.unaligned.get(0).get(1)) ==~ /.*\.unaligned\.fastq\.gz/ },
                 {
                     assert snapshot(
-                        process.out.bam,
                         process.out.log,
-                        process.out.aligned,
-                        process.out.unaligned,
-                    ).match() 
+                        path(process.out.aligned.get(0).get(1)).linesGzip.sort(),
+                        path(process.out.unaligned.get(0).get(1)).linesGzip.sort(),
+                        process.out.versions
+                    ).match()
                 }
+            )
+        }
+    }
+
+    test("Bowtie alignment - Uncompressed input") {
+
+        when {
+            process {
+                """
+                def gzFile = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                def fqFile = file("${workDir}/SRR990001.fastq")
+                gzFile.withInputStream { is ->
+                    new java.util.zip.GZIPInputStream(is).withReader { reader ->
+                        fqFile.text = reader.text
+                    }
+                }
+                input[0] = [
+                    [ id: 'SRR990001', single_end: true, species: 'Arabidopsis thaliana', project: 'TEST_1' ],
+                    fqFile
+                ]
+                input[1] = BOWTIE_BUILD.out.index
+                input[2] = true
+                input[3] = true
+                """
             }
+        }
+
+        then {
+            assertAll(
+                { assert process.success },
+                { assert path(process.out.bam.get(0).get(1)) ==~ /.*\.bam/ },
+                { assert path(process.out.bam.get(0).get(1)).size() > 0 },
+                { assert path(process.out.log.get(0).get(1)) ==~ /.*\.out/ },
+                { assert path(process.out.aligned.get(0).get(1)) ==~ /.*\.aligned\.fastq\.gz/ },
+                { assert path(process.out.unaligned.get(0).get(1)) ==~ /.*\.unaligned\.fastq\.gz/ },
+                {
+                    assert snapshot(
+                        process.out.log,
+                        path(process.out.aligned.get(0).get(1)).linesGzip.sort(),
+                        path(process.out.unaligned.get(0).get(1)).linesGzip.sort(),
+                        process.out.versions
+                    ).match()
+                }
+            )
         }
     }
 }

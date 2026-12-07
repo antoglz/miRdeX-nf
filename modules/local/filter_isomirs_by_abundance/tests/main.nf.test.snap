@@ -7,19 +7,19 @@
                         "id": "TEST_RPM_1"
                     },
                     [
-                        "SRR5031857.filtered.gff3:md5,9cdd90175259a54401866e03c7e3922b",
-                        "SRR5031858.filtered.gff3:md5,cf5281d2671b4c137578812043f2cc5d"
+                        "TEST01_1.filtered.gff3:md5,b8e61f2c1d2e9a118fe39108cc4d724c",
+                        "TEST01_2.filtered.gff3:md5,4ec80353f0c5001df28e1b129c5b87c8"
                     ]
                 ]
             ],
             [
-                "summary.tsv:md5,b1a44253b478a4068022fa05fee06c9e"
+                "summary.tsv:md5,0232b3895dcd425b29301fe1c0d660c6"
             ]
         ],
-        "timestamp": "2026-12-02T09:49:34.756281292",
+        "timestamp": "2026-12-06T16:19:16.590436524",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "Filter isomiRs - Relative abundance - min_samples 1": {
@@ -30,19 +30,19 @@
                         "id": "TEST_REL_1"
                     },
                     [
-                        "SRR5031857.filtered.gff3:md5,ba92878bd308a57aea57e92b5f1fa68d",
-                        "SRR5031858.filtered.gff3:md5,ced7917388659d87facf4979793c3ad3"
+                        "TEST01_1.filtered.gff3:md5,5a405be557e2e2d16bd6897b8a9c3898",
+                        "TEST01_2.filtered.gff3:md5,75e6561592635e19e09a57f1c11c1f4b"
                     ]
                 ]
             ],
             [
-                "summary.tsv:md5,477f37b215babfdccb6f71a402184358"
+                "summary.tsv:md5,0232b3895dcd425b29301fe1c0d660c6"
             ]
         ],
-        "timestamp": "2026-12-02T09:49:48.882919597",
+        "timestamp": "2026-12-06T16:19:26.506797895",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "Filter isomiRs - RPM - min_samples 2": {
@@ -53,19 +53,19 @@
                         "id": "TEST_RPM_2"
                     },
                     [
-                        "SRR5031857.filtered.gff3:md5,65aafd507958489a74310d0c254700c6",
-                        "SRR5031858.filtered.gff3:md5,dc12bb3ce7876265b45e8bbfff24b97b"
+                        "TEST01_1.filtered.gff3:md5,ca8015116c4866ba637d66845655489d",
+                        "TEST01_2.filtered.gff3:md5,7f50a79f4e95d72ed76d5624a57d249d"
                     ]
                 ]
             ],
             [
-                "summary.tsv:md5,aa1deb82e3bff5999940af54aedfe5f4"
+                "summary.tsv:md5,71526aae203da83456f33d103583baca"
             ]
         ],
-        "timestamp": "2026-12-02T09:49:41.610772894",
+        "timestamp": "2026-12-06T16:19:21.728293903",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "Filter isomiRs - Relative abundance - min_samples 2": {
@@ -76,19 +76,19 @@
                         "id": "TEST_REL_2"
                     },
                     [
-                        "SRR5031857.filtered.gff3:md5,f551e926921fc0d73de432d93cf3e58f",
-                        "SRR5031858.filtered.gff3:md5,992cdf08977cead4fc7c9918b286364c"
+                        "TEST01_1.filtered.gff3:md5,dd8e23cd4044ecd7df73493d9b1b6da6",
+                        "TEST01_2.filtered.gff3:md5,1f1b09c5140195a737cbdfa90279e975"
                     ]
                 ]
             ],
             [
-                "summary.tsv:md5,79c66c4c6a959c81a463bff4ea766812"
+                "summary.tsv:md5,71526aae203da83456f33d103583baca"
             ]
         ],
-        "timestamp": "2026-12-02T09:49:56.214558386",
+        "timestamp": "2026-12-06T16:19:30.957026117",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "Filter isomiRs - Raw - min_samples 1": {
@@ -99,19 +99,19 @@
                         "id": "TEST_RAW_1"
                     },
                     [
-                        "SRR5031857.filtered.gff3:md5,b3aa3a509a7ad1b4bb919ba1edb62d18",
-                        "SRR5031858.filtered.gff3:md5,a267254753ab79c43b62dbd59cc30cb0"
+                        "TEST01_1.filtered.gff3:md5,b8e61f2c1d2e9a118fe39108cc4d724c",
+                        "TEST01_2.filtered.gff3:md5,4ec80353f0c5001df28e1b129c5b87c8"
                     ]
                 ]
             ],
             [
-                "summary.tsv:md5,3b6735cfaada5c599def62604a004b8a"
+                "summary.tsv:md5,0232b3895dcd425b29301fe1c0d660c6"
             ]
         ],
-        "timestamp": "2026-12-02T09:49:20.582187818",
+        "timestamp": "2026-12-06T16:19:06.533549921",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     },
     "Filter isomiRs - Raw - min_samples 2": {
@@ -122,19 +122,19 @@
                         "id": "TEST_RAW_2"
                     },
                     [
-                        "SRR5031857.filtered.gff3:md5,5a0d28d0471d48913bf127b7905e45f5",
-                        "SRR5031858.filtered.gff3:md5,ff4a0ad7b409b94581585cc188d1ec8f"
+                        "TEST01_1.filtered.gff3:md5,2adb1623a1cb6a3add11fee9471893f9",
+                        "TEST01_2.filtered.gff3:md5,9f8756fdabd04651e07f4da2cf225459"
                     ]
                 ]
             ],
             [
-                "summary.tsv:md5,81ebff7fa900f8d393c3368a91b31558"
+                "summary.tsv:md5,71526aae203da83456f33d103583baca"
             ]
         ],
-        "timestamp": "2026-12-02T09:49:27.426927048",
+        "timestamp": "2026-12-06T16:19:11.695606537",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.10.5"
+            "nextflow": "26.04.0"
         }
     }
 }

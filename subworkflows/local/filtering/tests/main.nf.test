@@ -7,77 +7,96 @@ nextflow_workflow {
     test("Filtering - Database") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
-                input[0] = Channel.of(
-                    [ [id: 'sample1_test', species: 'Glycine max', project: 'TEST', single_end: true], file(params.modules_testdata_base_path + 'modules/bowtie/sample1_test.fastq.gz', checkIfExists: true) ]
-                )
+                def fqGz = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                def firstSeq = ''
+                fqGz.withInputStream { is ->
+                    new java.util.zip.GZIPInputStream(is).withReader { reader ->
+                        reader.readLine()
+                        firstSeq = reader.readLine()
+                    }
+                }
+                def dbFa = file("\${workDir}/filtering_db.fa")
+                dbFa.text = ">chr1\\n\${firstSeq}\\n"
+
+                input[0] = Channel.of([
+                    [ id: 'SRR990001', species: 'Solanum lycopersicum', project: 'TEST01', single_end: true ],
+                    fqGz
+                ])
                 input[1] = 'database'
-                input[2] = file(params.modules_testdata_base_path + 'modules/bowtie/database_test.fasta', checkIfExists: true)
+                input[2] = dbFa
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.bam.get(0).get(1)) ==~ /.*\.bam/ }
-                { assert path(workflow.out.aligned.get(0).get(1)) ==~ /.*\.aligned\.fastq\.gz/ }
-                { assert path(workflow.out.unaligned.get(0).get(1)) ==~ /.*\.unaligned\.fastq\.gz/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert workflow.success },
+                { assert path(workflow.out.bam.get(0).get(1)) ==~ /.*\.bam/ },
+                { assert path(workflow.out.bam.get(0).get(1)).size() > 0 },
+                { assert path(workflow.out.aligned.get(0).get(1)) ==~ /.*\.aligned\.fastq\.gz/ },
+                { assert path(workflow.out.unaligned.get(0).get(1)) ==~ /.*\.unaligned\.fastq\.gz/ },
                 {
                     assert snapshot(
-                        workflow.out.bam,
-                        workflow.out.aligned,
-                        workflow.out.unaligned
-                    ).match() 
+                        workflow.out.bam.get(0).get(0),
+                        path(workflow.out.aligned.get(0).get(1)).linesGzip.sort(),
+                        path(workflow.out.unaligned.get(0).get(1)).linesGzip.sort(),
+                        workflow.out.versions
+                    ).match()
                 }
-            }
+            )
         }
     }
+
     test("Filtering - Genome") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
-                input[0] = Channel.of(
-                    [ [id: 'sample1_test', species: 'Glycine max', project: 'TEST', single_end: true, genome: file(params.modules_testdata_base_path + 'modules/bowtie/genome_test.fasta', checkIfExists: true)], file(params.modules_testdata_base_path + 'modules/bowtie/sample1_test.fastq.gz', checkIfExists: true) ]
-                )
+                def fqGz = file(params.pipelines_testdata_base_path + '03-Input/01-Libraries/01-Raw/SRR990001.fastq.gz', checkIfExists: true)
+                def firstSeq = ''
+                fqGz.withInputStream { is ->
+                    new java.util.zip.GZIPInputStream(is).withReader { reader ->
+                        reader.readLine()
+                        firstSeq = reader.readLine()
+                    }
+                }
+                def genomeFa = file("\${workDir}/sly_genome_hit.fa")
+                genomeFa.text = ">chr1\\n\${firstSeq}\\n"
+
+                input[0] = Channel.of([
+                    [
+                        id: 'SRR990001',
+                        species: 'Solanum lycopersicum',
+                        project: 'TEST01',
+                        single_end: true,
+                        genome: genomeFa
+                    ],
+                    fqGz
+                ])
                 input[1] = 'genome'
-                input[2] =  null
+                input[2] = []
                 """
             }
         }
 
         then {
-
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.bam.get(0).get(1)) ==~ /.*\.bam/ }
-                { assert path(workflow.out.aligned.get(0).get(1)) ==~ /.*\.aligned\.fastq\.gz/ }
-                { assert path(workflow.out.unaligned.get(0).get(1)) ==~ /.*\.unaligned\.fastq\.gz/ }
-
-                // Use snapshots to verify
+            assertAll(
+                { assert workflow.success },
+                { assert path(workflow.out.bam.get(0).get(1)) ==~ /.*\.bam/ },
+                { assert path(workflow.out.bam.get(0).get(1)).size() > 0 },
+                { assert path(workflow.out.aligned.get(0).get(1)) ==~ /.*\.aligned\.fastq\.gz/ },
+                { assert path(workflow.out.unaligned.get(0).get(1)) ==~ /.*\.unaligned\.fastq\.gz/ },
                 {
                     assert snapshot(
-                        workflow.out.bam,
-                        workflow.out.aligned,
-                        workflow.out.unaligned
-                    ).match() 
+                        workflow.out.bam.get(0).get(0),
+                        path(workflow.out.aligned.get(0).get(1)).linesGzip.sort(),
+                        path(workflow.out.unaligned.get(0).get(1)).linesGzip.sort(),
+                        workflow.out.versions
+                    ).match()
                 }
-            }
+            )
         }
     }
 }

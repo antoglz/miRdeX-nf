@@ -1,36 +1,60 @@
 {
-    "TSV to FASTA - Input file with header": {
+    "TSV to FASTA - Single FASTA with column 1 as ID": {
         "content": [
             [
                 [
                     {
-                        "id": "file"
+                        "id": "TEST01_1"
                     },
-                    "file.fa:md5,61b849357614bac3066a88f6111555eb"
+                    "TEST01_1.fa:md5,49d187adba2b4bd2ac19ca026ba964e2"
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:58:47.735205597",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:30:25.231133"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     },
-    "TSV to FASTA - Input file without header": {
+    "TSV to FASTA - Split by column": {
         "content": [
             [
                 [
                     {
-                        "id": "file"
+                        "id": "TEST01_1"
                     },
-                    "file.fa:md5,61b849357614bac3066a88f6111555eb"
+                    [
+                        "SRR990001.fa:md5,9fe97b9b33ba7db66a68a6a7de02a8ae",
+                        "SRR990002.fa:md5,9061eab76be4f1dc03180a381ce62804",
+                        "SRR990003.fa:md5,065d01578ebd562952534bd9e4cead26",
+                        "SRR990004.fa:md5,74cc8d16f6ced5c164336079fd18561e",
+                        "SRR990005.fa:md5,8605a4c596e2abda4d2d589fbeee7292",
+                        "SRR990006.fa:md5,defdb3eb2d541098a9a384c228f24840"
+                    ]
                 ]
             ]
         ],
+        "timestamp": "2026-12-06T15:58:53.011725915",
         "meta": {
-            "nf-test": "0.9.2",
-            "nextflow": "24.10.6"
-        },
-        "timestamp": "2025-05-27T14:30:28.30342"
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
+    },
+    "TSV to FASTA - Single FASTA with auto index IDs": {
+        "content": [
+            [
+                [
+                    {
+                        "id": "TEST01_1"
+                    },
+                    "TEST01_1.fa:md5,e6d28a6aade967ecf5f1098f7fb5cc05"
+                ]
+            ]
+        ],
+        "timestamp": "2026-12-06T15:58:44.511440458",
+        "meta": {
+            "nf-test": "0.9.5",
+            "nextflow": "26.04.0"
+        }
     }
 }

@@ -3,67 +3,119 @@ nextflow_workflow {
     name "Test Workflow ISOMIRS_IDENTIFICATION"
     script "../main.nf"
     workflow "ISOMIRS_IDENTIFICATION"
+    config "./nextflow.config"
 
-    test("IsomiRs identification") {
+    test("IsomiRs identification - All miRNAs") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
+                def matSrc = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa', checkIfExists: true)
+                def preSrc = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa', checkIfExists: true)
+                def genomeFa = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+
+                def matFa = file("\${workDir}/mature_dna.fa")
+                matFa.text = matSrc.readLines().take(20).collect { line ->
+                    line.startsWith('>') ? line.split(' ')[0] : line.replace('U', 'T').replace('u', 't')
+                }.join('\\n') + '\\n'
+
+                def preFa = file("\${workDir}/precursor_dna.fa")
+                preFa.text = preSrc.readLines().take(20).collect { line ->
+                    line.startsWith('>') ? line.split(' ')[0] : line.replace('U', 'T').replace('u', 't')
+                }.join('\\n') + '\\n'
+
+                def queryFa = file("\${workDir}/query.fasta")
+                queryFa.text = [
+                    '>seq_canon',
+                    'TTGACAGAAGATAGAGAGCAC',
+                    '>seq_templated',
+                    'TTGACAGAAGATAGAGAGCACTT',
+                    '>seq_nontemplated',
+                    'TTGACAGAAGATAGAGAGCACAAA'
+                ].join('\\n') + '\\n'
+
                 input[0] = Channel.of([
-                    [ id: 'file', single_end: true, species: 'Arabidopsis thaliana', project: 'PROJECT1'],
-                    file(params.modules_testdata_base_path + 'subworkflows/isomirs_identification/file.fasta', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/isomirs_identification/mature.fa', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/isomirs_identification/precursor.fa', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/isomirs_identification/genome.fna', checkIfExists: true)
+                    [ id: 'SRR990001', single_end: true, species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    queryFa,
+                    matFa,
+                    preFa,
+                    genomeFa
                 ])
+                input[1] = false
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.iso.get(0).get(1)) ==~ /.*\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.iso).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert path(workflow.out.iso.get(0).get(1)) ==~ /.*\.tsv/ },
+                { assert path(workflow.out.iso.get(0).get(1)).size() > 0 },
+                {
+                    assert snapshot(
+                        workflow.out.iso,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
-    test("IsomiRs identification - Compressed input file") {
+
+    test("IsomiRs identification - Only reference miRNAs (Compressed input)") {
 
         when {
-
-            workflow  {
+            workflow {
                 """
+                def matSrc = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_mature.fa', checkIfExists: true)
+                def preSrc = file(params.pipelines_testdata_base_path + '04-References/01-Databases/miRBase/mirbase_hairpin.fa', checkIfExists: true)
+                def genomeFa = file(params.pipelines_testdata_base_path + '04-References/02-Genomes/sly_genome_test.fa', checkIfExists: true)
+
+                def matFa = file("\${workDir}/mature_dna.fa")
+                matFa.text = matSrc.readLines().take(20).collect { line ->
+                    line.startsWith('>') ? line.split(' ')[0] : line.replace('U', 'T').replace('u', 't')
+                }.join('\\n') + '\\n'
+
+                def preFa = file("\${workDir}/precursor_dna.fa")
+                preFa.text = preSrc.readLines().take(20).collect { line ->
+                    line.startsWith('>') ? line.split(' ')[0] : line.replace('U', 'T').replace('u', 't')
+                }.join('\\n') + '\\n'
+
+                def queryFaGz = file("\${workDir}/query.fasta.gz")
+                queryFaGz.withOutputStream { os ->
+                    new java.util.zip.GZIPOutputStream(os).withWriter('UTF-8') { writer ->
+                        writer.write([
+                            '>seq_canon',
+                            'TTGACAGAAGATAGAGAGCAC',
+                            '>seq_templated',
+                            'TTGACAGAAGATAGAGAGCACTT'
+                        ].join('\\n') + '\\n')
+                    }
+                }
+
                 input[0] = Channel.of([
-                    [ id: 'file', single_end: true, species: 'Arabidopsis thaliana', project: 'PROJECT1'],
-                    file(params.modules_testdata_base_path + 'subworkflows/isomirs_identification/file.fasta.gz', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/isomirs_identification/mature.fa', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/isomirs_identification/precursor.fa', checkIfExists: true),
-                    file(params.modules_testdata_base_path + 'subworkflows/isomirs_identification/genome.fna', checkIfExists: true)
+                    [ id: 'SRR990001', single_end: true, species: 'Solanum lycopersicum', project: 'TEST01' ],
+                    queryFaGz,
+                    matFa,
+                    preFa,
+                    genomeFa
                 ])
+                input[1] = true
                 """
             }
         }
 
         then {
-            assertAll{
-
-                // Verify that the process has been successfully executed.
-                { assert workflow.success }
-                
-                // Verify that the necessary output files are generated.
-                { assert path(workflow.out.iso.get(0).get(1)) ==~ /.*\.tsv/ }
-
-                // Use snapshots to verify
-                { assert snapshot(workflow.out.iso).match() }
-            }
+            assertAll(
+                { assert workflow.success },
+                { assert path(workflow.out.iso.get(0).get(1)) ==~ /.*\.tsv/ },
+                { assert path(workflow.out.iso.get(0).get(1)).size() > 0 },
+                {
+                    assert snapshot(
+                        workflow.out.iso,
+                        workflow.out.versions
+                    ).match()
+                }
+            )
         }
     }
 }
