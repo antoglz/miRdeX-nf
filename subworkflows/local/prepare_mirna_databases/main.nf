@@ -51,9 +51,9 @@ workflow PREPARE_MIRNA_DATABASES {
     // Use stable harmonized reference databases
     if (params.databases_mode == 'stable') {
 
-
         // Retrieve the selected stable database configuration
-        def database_config = params.databases_stable[params.databases_set_version]
+        def db_version_key = params.databases_set_version?.toString()
+        def database_config = params.databases_stable?.get(db_version_key) ?: params.databases_stable?.get(params.databases_set_version)
 
         // Retrieve the original database versions
         db_versions = [

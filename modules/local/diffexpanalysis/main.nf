@@ -4,8 +4,8 @@ process DIFFEXPANALYSIS {
     
     conda "${moduleDir}/environment.yml"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'library://antoglz/mirnas_analysis/diffexp:latest' :
-        'docker.io/antoglz/diffexp:latest' }"
+            'oras://ghcr.io/antoglz/diffexp:latest' :
+            'docker.io/antoglz/diffexp:latest' }"
 
     input:
     tuple val(meta), path(matrix), path(metadata), val(group_id)
