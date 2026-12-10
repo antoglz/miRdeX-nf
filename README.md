@@ -2,8 +2,12 @@
   <img src="docs/logo.svg" alt="Logo" style="height: 200px; vertical-align: middle;">
 </h1>
 
-[![Nextflow](https://img.shields.io/badge/version-%E2%89%A524.04.3-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
-[![run with conda](http://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
+[![nf-core linting](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/linting.yml?label=linting&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/linting.yml)
+[![nf-test](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/nf-test.yml?label=nf-test&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/nf-test.yml)
+[![miRdeX-nf CI](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/ci.yml?label=CI%20tests%20%7C%20end-to-end&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/ci.yml)
+
+[![Nextflow](https://img.shields.io/badge/version-%E2%89%A526.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
+[![run with conda](https://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
 [![run with docker](https://img.shields.io/badge/run%20with-docker-0db7ed?labelColor=000000&logo=docker)](https://www.docker.com/)
 [![run with singularity](https://img.shields.io/badge/run%20with-singularity-1d355c.svg?labelColor=000000)](https://sylabs.io/docs/)
 
@@ -31,7 +35,11 @@
    - Principal Component Analysis (PCA)
    - `DESeq2`
 7. miRNA annotation and isomiR classification:
-   - Initial alignment of sRNA sequences to reference mature and precursor miRNAs from `miRBase`, `sRNAanno`, or `PmiREN` databases (`BLASTn`)
+   - Retrieval and preparation of reference mature and precursor miRNA sequences from `miRBase`, `sRNAanno`, and `PmiREN`:
+     - `latest` mode: download and harmonization of the original reference databases at the time of execution
+     - `stable` mode (default): retrieval of previously harmonized and versioned reference databases archived in Zenodo
+   - Selection of a single reference database per species according to the user-defined order of preference
+   - Initial alignment of sRNA sequences to reference mature and precursor miRNAs (`BLASTn`)
    - Classification of aligned sequences into:
      - Canonical miRNAs (perfect match to mature sequence)
      - Templated isomiRs (sequence variants that align perfectly with the precursor)
@@ -50,11 +58,11 @@
 
 ## Documentation
 
-Complete documentation for **miRdeX-nf**, including usage, pipeline parameters, workflow steps, output descriptions, and a complete tutorial, is available at the [miRdeX-nf documentation website](https://ncrna-lab.github.io/miRdeX-nf-docs/).
+Complete documentation for **miRdeX-nf**, including usage, pipeline parameters, workflow steps, output descriptions, and a complete tutorial, is available at the [miRdeX-nf documentation website](https://antoglz.github.io/miRdeX-nf-docs/).
 
 ## Usage
 
-To run **miRdeX-nf**, you must provide a properly formatted samplesheet specifying the inputs and metadata for each analysis. The pipeline supports multiple input types, including FASTQ files, SRA accession lists, and raw count matrices. Only the FASTQ input format is shown below; for full details on all supported input types, see the [usage documentation](https://ncrna-lab.github.io/miRdeX-nf-docs/docs/usage).
+To run **miRdeX-nf**, you must provide a properly formatted samplesheet specifying the inputs and metadata for each analysis. The pipeline supports multiple input types, including FASTQ files, SRA accession lists, and raw count matrices. Only the FASTQ input format is shown below; for full details on all supported input types, see the [usage documentation](https://antoglz.github.io/miRdeX-nf-docs/docs/usage).
 
 **samplesheet.csv**:
 
@@ -79,18 +87,19 @@ In this example, each row represents a single-end FASTQ file associated with a s
 The pipeline can be executed as follows:
 
 ```bash
-nextflow run miRdeX-nf/main.nf \
+nextflow run antoglz/miRdeX-nf -r 1.0.0 \
     --input <SAMPLESHEET> \
     --outdir <OUTDIR> \
-    -profile <docker|singularity|...>
+    -profile <docker|singularity|conda>
 ```
+
 > [!NOTE] 
-> For a detailed explanation of how to prepare each input type, as well as additional details and functionality, please refer to the [usage documentation](https://ncrna-lab.github.io/miRdeX-nf-docs/docs/usage) and the [parameter documentation](https://ncrna-lab.github.io/miRdeX-nf-docs/docs/parameters).
+> For a detailed explanation of how to prepare each input type, as well as additional details and functionality, please refer to the [usage documentation](https://antoglz.github.io/miRdeX-nf-docs/docs/usage) and the [parameter documentation](https://antoglz.github.io/miRdeX-nf-docs/docs/parameters).
 
 
 ## Pipeline output
 
-The pipeline produces a structured set of results, including processed libraries, quality control reports, quantification tables, differential expression results, and miRNA/isomiR annotations. For a **comprehensive description of the generated outputs and accompanying reports**, please refer to the [output documentation](https://ncrna-lab.github.io/miRdeX-nf-docs/docs/output).
+The pipeline produces a structured set of results, including processed libraries, quality control reports, quantification tables, differential expression results, and miRNA/isomiR annotations. For a **comprehensive description of the generated outputs and accompanying reports**, please refer to the [output documentation](https://antoglz.github.io/miRdeX-nf-docs/docs/output).
 
 ## Credits
 
@@ -106,4 +115,4 @@ We would also like to express our gratitude to members of the [ncRNAlab](https:/
 
 If you use miRdeX-nf in your research, please cite it with the following DOI: [placeholder DOI]
 
-All software and tool references for this pipeline are provided in the [citation documentation](https://ncrna-lab.github.io/miRdeX-nf-docs/docs/citations).
+All software, tool, and reference database citations for this pipeline are provided in the [citation documentation](https://antoglz.github.io/miRdeX-nf-docs/docs/citations).
