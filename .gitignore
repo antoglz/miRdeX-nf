@@ -37,6 +37,8 @@ Singularity/
 
 # Ignore file to submit pipeline in garnatxa
 main.sh
-main_samanta.sh
 miRdeX-nf*log
 
+# Python cache files
+__pycache__/
+*.py[cod]
