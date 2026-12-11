@@ -2,9 +2,9 @@
   <img src="docs/logo.svg" alt="Logo" style="height: 200px; vertical-align: middle;">
 </h1>
 
-[![nf-core linting](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/linting.yml?label=linting&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/linting.yml)
-[![nf-test](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/nf-test.yml?label=nf-test&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/nf-test.yml)
 [![miRdeX-nf CI](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/ci.yml?label=CI%20tests%20%7C%20end-to-end&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/ci.yml)
+[![nf-test](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/nf-test.yml?label=nf-test&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/nf-test.yml)
+[![nf-core linting](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/linting.yml?label=nf-core%20linting&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/linting.yml)
 
 [![Nextflow](https://img.shields.io/badge/version-%E2%89%A526.04.0-green?style=flat&logo=nextflow&logoColor=white&color=%230DC09D&link=https%3A%2F%2Fnextflow.io)](https://www.nextflow.io/)
 [![run with conda](https://img.shields.io/badge/run%20with-conda-3EB049?labelColor=000000&logo=anaconda)](https://docs.conda.io/en/latest/)
