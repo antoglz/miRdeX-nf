@@ -2,6 +2,7 @@
   <img src="docs/logo.svg" alt="Logo" style="height: 200px; vertical-align: middle;">
 </h1>
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25083732.svg)](https://doi.org/10.5281/zenodo.25083732)
 [![miRdeX-nf CI](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/ci.yml?label=CI%20tests%20%7C%20end-to-end&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/ci.yml)
 [![nf-test](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/nf-test.yml?label=nf-test&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/nf-test.yml)
 [![nf-core linting](https://img.shields.io/github/actions/workflow/status/antoglz/miRdeX-nf/linting.yml?label=nf-core%20linting&logo=github)](https://github.com/antoglz/miRdeX-nf/actions/workflows/linting.yml)
