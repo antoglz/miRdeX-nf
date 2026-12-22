@@ -20,8 +20,8 @@
 
 > This metro map was inspired by the workflow representation style used in the [nf-core/rnaseq](https://github.com/nf-core/rnaseq/tree/master) documentation. In case the image above is not loading, please have a look at the [static version](docs/mirdex_metromap_static.svg).
 
-1. SRA download (`prefetch` and `fasterq-dump`)
-2. Support for direct input: FASTQ or precomputed count matrices
+1. Input data: SRA accessions, local FASTQ files, or precomputed count matrices
+2. Optional SRA data download (`prefetch` and `fasterq-dump`)
 3. Read preprocessing (FASTQ):
    - Adapter and quality trimming (`fastp`)
    - Quality control (`FastQC`, `MultiQC`)
@@ -88,7 +88,7 @@ In this example, each row represents a single-end FASTQ file associated with a s
 The pipeline can be executed as follows:
 
 ```bash
-nextflow run antoglz/miRdeX-nf -r 1.0.0 \
+nextflow run antoglz/miRdeX-nf -r v1.0.0 \
     --input <SAMPLESHEET> \
     --outdir <OUTDIR> \
     -profile <docker|singularity|conda>
@@ -114,6 +114,6 @@ We would also like to express our gratitude to members of the [ncRNAlab](https:/
  
 ## Citation
 
-If you use miRdeX-nf in your research, please cite it with the following DOI: [placeholder DOI]
+If you use miRdeX-nf in your research, please cite it using the Zenodo DOI: [10.5281/zenodo.25083732](https://doi.org/10.5281/zenodo.25083732).
 
 All software, tool, and reference database citations for this pipeline are provided in the [citation documentation](https://antoglz.github.io/miRdeX-nf-docs/docs/citations).
